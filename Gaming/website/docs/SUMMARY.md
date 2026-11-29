@@ -89,7 +89,7 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.1.2 (Latest)** | **F** — F. |
+| **v4.1.2 (Latest)** | **Steam Launcher Deduplication & Multi-Drive Discovery Fix** — Scoped deduplication keys in `GameScanner` by launcher vs. game so sideloaded entries never overwrite the Steam platform launcher. |
 | **v4.1.1** | **Expanded Agentic Tool Suite, Structured Function Calling & Multi-Partition Steam Discovery** — Expanded Agentic Tool Suite: 15 native OpenAI-compatible structured tools (ROM indexing, Wine runner management, thermal modes, standby memory purge, 5-stage game mode optimization, benchmark sessions, MUX switch verification, app navigation) |
 | **v4.1.0** | **Emulation & ROM Orchestration, Wine & Proton Compatibility, GPU MUX Telemetry & Agent Knowledge Grounding** — Universal Emulation & ROMs Hub: Auto-discovery for 17+ emulators with custom ROM directory scanning and 1-click execution flags. |
 | **v4.0.10** | **Library Scan Concurrency, Background Overlay Persistence & Desktop Discovery Optimization** — Engineered thread-safe multiplexed progress listeners in GameScanner, resolving the scan deadlock where concurrent calls were stuck at 50% Syncing with active scan. |

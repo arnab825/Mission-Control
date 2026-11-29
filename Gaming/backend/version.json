@@ -6,9 +6,11 @@
     {
       "version": "4.1.2",
       "date": "2026-11-29",
-      "title": "F",
+      "title": "Steam Launcher Deduplication & Multi-Drive Discovery Fix",
       "highlights": [
-        "F"
+        "Steam Launcher Deduplication Fix: Scoped deduplication keys in GameScanner (_execute_scan) by launcher vs. game so sideloaded entries pointing to steam.exe (e.g. Heronite) never overwrite the Steam platform launcher",
+        "Launcher Fallback Guard: Updated _scan_launchers_fallback() to deduplicate only against existing LAUNCHER entries rather than game executables",
+        "Multi-Drive Steam Discovery & Node Sync: Reliable detection of Steam across secondary partitions with cleaner installation state synchronization"
       ]
     },
     {

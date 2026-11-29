@@ -10,10 +10,12 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.1.2 (Latest) — F
+## 🌟 Version v4.1.2 (Latest) — Steam Launcher Deduplication & Multi-Drive Discovery Fix
 
 ### 🛠️ Key Highlights
-1. **F**
+1. **Steam Launcher Deduplication Fix: Scoped deduplication keys in `GameScanner` (`_execute_scan`) by `launcher:` vs. `game:` so sideloaded entries pointing to `steam.exe` (e.g., Heronite) never overwrite the Steam platform launcher**
+2. **Launcher Fallback Guard: Updated `_scan_launchers_fallback()` to deduplicate only against existing `LAUNCHER` entries rather than game executables**
+3. **Multi-Drive Steam Discovery & Node Sync: Reliable detection of Steam across secondary partitions with cleaner installation state synchronization**
 
 ### 📊 Architecture & Data Flow
 ```mermaid
