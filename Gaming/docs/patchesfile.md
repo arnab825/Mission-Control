@@ -2,6 +2,10 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-11-29 — v4.1.2: F
+
+- F
+
 ### Patch: 2026-11-27 — v4.1.1: Expanded Agentic Tool Suite, Structured Function Calling & Multi-Partition Steam Discovery
 
 - Expanded Agentic Tool Suite: 15 native OpenAI-compatible structured tools (ROM indexing, Wine runner management, thermal modes, standby memory purge, 5-stage game mode optimization, benchmark sessions, MUX switch verification, app navigation)

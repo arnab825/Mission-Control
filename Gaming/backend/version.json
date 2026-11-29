@@ -1,8 +1,16 @@
 {
-  "version": "4.1.1",
-  "release_date": "2026-11-27",
+  "version": "4.1.2",
+  "release_date": "2026-11-29",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.1.2",
+      "date": "2026-11-29",
+      "title": "F",
+      "highlights": [
+        "F"
+      ]
+    },
     {
       "version": "4.1.1",
       "date": "2026-11-27",
@@ -587,30 +595,6 @@
         "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
         "Fixed post-install first boot not emitting version change to UI — app now fires installed event on startup",
         "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade"
-      ]
-    },
-    {
-      "version": "3.6.7",
-      "date": "2026-09-24",
-      "title": "Centered Installer Window, Branded Setup Wizard & Release Notes Text Wrapping",
-      "highlights": [
-        "Fixed installer window opening offset by centering window coordinates in NSIS GUI initialization via Windows API",
-        "Restored custom Mission Control Setup Wizard welcome and finish pages during installation and upgrade flows",
-        "Wired dedicated UpdateSetupModal to trigger on download completion and integrated setup wizard launcher",
-        "Fixed release notes and patch notes text wrapping with break-words, whitespace-pre-wrap, and max-height scrolling containers",
-        "Enhanced Library Hardware Feature Matrix artwork resolution cascade and refined SettingsPage UI status indicators"
-      ]
-    },
-    {
-      "version": "3.6.6",
-      "date": "2026-09-23",
-      "title": "Vision Command Center Fixes, Rate-Limited Streams & Pipeline Overrides",
-      "highlights": [
-        "Resolved VisionPage force activate command routing by introducing dedicated toggle_vision_pipeline bridge command",
-        "Added backend manual vision override mode allowing full desktop screen preview and YOLO inference on demand",
-        "Fixed Privacy Shield blocking manual vision testing frames when games are not focused or in background",
-        "Implemented monotonic timestamp rate-limiting (~15 FPS) on base64 annotated frame WebSocket broadcasts",
-        "Added automatic vision manual override teardown on page unmount to prevent resource drain"
       ]
     }
   ]
