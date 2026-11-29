@@ -74,5 +74,6 @@ jobs:
         with:
           identifier: arnab825.MissionControl
           version: ${{ steps.version_cleaner.outputs.clean_version }}
-          installer-url: https://github.com/arnab825/Mission-Control/releases/download/v${{ steps.version_cleaner.outputs.clean_version }}/MissionControl-Setup.exe
+          release-tag: v${{ steps.version_cleaner.outputs.clean_version }}
+          installers-regex: 'MissionControl-Setup\.exe$'
           token: ${{ secrets.WINGET_GH_TOKEN || secrets.GH_TOKEN }}
