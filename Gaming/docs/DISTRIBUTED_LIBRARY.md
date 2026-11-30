@@ -1,3 +1,11 @@
+---
+title: "Distributed Library & Fleet Node Synchronization"
+category: "Architecture"
+badge: "Cluster Engine"
+badgeColor: "text-neon-green"
+excerpt: "Distributed game library cluster architecture featuring multi-partition Steam discovery, cross-machine node sync, and unified game installation tracking."
+---
+
 # 🌐 Mission Control — Distributed Game Library & Multi-Service Cluster
 
 Mission Control extends its capabilities with a **distributed, load-balanced game-library architecture** that decouples heavy web scraping, game launcher crawling, and AI classification from real-time client node synchronization and user library queries.
@@ -168,4 +176,58 @@ To connect your local PC and populate `game_installations`:
    * Transmit real disk space usage (total, used, free).
    * Scan your game folders and send installed manifests to `POST /api/nodes/{id}/sync`.
    * Populate the `game_installations`, `library_nodes`, and `node_scan_paths` tables in Supabase in real-time!
+
+---
+
+## 🚀 Universal Multi-Partition Steam & Launcher Discovery
+
+In multi-drive gaming setups, Steam libraries are commonly spread across secondary partitions (`D:\SteamLibrary`, `E:\Games\Steam`, `S:\Steam`). Mission Control implements a resilient, multi-vector discovery engine:
+
+```mermaid
+flowchart LR
+    A["Steam Launcher Scan"] --> B{"Registry HKCR / HKCU / HKLM"}
+    B -- "Found" --> E["Resolve steam.exe & Root Path"]
+    B -- "Access Denied / Unlisted" --> C{"MS-SHLLINK Shortcut Scan (.lnk)"}
+    C -- "Found" --> E
+    C -- "Missing" --> D{"All-Drive Probing (A: through Z:)"}
+    D --> E
+    E --> F["Parse Primary libraryfolders.vdf"]
+    E --> G["Proactive Scan of All Connected Partitions"]
+    F & G --> H["Enumerate appmanifest_*.acf"]
+    H --> I["Register Game & Size in Distributed Node"]
+```
+
+### 1. Access-Denied Resilient Windows Registry Probing
+- **`HKCR` Protocol Handler**: Reads `HKEY_CLASSES_ROOT\steam\shell\open\command` as a universal, unprivileged entry point. Because Windows associates the `steam://` protocol, this key points to `steam.exe` regardless of custom drive letter or user permissions.
+- **Granular Access Masking**: Queries `HKCU` and `HKLM` using `KEY_QUERY_VALUE | KEY_WOW64_32KEY / KEY_WOW64_64KEY`, avoiding `[WinError 5] Access is denied` in restricted environments.
+
+### 2. Windows Start Menu & Desktop Shortcut Analysis
+- Scans `%ProgramData%\Microsoft\Windows\Start Menu\Programs\Steam` and user desktop directories.
+- Parses MS-SHLLINK binary formats directly using regex pattern matching (`[A-Za-z]:\\[^:\*\?"<>\|\x00-\x1f]+\.exe`) to resolve custom target drives without requiring external COM dependencies.
+
+### 3. Multi-Partition Deep Library Crawl
+- Enumerates all available drive letters `A:` through `Z:`.
+- Checks standard directory permutations:
+  - `<drive>\SteamLibrary\steamapps`
+  - `<drive>\Steam\steamapps`
+  - `<drive>\Games\SteamLibrary\steamapps`
+  - `<drive>\Gaming\Steam\steamapps`
+  - `<drive>\Program Files (x86)\Steam\steamapps`
+- Bypasses corrupted or missing `libraryfolders.vdf` files, ensuring games installed on secondary partitions are always discovered.
+
+---
+
+## 🖥️ Multi-Node Installation Reporting & Normalization
+
+When viewing titles installed across multiple machines in your fleet (e.g. *Need for Speed Heat* installed on Desktop and Laptop):
+
+1. **Visual Installation Modal (`GameInstallationsModal`)**:
+   - **Online vs Offline Status**: Live heartbeat indicators display green `Available` badges for reachable nodes and red `Offline` indicators for disconnected machines.
+   - **Exact Disk Allocation**: Formats byte sizes accurately in `GB` and `MB`.
+   - **Copyable Paths**: Provides 1-click clipboard copying for local and UNC network paths.
+2. **Bidirectional Property Normalization**:
+   - Transparently maps between camelCase and snake_case schemas (`installPath`/`install_path`, `sizeBytes`/`size_bytes`, `nodeStatus`/`node_status`).
+3. **Delta-Hashed Cloud Sync**:
+   - Node daemons hash installation paths and byte sizes (`SHA-256`) before uploading, avoiding redundant network round-trips while guaranteeing instant propagation of newly installed or updated games.
+
 

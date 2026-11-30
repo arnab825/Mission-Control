@@ -57,9 +57,10 @@ graph TD
 - **Profiles:** Named personality profiles (Aero Female / Aero Male / Custom) with distinct rate, pitch, and provider settings per profile.
 - **Stability:** Direct COM integration for zero-crash SAPI5 access. Async queue prevents UI blocking.
 
-### 5. 🎮 Agentic Control (The Hands)
-- **Autonomous Inputs:** Programmatic keyboard, mouse, and controller via pynput/pyautogui.
-- **Safety Workflows:** User-authorized toggles with real-time override detection.
+### 5. 🎮 Agentic Control & Structured Tool Calling (The Hands)
+- **15-Tool Structured Function Calling Suite:** Native OpenAI & NVIDIA NIM compatible tools (5-stage game mode, standby RAM purge, thermal mode, GPU MUX verification, Wine/Proton runner config, ROM indexing, benchmark sessions, app navigation).
+- **Dual-Mode Action Cards:** Interactive in-chat Action Cards with parsed argument inspection, 5-second safety interlock countdown, and instant `[Execute Now]` or `[Cancel]` controls in Observing Mode, alongside background thread execution in Autonomous Mode.
+- **Autonomous Inputs:** Programmatic keyboard, mouse, and virtual controller inputs via pynput/pyautogui with game window focus guards.
 - **Agent Personalities:** Tactical, Friendly, Immersive, Sarcastic, Aggressive.
 
 ### 6. 🔧 Hardware Telemetry (The Foundation)
