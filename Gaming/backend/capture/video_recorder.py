@@ -501,10 +501,34 @@ class VideoRecorder:
         target_frame = frame
         if target_frame is None:
             with self._lock:
-                if self._last_frame is not None:
+                if self._last_frame is not None and np.any(self._last_frame):
                     target_frame = self._last_frame.copy()
+        elif not np.any(target_frame):
+            target_frame = None
 
-        # Desktop grab fallback if capture pipeline is currently idle
+        # DXGI Desktop Duplication fallback (bettercam/dxcam) for DX12 / REFramework / fullscreen games
+        if target_frame is None:
+            for dxgi_backend in ("bettercam", "dxcam"):
+                cap = None
+                try:
+                    from capture.screen import ScreenCapture
+                    cap = ScreenCapture(backend=dxgi_backend, target_fps=60)
+                    if cap.backend_name == dxgi_backend:
+                        for _ in range(4):
+                            grabbed = cap.get_frame()
+                            if grabbed is not None and np.any(grabbed):
+                                target_frame = grabbed.copy()
+                                break
+                            time.sleep(0.015)
+                except Exception as e:
+                    logger.debug("[VideoRecorder] DXGI (%s) screenshot fallback failed: %s", dxgi_backend, e)
+                finally:
+                    if cap is not None and hasattr(cap, "close"):
+                        cap.close()
+                if target_frame is not None:
+                    break
+
+        # GDI Desktop grab fallback if DXGI capture is unavailable or returned no frame
         if target_frame is None:
             try:
                 import mss

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, useRef } from 'react';
 import SidebarLeft from './components/SidebarLeft';
 import Titlebar from './components/Titlebar';
 import DashboardPage from './pages/DashboardPage';
@@ -66,7 +66,7 @@ const App: React.FC = () => {
           sessionStorage.removeItem('mc_restore_page');
           return saved;
         }
-      } catch (_) {}
+      } catch (_) { }
     }
     return 'dashboard';
   });
@@ -98,13 +98,13 @@ const App: React.FC = () => {
   const [updaterTab, setUpdaterTab] = useState<'check' | 'rollback' | 'changelogs'>('check');
   const [isAgentic, setIsAgentic] = useState(false);
   const [personality, setPersonality] = useState('Tactical');
-  const [globalToast, setGlobalToast] = useState<{message: string; type?: 'info'|'warning'} | null>(null);
+  const [globalToast, setGlobalToast] = useState<{ message: string; type?: 'info' | 'warning' } | null>(null);
   const [benchmarkSummary, setBenchmarkSummary] = useState<BenchmarkSummary | null>(() => {
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('mc_latest_benchmark_summary');
         if (saved) return JSON.parse(saved);
-      } catch (_) {}
+      } catch (_) { }
     }
     return null;
   });
@@ -119,7 +119,7 @@ const App: React.FC = () => {
       setIsBenchmarkModalOpen(true);
       try {
         localStorage.setItem('mc_latest_benchmark_summary', JSON.stringify(state.benchmark_summary));
-      } catch (_) {}
+      } catch (_) { }
     }
   }, [state?.benchmark_summary]);
 
@@ -132,7 +132,7 @@ const App: React.FC = () => {
         try {
           const cached = localStorage.getItem('mc_latest_benchmark_summary');
           if (cached) setBenchmarkSummary(JSON.parse(cached));
-        } catch (_) {}
+        } catch (_) { }
       }
       setIsBenchmarkModalOpen(true);
     };
@@ -182,7 +182,7 @@ const App: React.FC = () => {
     try {
       const rogue = document.getElementById('mc-auth-exit-bar');
       if (rogue) rogue.remove();
-    } catch (_) {}
+    } catch (_) { }
 
     if (wasAuthCancelled || showAuthParam) {
       // Navigate to games page showing the auth panel
@@ -205,7 +205,7 @@ const App: React.FC = () => {
           if (activeSession && !clerk.session && clerk.setActive) {
             try {
               await clerk.setActive({ session: activeSession.id });
-            } catch (_) {}
+            } catch (_) { }
           }
           const token = await (activeSession?.getToken?.() || clerk.session?.getToken?.());
           const currentUser = user || activeSession?.user || clerk.user;
@@ -234,7 +234,7 @@ const App: React.FC = () => {
         }
         try {
           window.close();
-        } catch (_) {}
+        } catch (_) { }
       };
       finishAuthPopup();
       return;
@@ -312,7 +312,7 @@ const App: React.FC = () => {
           console.warn('[AuthPopup] Initial auth redirect failed, retrying after signOut:', authErr);
           try {
             await clerk.signOut();
-          } catch (_) {}
+          } catch (_) { }
           if (signIn) {
             await signIn.authenticateWithRedirect(options);
           } else if (clerk.client?.signIn) {
@@ -418,7 +418,7 @@ const App: React.FC = () => {
           console.warn('[BrowserAuth] signIn redirect failed, trying signOut retry or signUp:', signInErr);
           try {
             await clerk.signOut();
-          } catch (_) {}
+          } catch (_) { }
           if (signUp) {
             await signUp.authenticateWithRedirect(options);
           } else if (signIn) {
@@ -501,7 +501,7 @@ const App: React.FC = () => {
       const initiateSwitch = async () => {
         try {
           await clerk.signOut();
-        } catch (_) {}
+        } catch (_) { }
         handleBrowserOAuth(strategy);
       };
       const t = setTimeout(initiateSwitch, 350);
@@ -537,7 +537,7 @@ const App: React.FC = () => {
           if (clerk.client?.reload) {
             client = await clerk.client.reload();
           }
-        } catch (_) {}
+        } catch (_) { }
 
         const activeSession =
           clerk.session ||
@@ -548,7 +548,7 @@ const App: React.FC = () => {
         if (activeSession && !clerk.session && clerk.setActive) {
           try {
             await clerk.setActive({ session: activeSession.id });
-          } catch (_) {}
+          } catch (_) { }
         }
         const token = await (activeSession?.getToken?.() || clerk.session?.getToken?.());
         const currentUser: any = user || clerk.user || activeSession?.user || (client as any)?.users?.[0] || client?.sessions?.[0]?.user;
@@ -603,8 +603,8 @@ const App: React.FC = () => {
         const activeProvider = candidateProvider.includes('google')
           ? 'oauth_google'
           : (candidateProvider.includes('discord')
-              ? 'oauth_discord'
-              : (externalAccounts?.some((a: any) => (a.provider || '').includes('google')) ? 'oauth_google' : 'oauth_discord'));
+            ? 'oauth_discord'
+            : (externalAccounts?.some((a: any) => (a.provider || '').includes('google')) ? 'oauth_google' : 'oauth_discord'));
 
         const isDiscordAuth = activeProvider.includes('discord');
         const discordExtAcc = isDiscordAuth
@@ -651,7 +651,7 @@ const App: React.FC = () => {
               body: JSON.stringify(payload),
             });
             break;
-          } catch (_) {}
+          } catch (_) { }
         }
 
         // Now navigate via the deep link with full profile payload
@@ -659,8 +659,8 @@ const App: React.FC = () => {
           const fullName = `${firstName} ${lastName}`.trim() || username;
           const deepLinkUrl = `mission-control://auth-completed?session_id=${encodeURIComponent(sessId)}&user_id=${encodeURIComponent(userId)}&email=${encodeURIComponent(email)}&username=${encodeURIComponent(username)}&name=${encodeURIComponent(fullName)}&image_url=${encodeURIComponent(imageUrl)}&provider=${encodeURIComponent(activeProvider)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
           window.location.href = deepLinkUrl;
-        } catch (_) {}
-      } catch (_) {}
+        } catch (_) { }
+      } catch (_) { }
     };
 
     syncToDesktop();
@@ -687,7 +687,7 @@ const App: React.FC = () => {
           document.cookie = '__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
           document.cookie = '__client_uat=0; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
           window.dispatchEvent(new Event('mc-auth-state-changed'));
-        } catch (_) {}
+        } catch (_) { }
       });
     }
   }, []);
@@ -706,8 +706,8 @@ const App: React.FC = () => {
             const provider = rawPayloadProvider.includes('google')
               ? 'oauth_google'
               : (rawPayloadProvider.includes('discord')
-                  ? 'oauth_discord'
-                  : (payload.externalAccounts?.some((a: any) => (a.provider || '').includes('google')) ? 'oauth_google' : 'oauth_discord'));
+                ? 'oauth_discord'
+                : (payload.externalAccounts?.some((a: any) => (a.provider || '').includes('google')) ? 'oauth_google' : 'oauth_discord'));
             const isDisc = provider.includes('discord');
             let cleanAvatar = payload.imageUrl || '';
             if (isDisc && (cleanAvatar.includes('googleusercontent.com') || cleanAvatar.includes('accounts.google.com'))) {
@@ -739,9 +739,9 @@ const App: React.FC = () => {
               if (cachedGoog && !cachedGoog.includes('discord')) cleanAvatar = cachedGoog;
             }
             if (isDisc && cleanAvatar && !cleanAvatar.includes('googleusercontent.com')) {
-              try { localStorage.setItem('mc_discord_avatar', cleanAvatar); } catch (_) {}
+              try { localStorage.setItem('mc_discord_avatar', cleanAvatar); } catch (_) { }
             } else if (!isDisc && cleanAvatar && !cleanAvatar.includes('discord')) {
-              try { localStorage.setItem('mc_google_avatar', cleanAvatar); } catch (_) {}
+              try { localStorage.setItem('mc_google_avatar', cleanAvatar); } catch (_) { }
             }
 
             const cached = {
@@ -775,8 +775,8 @@ const App: React.FC = () => {
               localStorage.setItem('mc_saved_accounts', JSON.stringify(list.slice(0, 5)));
               try {
                 sendCommand?.('save_user_account', { account: { ...cached, token: payload.token }, isActive: true });
-              } catch (_) {}
-            } catch (_) {}
+              } catch (_) { }
+            } catch (_) { }
 
             window.dispatchEvent(new Event('mc-auth-state-changed'));
           }
@@ -785,7 +785,7 @@ const App: React.FC = () => {
             document.cookie = `__session=${payload.token}; path=/; max-age=31536000`;
             document.cookie = `__client_uat=${uat}; path=/; max-age=31536000`;
           }
-        } catch (_) {}
+        } catch (_) { }
 
         let attempts = 0;
         const trySync = async (): Promise<void> => {
@@ -818,7 +818,7 @@ const App: React.FC = () => {
           console.log('[Auth] Reloading window to settle active session...');
           try {
             sessionStorage.setItem('mc_restore_page', activePage);
-          } catch (_) {}
+          } catch (_) { }
           setTimeout(() => {
             window.location.reload();
           }, 150);
@@ -1101,18 +1101,44 @@ const App: React.FC = () => {
     }
   }, [state?.config, sendCommand]);
 
+  const benchmarkRecordingRef = useRef<boolean>(false);
+  useEffect(() => {
+    benchmarkRecordingRef.current = Boolean(state?.benchmark_recording);
+  }, [state?.benchmark_recording]);
+
   // Listen for agentic toggle hotkey from main process
   useEffect(() => {
     const api = (window as any).electronAPI;
+    const unsubs: Array<() => void> = [];
     if (api?.onToggleAgenticHotkey) {
-      return api.onToggleAgenticHotkey(() => {
-        setIsAgentic((prev) => {
-          const next = !prev;
-          sendCommand('toggle_agent_mode', { active: next });
-          return next;
-        });
-      });
+      unsubs.push(
+        api.onToggleAgenticHotkey(() => {
+          setIsAgentic((prev) => {
+            const next = !prev;
+            sendCommand('toggle_agent_mode', { active: next });
+            return next;
+          });
+        })
+      );
     }
+    if (api?.onTakeScreenshotHotkey) {
+      unsubs.push(
+        api.onTakeScreenshotHotkey(() => {
+          sendCommand('take_screenshot', {});
+          setGlobalToast({ message: 'Screenshot capture triggered' });
+        })
+      );
+    }
+    if (api?.onToggleBenchmarkHotkey) {
+      unsubs.push(
+        api.onToggleBenchmarkHotkey(() => {
+          const isRec = benchmarkRecordingRef.current;
+          sendCommand(isRec ? 'stop_benchmark_session' : 'start_benchmark_session', {});
+          setGlobalToast({ message: isRec ? 'Benchmark recording stopped' : 'Benchmark recording started' });
+        })
+      );
+    }
+    return () => unsubs.forEach((fn) => fn());
   }, [sendCommand]);
 
   // Synchronize agent command triggers and navigation
@@ -1123,18 +1149,18 @@ const App: React.FC = () => {
     }
     if (state?.trigger_action) {
       if (state.trigger_action === 'check_updates') {
-         setUpdaterTab('check');
-         setActivePage('updates');
-         window.electronAPI?.checkElectronUpdates?.();
-         setGlobalToast({ message: 'Agent Action: Checking for updates...' });
+        setUpdaterTab('check');
+        setActivePage('updates');
+        window.electronAPI?.checkElectronUpdates?.();
+        setGlobalToast({ message: 'Agent Action: Checking for updates...' });
       } else if (state.trigger_action === 'rollback_release') {
-         setUpdaterTab('rollback');
-         setActivePage('updates');
-         setGlobalToast({ message: 'Agent Action: Preparing emergency rollback...', type: 'warning' });
+        setUpdaterTab('rollback');
+        setActivePage('updates');
+        setGlobalToast({ message: 'Agent Action: Preparing emergency rollback...', type: 'warning' });
       } else if (state.trigger_action === 'scan_library') {
-         setActivePage('games');
-         if (userId) sendCommand('scan_games', { userId });
-         setGlobalToast({ message: 'Agent Action: Scanning game library...' });
+        setActivePage('games');
+        if (userId) sendCommand('scan_games', { userId });
+        setGlobalToast({ message: 'Agent Action: Scanning game library...' });
       }
     }
   }, [state?.navigate_to, state?.trigger_action, userId]);
@@ -1261,11 +1287,10 @@ const App: React.FC = () => {
             />
             {/* Ambient Neon Bloom Layer */}
             <div
-              className={`ambient-neon-bloom pointer-events-none absolute -top-40 left-1/4 right-1/4 h-96 blur-3xl z-0 transition-opacity duration-300 ${
-                preferences.adaptive?.thermalReactiveGlow && ((state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? 0) >= 83)
+              className={`ambient-neon-bloom pointer-events-none absolute -top-40 left-1/4 right-1/4 h-96 blur-3xl z-0 transition-opacity duration-300 ${preferences.adaptive?.thermalReactiveGlow && ((state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? 0) >= 83)
                   ? '!bg-red-600/40 animate-pulse'
                   : ''
-              }`}
+                }`}
               aria-hidden="true"
             />
 
@@ -1330,11 +1355,10 @@ const App: React.FC = () => {
                             key={p}
                             type="button"
                             onClick={() => handlePersonalityChange(p)}
-                            className={`w-full text-left px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-all rounded-xl cursor-pointer ${
-                              personality === p
+                            className={`w-full text-left px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-all rounded-xl cursor-pointer ${personality === p
                                 ? 'text-neon-green bg-neon-green/10 shadow-[inset_0_0_8px_rgba(118,185,0,0.1)] border border-neon-green/20'
                                 : 'text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent'
-                            }`}
+                              }`}
                           >
                             {p}
                           </button>
@@ -1347,11 +1371,10 @@ const App: React.FC = () => {
                       aria-label="Toggle Agent Mode"
                       type="button"
                       onClick={toggleAgentic}
-                      className={`h-8 px-2.5 xl:px-3 border rounded-xl flex items-center gap-1.5 xl:gap-2 transition-all cursor-pointer active:scale-95 shadow-sm shrink-0 ${
-                        isAgentic
+                      className={`h-8 px-2.5 xl:px-3 border rounded-xl flex items-center gap-1.5 xl:gap-2 transition-all cursor-pointer active:scale-95 shadow-sm shrink-0 ${isAgentic
                           ? 'bg-neon-green/10 border-neon-green/30 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
                           : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 hover:border-white/20 text-zinc-400 hover:text-zinc-200'
-                      }`}
+                        }`}
                       title={isAgentic ? "Autonomous Agent: Active" : "Autonomous Agent: Standby"}
                     >
                       <span className="text-[10px] font-black uppercase tracking-wider hidden xl:inline whitespace-nowrap">Agent</span>
@@ -1361,11 +1384,10 @@ const App: React.FC = () => {
 
                   {/* Connection Status */}
                   <div
-                    className={`h-8 px-3 rounded-xl border flex items-center gap-2 transition-all select-none shadow-sm shrink-0 ${
-                      connected
+                    className={`h-8 px-3 rounded-xl border flex items-center gap-2 transition-all select-none shadow-sm shrink-0 ${connected
                         ? 'bg-neon-green/10 border-neon-green/25 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
                         : 'bg-red-500/10 border-red-500/25 text-red-400'
-                    } text-[9.5px] font-mono font-black uppercase tracking-widest whitespace-nowrap`}
+                      } text-[9.5px] font-mono font-black uppercase tracking-widest whitespace-nowrap`}
                     title={connected ? "Telemetry Stream: Live & Synchronized" : "Telemetry Stream: Offline"}
                   >
                     {connected ? (

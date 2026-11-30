@@ -101,6 +101,8 @@ export interface AppConfig {
   hotkeys?: {
     toggle_hud?: string;
     toggle_agentic?: string;
+    take_screenshot?: string;
+    toggle_benchmark?: string;
     inc_font?: string;
     dec_font?: string;
   };

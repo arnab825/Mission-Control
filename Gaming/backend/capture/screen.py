@@ -268,6 +268,28 @@ class ScreenCapture:
     def backend_name(self):
         return self._backend_name
 
+    def close(self):
+        """Release any active capture backend resources."""
+        cap = getattr(self, "_capture", None)
+        if cap is None:
+            return
+        cam = getattr(cap, "_cam", None)
+        if cam is not None:
+            for method_name in ("stop", "release"):
+                fn = getattr(cam, method_name, None)
+                if callable(fn):
+                    try:
+                        fn()
+                    except Exception:
+                        pass
+        sct = getattr(cap, "sct", None)
+        if sct is not None and callable(getattr(sct, "close", None)):
+            try:
+                sct.close()
+            except Exception:
+                pass
+        self._capture = None
+
 
 # ---------------------------------------------------------------------------
 # Win32 helpers for _WindowCaptureBackend

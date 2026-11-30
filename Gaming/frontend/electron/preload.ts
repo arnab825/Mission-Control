@@ -107,6 +107,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.off('toggle-agentic-hotkey', subscription)
     }
   },
+  onTakeScreenshotHotkey: (callback: () => void) => {
+    const subscription = () => callback()
+    ipcRenderer.on('take-screenshot-hotkey', subscription)
+    return () => {
+      ipcRenderer.off('take-screenshot-hotkey', subscription)
+    }
+  },
+  onToggleBenchmarkHotkey: (callback: () => void) => {
+    const subscription = () => callback()
+    ipcRenderer.on('toggle-benchmark-hotkey', subscription)
+    return () => {
+      ipcRenderer.off('toggle-benchmark-hotkey', subscription)
+    }
+  },
   exitAuthToApp: () => ipcRenderer.send('exit-auth-to-app'),
   openAuthPopup: (params: { strategy: string; mode?: 'login' | 'signup' | 'switch' | 'link' }) => ipcRenderer.invoke('open-auth-popup', params),
   openBrowserAuth: (params?: { strategy?: string; mode?: 'login' | 'signup' | 'switch' | 'link'; reason?: string }) => ipcRenderer.invoke('open-browser-auth', params),

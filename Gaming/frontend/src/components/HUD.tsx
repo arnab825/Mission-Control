@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, X, Lock, Unlock, Camera } from 'lucide-react';
+import { Settings, X, Lock, Unlock, Camera, Gauge } from 'lucide-react';
 import type { TelemetryState } from '../types/telemetry';
 import { useAnalysis } from '../hooks/useAnalysis';
 import { FrameTimeGraph } from './FrameTimeGraph';
@@ -20,6 +20,10 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
   const isStandalone = window.location.hash === '#hud';
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const isBenchmarkRecording = Boolean(state?.benchmark_recording);
+  const toggleBenchmark = () => {
+    sendCommand?.(isBenchmarkRecording ? 'stop_benchmark_session' : 'start_benchmark_session', {});
+  };
 
 
 
@@ -490,6 +494,12 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                   {/* Settings / Controls */}
                   {!isLocked && (
                     <div className="flex items-center gap-2 shrink-0 px-2.5 py-0.5 bg-slate-900/40 border border-white/5 rounded-full backdrop-blur-md pointer-events-auto" style={{ WebkitAppRegion: 'no-drag' } as any}>
+                      <button aria-label="screenshot" type="button" onClick={() => sendCommand?.('take_screenshot', {})} title="Take Screenshot (Ctrl+Alt+S)" className="text-slate-400 hover:text-neon-green transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center">
+                        <Camera className="w-[1.2em] h-[1.2em]" />
+                      </button>
+                      <button aria-label="benchmark" type="button" onClick={toggleBenchmark} title={isBenchmarkRecording ? 'Stop Benchmark (Ctrl+Alt+B)' : 'Start Benchmark (Ctrl+Alt+B)'} className={`transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center ${isBenchmarkRecording ? 'text-amber-400 animate-pulse' : 'text-slate-400 hover:text-amber-400'}`}>
+                        <Gauge className="w-[1.2em] h-[1.2em]" />
+                      </button>
                       <button aria-label="button" type="button" onClick={() => setIsSettingsOpen(true)} className="text-slate-400 hover:text-neon-green transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center">
                         <Settings className="w-[1.2em] h-[1.2em]" />
                       </button>
@@ -608,8 +618,11 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                       )}
                       {!isLocked && (
                         <>
-                          <button aria-label="screenshot" type="button" onClick={() => sendCommand?.('take_screenshot', {})} className="text-zinc-400 hover:text-neon-green transition-colors cursor-pointer pointer-events-auto" title="Take Screenshot" style={{ WebkitAppRegion: 'no-drag' } as any}>
+                          <button aria-label="screenshot" type="button" onClick={() => sendCommand?.('take_screenshot', {})} className="text-zinc-400 hover:text-neon-green transition-colors cursor-pointer pointer-events-auto" title="Take Screenshot (Ctrl+Alt+S)" style={{ WebkitAppRegion: 'no-drag' } as any}>
                             <Camera className="w-4 h-4" />
+                          </button>
+                          <button aria-label="benchmark" type="button" onClick={toggleBenchmark} className={`transition-colors cursor-pointer pointer-events-auto ${isBenchmarkRecording ? 'text-amber-400 animate-pulse' : 'text-zinc-400 hover:text-amber-400'}`} title={isBenchmarkRecording ? 'Stop Benchmark (Ctrl+Alt+B)' : 'Start Benchmark (Ctrl+Alt+B)'} style={{ WebkitAppRegion: 'no-drag' } as any}>
+                            <Gauge className="w-4 h-4" />
                           </button>
                           <button aria-label="button" type="button" onClick={() => setIsSettingsOpen(true)} className="text-zinc-400 hover:text-neon-green transition-colors cursor-pointer pointer-events-auto" style={{ WebkitAppRegion: 'no-drag' } as any}>
                             <Settings className="w-4 h-4" />

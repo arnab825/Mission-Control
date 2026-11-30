@@ -258,3 +258,71 @@ def test_command_schemas_screenshot_validation():
     assert valid
     valid, res, err = validate_bridge_command("open_screenshots_folder", {})
     assert valid
+
+
+def test_take_screenshot_dxgi_fallback_on_black_frame(temp_recordings_dir, monkeypatch):
+    screenshots_dir = os.path.join(temp_recordings_dir, "shots")
+    config = {"recording": {"save_directory": temp_recordings_dir, "screenshots_directory": screenshots_dir}}
+    recorder = VideoRecorder(config=config)
+
+    dxgi_frame = np.full((120, 160, 3), 200, dtype=np.uint8)
+    closed = {"called": False}
+
+    class FakeScreenCapture:
+        def __init__(self, backend="auto", target_fps=60, **kwargs):
+            self.backend_name = backend
+
+        def get_frame(self):
+            return dxgi_frame
+
+        def close(self):
+            closed["called"] = True
+
+    import capture.screen as screen_mod
+    monkeypatch.setattr(screen_mod, "ScreenCapture", FakeScreenCapture)
+
+    black_frame = np.zeros((120, 160, 3), dtype=np.uint8)
+    res = recorder.take_screenshot(frame=black_frame, filename="dxgi_snap.png")
+    assert res["success"]
+    assert res["width"] == 160
+    assert res["height"] == 120
+    assert closed["called"] is True
+
+
+def test_take_screenshot_mss_fallback_when_dxgi_unavailable(temp_recordings_dir, monkeypatch):
+    screenshots_dir = os.path.join(temp_recordings_dir, "shots")
+    config = {"recording": {"save_directory": temp_recordings_dir, "screenshots_directory": screenshots_dir}}
+    recorder = VideoRecorder(config=config)
+
+    class UnavailableScreenCapture:
+        def __init__(self, backend="auto", target_fps=60, **kwargs):
+            self.backend_name = "mss"
+
+        def get_frame(self):
+            return None
+
+        def close(self):
+            pass
+
+    class FakeSct:
+        monitors = [{"top": 0, "left": 0, "width": 80, "height": 60}]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def grab(self, monitor):
+            return np.full((60, 80, 4), 150, dtype=np.uint8)
+
+    import sys
+    import types
+    import capture.screen as screen_mod
+    monkeypatch.setattr(screen_mod, "ScreenCapture", UnavailableScreenCapture)
+    monkeypatch.setitem(sys.modules, "mss", types.SimpleNamespace(mss=lambda: FakeSct()))
+
+    res = recorder.take_screenshot(frame=None, filename="mss_snap.png")
+    assert res["success"]
+    assert res["width"] == 80
+    assert res["height"] == 60

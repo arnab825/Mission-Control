@@ -3131,6 +3131,8 @@ let hudWin: BrowserWindow | null = null;
 let isHUDVisible = false;
 let currentHotkey: string = '';
 let currentAgentHotkey: string = '';
+let currentScreenshotHotkey: string = '';
+let currentBenchmarkHotkey: string = '';
 let cachedConfig: any = null;
 let lastActiveGame: string | null = null;
 let lastActiveGamePid: number | null = null;
@@ -3529,38 +3531,59 @@ function updateHUDConfig(config: any) {
     }
   }
 
-  // 2. Update agentic toggle hotkey
-  const rawAgentHotkey = config.hotkeys?.toggle_agentic || '<ctrl>+<alt>+a';
-  const electronAgentHotkey = convertHotkeyToElectron(rawAgentHotkey);
-
-  if (electronAgentHotkey && currentAgentHotkey !== electronAgentHotkey) {
-    if (currentAgentHotkey) {
+  // 2. Update agentic, screenshot, and benchmark global hotkeys
+  const syncWindowHotkey = (
+    raw: string,
+    prev: string,
+    label: string,
+    ipcChannel: string
+  ): string => {
+    const next = convertHotkeyToElectron(raw);
+    if (!next || prev === next) return prev;
+    if (prev) {
       try {
-        globalShortcut.unregister(currentAgentHotkey);
-        console.log(`[Electron] Unregistered old agent hotkey: ${currentAgentHotkey}`);
+        globalShortcut.unregister(prev);
+        console.log(`[Electron] Unregistered old ${label} hotkey: ${prev}`);
       } catch (err) {
-        console.error(`[Electron] Failed to unregister old agent hotkey ${currentAgentHotkey}:`, err);
+        console.error(`[Electron] Failed to unregister old ${label} hotkey ${prev}:`, err);
       }
     }
-
-    currentAgentHotkey = electronAgentHotkey;
-
     try {
-      const registered = globalShortcut.register(electronAgentHotkey, () => {
-        console.log(`[Electron] Global shortcut triggered: ${electronAgentHotkey}`);
+      const registered = globalShortcut.register(next, () => {
+        console.log(`[Electron] Global shortcut triggered (${label}): ${next}`);
         if (win && !win.isDestroyed()) {
-          win.webContents.send('toggle-agentic-hotkey');
+          win.webContents.send(ipcChannel);
         }
       });
       if (registered) {
-        console.log(`[Electron] Successfully registered new global agent hotkey: ${electronAgentHotkey}`);
+        console.log(`[Electron] Successfully registered new ${label} hotkey: ${next}`);
       } else {
-        console.warn(`[Electron] Registration returned false for agent hotkey: ${electronAgentHotkey}`);
+        console.warn(`[Electron] Registration returned false for ${label} hotkey: ${next}`);
       }
     } catch (err) {
-      console.error(`[Electron] Failed to register global agent hotkey ${electronAgentHotkey}:`, err);
+      console.error(`[Electron] Failed to register ${label} hotkey ${next}:`, err);
     }
-  }
+    return next;
+  };
+
+  currentAgentHotkey = syncWindowHotkey(
+    config.hotkeys?.toggle_agentic || '<ctrl>+<alt>+a',
+    currentAgentHotkey,
+    'agent',
+    'toggle-agentic-hotkey'
+  );
+  currentScreenshotHotkey = syncWindowHotkey(
+    config.hotkeys?.take_screenshot || '<ctrl>+<alt>+s',
+    currentScreenshotHotkey,
+    'screenshot',
+    'take-screenshot-hotkey'
+  );
+  currentBenchmarkHotkey = syncWindowHotkey(
+    config.hotkeys?.toggle_benchmark || '<ctrl>+<alt>+b',
+    currentBenchmarkHotkey,
+    'benchmark',
+    'toggle-benchmark-hotkey'
+  );
 
   // 2. Update Click-Through settings on the HUD window
   const isLocked = config.overlay?.lock_position === true;

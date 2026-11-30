@@ -879,7 +879,9 @@ class GamingAssistantPipeline:
         frame = None
         if hasattr(self, "frame_buffer") and self.frame_buffer:
             try:
-                frame = self.frame_buffer.get_latest_copy()
+                candidate = self.frame_buffer.get_latest_copy()
+                if candidate is not None and np.any(candidate):
+                    frame = candidate
             except Exception:
                 frame = None
 
