@@ -876,6 +876,11 @@ class GamingAssistantPipeline:
 
     def take_screenshot(self, filename: Optional[str] = None, format: str = "png") -> Dict[str, Any]:
         """Capture a gameplay screenshot from the live frame buffer or desktop."""
+        now = time.time()
+        if filename is None and now - getattr(self, "_last_screenshot_trigger_ts", 0.0) < 0.6:
+            return {"success": True, "deduped": True}
+        self._last_screenshot_trigger_ts = now
+
         frame = None
         if hasattr(self, "frame_buffer") and self.frame_buffer:
             try:
@@ -1032,16 +1037,37 @@ class GamingAssistantPipeline:
             return {"success": False, "error": str(e)}
 
     def _setup_hotkeys(self):
-        """Register global hotkeys for toggling and scaling HUD."""
+        """Register global hotkeys for HUD, screenshots, and benchmarks."""
         hotkey_cfg = self.config.get("hotkeys", {})
-        
+        self._hotkey_generation = getattr(self, "_hotkey_generation", 0) + 1
+        generation = self._hotkey_generation
+
         def on_toggle():
-            import time
             logger.info("Hotkey fallback: toggle_hud triggered from backend")
             bridge.update_state({"hud_toggle_trigger": time.time()})
 
         def on_toggle_agentic():
             self.set_agentic_mode(not self.agentic_mode_active)
+
+        def on_take_screenshot():
+            logger.info("Hotkey fallback: take_screenshot triggered from backend")
+            self.take_screenshot()
+
+        def on_toggle_benchmark():
+            now = time.time()
+            if now - getattr(self, "_last_benchmark_toggle_ts", 0.0) < 0.6:
+                return
+            self._last_benchmark_toggle_ts = now
+            if getattr(self, "_benchmark_recording", False):
+                summary = self.stop_benchmark_session()
+                if bridge:
+                    bridge.update_state({"benchmark_recording": False, "benchmark_summary": summary})
+                logger.info("Hotkey fallback: benchmark session stopped")
+            else:
+                self.start_benchmark_session()
+                if bridge:
+                    bridge.update_state({"benchmark_recording": True})
+                logger.info("Hotkey fallback: benchmark session started")
 
         def on_inc_font():
             try:
@@ -1054,8 +1080,6 @@ class GamingAssistantPipeline:
                 self.overlay.update_font_size(-1)
             except Exception:
                 pass
-
-
 
         # Build map from config with 300ms debounce to prevent double-triggering on Windows
         last_trigger_times = {}
@@ -1072,45 +1096,63 @@ class GamingAssistantPipeline:
         bindings = {}
         bindings[hotkey_cfg.get("toggle_hud", "<ctrl>+<alt>+o")] = debounced_callback("toggle_hud", on_toggle)
         bindings[hotkey_cfg.get("toggle_agentic", "<ctrl>+<alt>+a")] = debounced_callback("toggle_agentic", on_toggle_agentic)
+        bindings[hotkey_cfg.get("take_screenshot", "<ctrl>+<alt>+s")] = debounced_callback("take_screenshot", on_take_screenshot)
+        bindings[hotkey_cfg.get("toggle_benchmark", "<ctrl>+<alt>+b")] = debounced_callback("toggle_benchmark", on_toggle_benchmark)
         bindings[hotkey_cfg.get("inc_font", "<ctrl>+<alt>+=")] = debounced_callback("inc_font", on_inc_font)
         bindings[hotkey_cfg.get("dec_font", "<ctrl>+<alt>+-")] = debounced_callback("dec_font", on_dec_font)
-        
+
         # Clean up empty or duplicate keys
         clean_bindings = {k: v for k, v in bindings.items() if k}
 
         # ── Global Hotkeys (with Robust Polling Fallback) ──
+        if hasattr(self, "hotkey_listener") and self.hotkey_listener:
+            try:
+                self.hotkey_listener.stop()
+            except Exception:
+                pass
+            self.hotkey_listener = None
+
         if keyboard is not None:
             try:
                 self.hotkey_listener = keyboard.GlobalHotKeys(clean_bindings)
                 self.hotkey_listener.start()
             except Exception as e:
                 logger.debug(f"[Pipeline] pynput GlobalHotKeys error: {e}")
-        
-        if sys.platform == "win32":
-            threading.Thread(target=self._win32_hotkey_fallback, args=(clean_bindings,), daemon=True).start()
 
-    def _win32_hotkey_fallback(self, bindings):
-        """Ultimate fallback using GetAsyncKeyState for games that block hooks."""
+        if sys.platform == "win32" and self.running:
+            threading.Thread(
+                target=self._win32_hotkey_fallback,
+                args=(clean_bindings, generation),
+                daemon=True,
+                name="Win32HotkeyPoller",
+            ).start()
+
+    def _win32_hotkey_fallback(self, bindings, generation=None):
+        """Ultimate fallback using GetAsyncKeyState for games that block hooks (e.g. REFramework)."""
         import ctypes
         VK_CODE = {
-            'ctrl': 0x11, 'alt': 0x12, 'shift': 0x10,
+            'ctrl': 0x11, 'control': 0x11, 'alt': 0x12, 'shift': 0x10,
             '=': 0xBB, '-': 0xBD,
-            'f10': 0x79, 'f1': 0x70
         }
-        # Dynamically register a-z Virtual Key Codes
+        # Dynamically register a-z, 0-9, and F1-F12 Virtual Key Codes
         for i in range(26):
             VK_CODE[chr(97 + i)] = 0x41 + i
-        
+        for i in range(10):
+            VK_CODE[str(i)] = 0x30 + i
+        for i in range(1, 13):
+            VK_CODE[f"f{i}"] = 0x6F + i
+
         # Simple parser for <ctrl>+<alt>+o style
         parsed = []
         for combo, callback in bindings.items():
             keys = combo.lower().replace('<', '').replace('>', '').split('+')
-            vks = [VK_CODE.get(k) for k in keys if VK_CODE.get(k)]
-            if vks: parsed.append((vks, callback))
-            
+            vks = [VK_CODE.get(k.strip()) for k in keys if VK_CODE.get(k.strip())]
+            if vks:
+                parsed.append((vks, callback))
+
         last_state = {tuple(vks): False for vks, _ in parsed}
-        
-        while self.running:
+
+        while self.running and (generation is None or getattr(self, "_hotkey_generation", None) == generation):
             for vks, callback in parsed:
                 pressed = all(ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000 for vk in vks)
                 if pressed and not last_state[tuple(vks)]:
@@ -1122,6 +1164,7 @@ class GamingAssistantPipeline:
     def start(self):
         """Start the assistant pipeline."""
         self.running = True
+        self._setup_hotkeys()
         # Dynamically clamp Win32 timer resolution to 1ms for sub-millisecond game capture timing
         global _TIMER_RESOLUTION_HOOKED
         if sys.platform == "win32" and not _TIMER_RESOLUTION_HOOKED:
