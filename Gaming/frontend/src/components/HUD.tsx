@@ -20,10 +20,36 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
   const isStandalone = window.location.hash === '#hud';
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [shotFeedback, setShotFeedback] = useState<'idle' | 'capturing' | 'saved' | 'error'>('idle');
+  const lastShotTsRef = useRef<number | undefined>(state?.latest_screenshot?.created_at);
   const isBenchmarkRecording = Boolean(state?.benchmark_recording);
   const toggleBenchmark = () => {
     sendCommand?.(isBenchmarkRecording ? 'stop_benchmark_session' : 'start_benchmark_session', {});
   };
+  const triggerScreenshot = () => {
+    setShotFeedback('capturing');
+    sendCommand?.('take_screenshot', {});
+    setTimeout(() => {
+      setShotFeedback((prev) => (prev === 'capturing' ? 'idle' : prev));
+    }, 1500);
+  };
+
+  useEffect(() => {
+    const latest = state?.latest_screenshot;
+    if (!latest) return;
+    const ts = latest.created_at;
+    if (ts && ts !== lastShotTsRef.current) {
+      lastShotTsRef.current = ts;
+      setShotFeedback(latest.success ? 'saved' : 'error');
+      const t = setTimeout(() => setShotFeedback('idle'), 1500);
+      return () => clearTimeout(t);
+    }
+    if (latest.success === false && shotFeedback === 'capturing') {
+      setShotFeedback('error');
+      const t = setTimeout(() => setShotFeedback('idle'), 1800);
+      return () => clearTimeout(t);
+    }
+  }, [state?.latest_screenshot, shotFeedback]);
 
 
 
@@ -280,7 +306,22 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                       )}
                       {!isLocked && (
                         <>
-                          <button aria-label="screenshot" type="button" onClick={() => sendCommand?.('take_screenshot', {})} className="text-zinc-400 hover:text-neon-green transition-colors cursor-pointer pointer-events-auto" title="Take Screenshot" style={{ WebkitAppRegion: 'no-drag' } as any}>
+                          <button
+                            aria-label="screenshot"
+                            type="button"
+                            onClick={triggerScreenshot}
+                            className={`transition-all cursor-pointer pointer-events-auto ${
+                              shotFeedback === 'saved'
+                                ? 'text-neon-green scale-110'
+                                : shotFeedback === 'error'
+                                ? 'text-red-400'
+                                : shotFeedback === 'capturing'
+                                ? 'text-neon-yellow animate-pulse'
+                                : 'text-zinc-400 hover:text-neon-green'
+                            }`}
+                            title="Take Screenshot (Ctrl+Alt+S)"
+                            style={{ WebkitAppRegion: 'no-drag' } as any}
+                          >
                             <Camera className="w-3.5 h-3.5" />
                           </button>
                           <button aria-label="button" type="button" onClick={() => setIsSettingsOpen(true)} className="text-zinc-400 hover:text-neon-green transition-colors cursor-pointer pointer-events-auto" style={{ WebkitAppRegion: 'no-drag' } as any}>
@@ -494,7 +535,21 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                   {/* Settings / Controls */}
                   {!isLocked && (
                     <div className="flex items-center gap-2 shrink-0 px-2.5 py-0.5 bg-slate-900/40 border border-white/5 rounded-full backdrop-blur-md pointer-events-auto" style={{ WebkitAppRegion: 'no-drag' } as any}>
-                      <button aria-label="screenshot" type="button" onClick={() => sendCommand?.('take_screenshot', {})} title="Take Screenshot (Ctrl+Alt+S)" className="text-slate-400 hover:text-neon-green transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center">
+                      <button
+                        aria-label="screenshot"
+                        type="button"
+                        onClick={triggerScreenshot}
+                        title="Take Screenshot (Ctrl+Alt+S)"
+                        className={`transition-all cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center ${
+                          shotFeedback === 'saved'
+                            ? 'text-neon-green scale-110'
+                            : shotFeedback === 'error'
+                            ? 'text-red-400'
+                            : shotFeedback === 'capturing'
+                            ? 'text-neon-yellow animate-pulse'
+                            : 'text-slate-400 hover:text-neon-green'
+                        }`}
+                      >
                         <Camera className="w-[1.2em] h-[1.2em]" />
                       </button>
                       <button aria-label="benchmark" type="button" onClick={toggleBenchmark} title={isBenchmarkRecording ? 'Stop Benchmark (Ctrl+Alt+B)' : 'Start Benchmark (Ctrl+Alt+B)'} className={`transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center ${isBenchmarkRecording ? 'text-amber-400 animate-pulse' : 'text-slate-400 hover:text-amber-400'}`}>
@@ -618,7 +673,22 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                       )}
                       {!isLocked && (
                         <>
-                          <button aria-label="screenshot" type="button" onClick={() => sendCommand?.('take_screenshot', {})} className="text-zinc-400 hover:text-neon-green transition-colors cursor-pointer pointer-events-auto" title="Take Screenshot (Ctrl+Alt+S)" style={{ WebkitAppRegion: 'no-drag' } as any}>
+                          <button
+                            aria-label="screenshot"
+                            type="button"
+                            onClick={triggerScreenshot}
+                            className={`transition-all cursor-pointer pointer-events-auto ${
+                              shotFeedback === 'saved'
+                                ? 'text-neon-green scale-110'
+                                : shotFeedback === 'error'
+                                ? 'text-red-400'
+                                : shotFeedback === 'capturing'
+                                ? 'text-neon-yellow animate-pulse'
+                                : 'text-zinc-400 hover:text-neon-green'
+                            }`}
+                            title="Take Screenshot (Ctrl+Alt+S)"
+                            style={{ WebkitAppRegion: 'no-drag' } as any}
+                          >
                             <Camera className="w-4 h-4" />
                           </button>
                           <button aria-label="benchmark" type="button" onClick={toggleBenchmark} className={`transition-colors cursor-pointer pointer-events-auto ${isBenchmarkRecording ? 'text-amber-400 animate-pulse' : 'text-zinc-400 hover:text-amber-400'}`} title={isBenchmarkRecording ? 'Stop Benchmark (Ctrl+Alt+B)' : 'Start Benchmark (Ctrl+Alt+B)'} style={{ WebkitAppRegion: 'no-drag' } as any}>

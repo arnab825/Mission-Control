@@ -890,6 +890,18 @@ class GamingAssistantPipeline:
             except Exception:
                 frame = None
 
+        # Reuse the already-active capture backend (avoids DXGI DuplicateOutput contention)
+        if frame is None and hasattr(self, "capture") and self.capture:
+            for _ in range(3):
+                try:
+                    candidate = self.capture.get_frame()
+                    if candidate is not None and np.any(candidate):
+                        frame = candidate.copy()
+                        break
+                except Exception:
+                    break
+                time.sleep(0.015)
+
         if hasattr(self, "video_recorder") and self.video_recorder:
             res = self.video_recorder.take_screenshot(frame=frame, filename=filename, format=format)
             if res.get("success"):
@@ -897,6 +909,8 @@ class GamingAssistantPipeline:
                     "latest_screenshot": res,
                     "screenshots_list": self.video_recorder.list_screenshots(),
                 })
+            else:
+                bridge.update_state({"latest_screenshot": res})
             return res
         return {"success": False, "error": "Video recorder not initialized."}
 
