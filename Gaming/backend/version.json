@@ -1,8 +1,18 @@
 {
-  "version": "4.1.3",
-  "release_date": "2026-11-30",
+  "version": "4.1.4",
+  "release_date": "2026-12-01",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.1.4",
+      "date": "2026-12-01",
+      "title": "Win32 GetAsyncKeyState Hotkey Fix for REFramework & Hook-Blocking Games",
+      "highlights": [
+        "In-Game Hotkey Poller Fix: Started _setup_hotkeys() inside PipelineHost.start() with a generation guard so Win32 GetAsyncKeyState polling actually stays active after pipeline startup instead of exiting when self.running was False",
+        "RE9 / REFramework Hotkey Support: Wired take_screenshot (Ctrl+Alt+S) and toggle_benchmark (Ctrl+Alt+B) plus 0-9 and F1-F12 keycodes into _win32_hotkey_fallback() to bypass DirectInput/Raw Input hook blocking",
+        "Hotkey Deduplication: Added 0.6s cooldown guards on take_screenshot and toggle_benchmark so Electron globalShortcut and Win32 GetAsyncKeyState never double-trigger"
+      ]
+    },
     {
       "version": "4.1.3",
       "date": "2026-11-30",
