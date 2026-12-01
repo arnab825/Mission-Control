@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.1.4 (Latest)** | **Win32 GetAsyncKeyState Hotkey Fix for REFramework & Hook-Blocking Games** — In-Game Hotkey Poller Fix: Started _setup_hotkeys() inside PipelineHost.start() with a generation guard so Win32 GetAsyncKeyState polling actually stays active after pipeline startup instead of exiting when self.running was False |
+| **v4.1.5 (Latest)** | **Active Capture Reuse & HUD Screenshot Feedback** — DXGI Contention Fix: Updated PipelineHost.take_screenshot() to reuse the active self.capture.get_frame() session before creating a fallback DXGI session, eliminating DuplicateOutput access conflicts |
+| **v4.1.4** | **Win32 GetAsyncKeyState Hotkey Fix for REFramework & Hook-Blocking Games** — In-Game Hotkey Poller Fix: Started _setup_hotkeys() inside PipelineHost.start() with a generation guard so Win32 GetAsyncKeyState polling actually stays active after pipeline startup instead of exiting when self.running was False |
 | **v4.1.3** | **DXGI Screenshot Fallback, Global Hotkeys & HUD Benchmark Controls** — DXGI-First Screenshot Fallback: Upgraded VideoRecorder.take_screenshot() and PipelineHost.take_screenshot() to reject black/blocked PrintWindow frames and capture via DXGI Desktop Duplication (bettercam/dxcam) before falling back to mss, fixing REFramework and DX12 in-game captures |
 | **v4.1.2** | **Steam Launcher Deduplication & Multi-Drive Discovery Fix** — Scoped deduplication keys in `GameScanner` by launcher vs. game so sideloaded entries never overwrite the Steam platform launcher. |
 | **v4.1.1** | **Expanded Agentic Tool Suite, Structured Function Calling & Multi-Partition Steam Discovery** — Expanded Agentic Tool Suite: 15 native OpenAI-compatible structured tools (ROM indexing, Wine runner management, thermal modes, standby memory purge, 5-stage game mode optimization, benchmark sessions, MUX switch verification, app navigation) |
