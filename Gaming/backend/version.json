@@ -1,8 +1,18 @@
 {
-  "version": "4.1.6",
+  "version": "4.1.7",
   "release_date": "2026-12-02",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.1.7",
+      "date": "2026-12-02",
+      "title": "Screenshot Fallback Hardening & Failure Toast Surfacing",
+      "highlights": [
+        "Window-to-DXGI Fallback Fix: Updated PipelineHost.take_screenshot() to allow 21 frame attempts in window mode so PrintWindow-blocked DX12/REFramework games trigger desktop DXGI fallback instead of aborting after 3 tries",
+        "Additional PIL ImageGrab Fallback & Write Verification: Added PIL.ImageGrab.grab() fallback in VideoRecorder.take_screenshot(), auto-creation of custom screenshots_directory, and explicit cv2.imwrite() verification",
+        "Screenshot Failure Toast: Updated App.tsx to surface latest_screenshot errors as warning toasts instead of failing silently"
+      ]
+    },
     {
       "version": "4.1.6",
       "date": "2026-12-02",
