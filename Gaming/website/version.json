@@ -1,654 +1,654 @@
 {
-  "version": "4.1.7",
-  "release_date": "2026-12-02",
-  "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
-  "changelog": [
-    {
-      "version": "4.1.7",
-      "date": "2026-12-02",
-      "title": "Screenshot Fallback Hardening & Failure Toast Surfacing",
-      "highlights": [
-        "Window-to-DXGI Fallback Fix: Updated PipelineHost.take_screenshot() to allow 21 frame attempts in window mode so PrintWindow-blocked DX12/REFramework games trigger desktop DXGI fallback instead of aborting after 3 tries",
-        "Additional PIL ImageGrab Fallback & Write Verification: Added PIL.ImageGrab.grab() fallback in VideoRecorder.take_screenshot(), auto-creation of custom screenshots_directory, and explicit cv2.imwrite() verification",
-        "Screenshot Failure Toast: Updated App.tsx to surface latest_screenshot errors as warning toasts instead of failing silently"
-      ]
-    },
-    {
-      "version": "4.1.6",
-      "date": "2026-12-02",
-      "title": "Zero-Hook Input Lag Fix, Clean App Shutdown, Ctrl+Alt+P Hotkey & WinGet CI Guard",
-      "highlights": [
-        "Mouse & Trackpad Lag Fix: Replaced pynput WH_MOUSE_LL / WH_KEYBOARD_LL global hooks on Windows with zero-hook Win32 GetLastInputInfo() in InputManager and hook-free GetAsyncKeyState polling in PipelineHost",
-        "Clean App Shutdown: Added win.on('closed') cleanup in Electron main.ts to destroy hidden HUD and OSR windows and quit cleanly instead of leaving Mission Control running invisibly in the background",
-        "Non-Conflicting Screenshot Hotkey: Changed default Take Screenshot shortcut from Ctrl+Alt+S (reserved by HP System Information) to Ctrl+Alt+P",
-        "WinGet Workflow Guard: Updated deploy_app.yml to trigger on release published events and skip winget-releaser cleanly if MissionControl-Setup.exe is not yet attached"
-      ]
-    },
-    {
-      "version": "4.1.5",
-      "date": "2026-12-01",
-      "title": "Active Capture Reuse & HUD Screenshot Feedback",
-      "highlights": [
-        "DXGI Contention Fix: Updated PipelineHost.take_screenshot() to reuse the active self.capture.get_frame() session before creating a fallback DXGI session, eliminating DuplicateOutput access conflicts",
-        "Error State Surfacing: Ensured PipelineHost.take_screenshot() always syncs latest_screenshot state to the UI even on failure instead of failing silently",
-        "HUD Camera Feedback: Added visual capturing, saved, and error states to the HUD camera button across compact, horizontal, and standard layouts"
-      ]
-    },
-    {
-      "version": "4.1.4",
-      "date": "2026-12-01",
-      "title": "Win32 GetAsyncKeyState Hotkey Fix for REFramework & Hook-Blocking Games",
-      "highlights": [
-        "In-Game Hotkey Poller Fix: Started _setup_hotkeys() inside PipelineHost.start() with a generation guard so Win32 GetAsyncKeyState polling actually stays active after pipeline startup instead of exiting when self.running was False",
-        "RE9 / REFramework Hotkey Support: Wired take_screenshot (Ctrl+Alt+S) and toggle_benchmark (Ctrl+Alt+B) plus 0-9 and F1-F12 keycodes into _win32_hotkey_fallback() to bypass DirectInput/Raw Input hook blocking",
-        "Hotkey Deduplication: Added 0.6s cooldown guards on take_screenshot and toggle_benchmark so Electron globalShortcut and Win32 GetAsyncKeyState never double-trigger"
-      ]
-    },
-    {
-      "version": "4.1.3",
-      "date": "2026-11-30",
-      "title": "DXGI Screenshot Fallback, Global Hotkeys & HUD Benchmark Controls",
-      "highlights": [
-        "DXGI-First Screenshot Fallback: Upgraded VideoRecorder.take_screenshot() and PipelineHost.take_screenshot() to reject black/blocked PrintWindow frames and capture via DXGI Desktop Duplication (bettercam/dxcam) before falling back to mss, fixing REFramework and DX12 in-game captures",
-        "Global In-Game Hotkeys: Registered configurable Electron global shortcuts for Take Screenshot (Ctrl+Alt+S) and Toggle Benchmark (Ctrl+Alt+B) with full Hotkeys & Interface settings support",
-        "HUD Benchmark & Screenshot Controls: Added Start/Stop Benchmark and Screenshot buttons directly to both compact and standard HUD layouts when unlocked, eliminating the need to Alt-Tab"
-      ]
-    },
-    {
-      "version": "4.1.2",
-      "date": "2026-11-29",
-      "title": "Steam Launcher Deduplication & Multi-Drive Discovery Fix",
-      "highlights": [
-        "Steam Launcher Deduplication Fix: Scoped deduplication keys in GameScanner (_execute_scan) by launcher vs. game so sideloaded entries pointing to steam.exe (e.g. Heronite) never overwrite the Steam platform launcher",
-        "Launcher Fallback Guard: Updated _scan_launchers_fallback() to deduplicate only against existing LAUNCHER entries rather than game executables",
-        "Multi-Drive Steam Discovery & Node Sync: Reliable detection of Steam across secondary partitions with cleaner installation state synchronization"
-      ]
-    },
-    {
-      "version": "4.1.1",
-      "date": "2026-11-27",
-      "title": "Expanded Agentic Tool Suite, Structured Function Calling & Multi-Partition Steam Discovery",
-      "highlights": [
-        "Expanded Agentic Tool Suite: 15 native OpenAI-compatible structured tools (ROM indexing, Wine runner management, thermal modes, standby memory purge, 5-stage game mode optimization, benchmark sessions, MUX switch verification, app navigation)",
-        "Dual-Mode Action Cards: Autonomous direct execution vs. observing mode with interactive in-chat Action Cards featuring [Execute Now] and [Cancel] controls alongside safety countdown interlock",
-        "Multi-Partition Steam Discovery: Universal multi-drive scanner un-gated from libraryfolders.vdf, detecting Steam across all system drives (A: through Z:, /mnt, /media) and active processes",
-        "NVIDIA NIM Structured Function Calling: Integrated OpenAI tool_calls parsing from live NIM streaming/non-streaming inference with fallback token translation",
-        "Resilient Pure-Python RAG Architecture: Built-in pure-Python fallbacks for text splitting, document embedding, and BM25 indexing ensuring Python 3.14 compatibility"
-      ]
-    },
-    {
-      "version": "4.1.0",
-      "date": "2026-11-25",
-      "title": "Emulation & ROM Orchestration, Wine & Proton Compatibility, GPU MUX Telemetry & Agent Knowledge Grounding",
-      "highlights": [
-        "Universal Emulation & ROMs Hub: Auto-discovery for 17+ emulators with custom ROM directory scanning and 1-click execution flags",
-        "Automated Multi-Disc Aggregation: Intelligent regex heuristics merge multi-disc adventures into unified cards with in-card disc pickers",
-        "Linux Wine & Proton Compatibility Layer: Per-game runner management, isolated sandboxed WINEPREFIX directories, DXVK 2.4+/VKD3D Vulkan translation, and launch error diagnostics",
-        "Hardware Telemetry & GPU MUX Switch: Dynamic detection of Discrete GPU (dGPU direct routing) vs Hybrid/Optimus mode alongside frametime sparklines and thermal advisor",
-        "Aero AI Agent Knowledge Grounding: Full system architecture and feature intelligence embedded into master persona, system prompts, resilient RAG engine, and DPO training dataset"
-      ]
-    },
-    {
-      "version": "4.0.10",
-      "date": "2026-11-24",
-      "title": "Library Scan Concurrency, Background Overlay Persistence & Desktop Discovery Optimization",
-      "highlights": [
-        "Engineered thread-safe multiplexed progress listeners in GameScanner, resolving the scan deadlock where concurrent calls were stuck at 50% Syncing with active scan",
-        "Implemented persistent background scan state and set_scan_background command, preventing the global scanning modal from reappearing after dismissal",
-        "Optimized desktop shortcut discovery with batched PowerShell query execution, reducing startup and scan latency by up to 100x",
-        "Updated GamesPage to smoothly render the game library alongside top-bar scan progress indicators when scans run in the background",
-        "Cleaned up redundant emulation scanning routines and fortified scan telemetry state typing across frontend and backend"
-      ]
-    },
-    {
-      "version": "4.0.9",
-      "date": "2026-11-24",
-      "title": "App Shell Modernization, GPU Pipeline Suite & UI Polish",
-      "highlights": [
-        "Modernized App Shell architecture in App.tsx with integrated global theme support and active tab routing",
-        "Refactored SidebarLeft navigation with unified status indicators and direct links to Agent, Lab, and Vision suites",
-        "Enhanced GpuPipelineSection with advanced controls for DLSS, FSR, and GPU hardware acceleration profiles",
-        "Streamlined Agent, Lab, and Vision pages with optimized tactical layout, responsive styling, and real-time telemetry",
-        "Updated distributed node scan paths, configuration tokens, and news cache synchronization"
-      ]
-    },
-    {
-      "version": "4.0.8",
-      "date": "2026-11-22",
-      "title": "Interactive Vision Suite, 5-Stage Game Mode & Agentic Safeguards",
-      "highlights": [
-        "Interactive Canvas Region Selector: Drag-to-select marquee crop with pixel coordinates, area coverage readout, and 6 quick presets (Fullscreen, Center HUD, Minimap TR/BL, Subtitles, Top Half)",
-        "Per-Class YOLO Filter Matrix: Granular confidence threshold sliders (10%-100%), per-class toggles, and tactical semantic bounding box color coding",
-        "Capture Degradation Monitor & Thermal Watchdog: Dynamic FPS drop detection with cyberpunk alert banner, 1-click diagnostic remedies, and hardware thermal limits tracking",
-        "Spatial Detection Density Heatmap & OCR Integration: 32x18 normalized accumulation grid, live thermal canvas overlay, JSON export, and on-demand OCR text extraction",
-        "One-Click Game Mode Engine: 5-stage sequential optimization executing Background Cleanse, Standby Working Set Purge, High-Performance Power Plan, Process Priority Locks, and Windows Focus Assist",
-        "Agentic Action Confirmation Interlock: Animated safety countdown toast with instant Cancel/Abort and Execute Now controls",
-        "Autonomous Action Audit Log & Markdown Session Exporter: Complete timestamped audit trail with CSV/JSON export and 1-click full session Markdown export"
-      ]
-    },
-    {
-      "version": "4.0.7",
-      "date": "2026-11-22",
-      "title": "Gameplay Video Recording, Screenshot Capture Suite & Universal Benchmark Reporting",
-      "highlights": [
-        "Implemented high-performance zero-lag Gameplay Video Recorder with OpenCV background thread encoding and hardware acceleration fallback (NVENC/AVC1/H264/MP4V)",
-        "Engineered rolling in-memory highlight clip buffer (15s–90s) enabling 30-second instant replay capture during high-action gaming moments",
-        "Built comprehensive Screenshot Capture Engine with automatic desktop capture fallback, base64 thumbnail generation, and multi-format export (PNG/JPEG)",
-        "Added tabbed Recent Media drawer in Vision Control Center supporting video clip playback, screenshot previews, folder navigation, and instant downloads",
-        "Universalized Benchmark Reporting with persistent localStorage caching, global event dispatching, and dedicated Stability Lab Frametime Suite featuring one-click JSON and Markdown exports"
-      ]
-    },
-    {
-      "version": "4.0.6",
-      "date": "2026-11-21",
-      "title": "Exclusive Fullscreen Overlay Compatibility, Auto-Borderless Coercion & Benchmark Reporting",
-      "highlights": [
-        "Engineered out-of-process Win32 Borderless Window Coercion engine converting windowed games into seamless borderless windows for zero-latency DWM overlay compatibility",
-        "Implemented Multi-Monitor Display Routing in Electron main process, supporting secondary display HUD pinning and automatic fullscreen display failover",
-        "Built comprehensive Benchmark Session Recording in pipeline host with rolling ETW hardware telemetry accumulation and session finalization",
-        "Introduced glassmorphic Benchmark Summary Modal with interactive frametime pacing distribution, bottleneck diagnostics, and one-click export",
-        "Expanded Tactical Overlay configuration with Auto-Borderless, Display Target selection, and Auto-Route in Fullscreen toggles"
-      ]
-    },
-    {
-      "version": "4.0.5",
-      "date": "2026-11-18",
-      "title": "Network Telemetry & Wi-Fi Protocol Intelligence, Agent Neural History Overhaul & Dynamic Pipeline Controls",
-      "highlights": [
-        "Added comprehensive network hardware inspection detecting IPv4 address, MAC address, active connection types (Ethernet vs Wi-Fi), and link speeds",
-        "Implemented detailed Wi-Fi protocol classification (Wi-Fi 4 through Wi-Fi 7), signal strength, SSID, and cipher telemetry via netsh wlan integration",
-        "Redesigned Agent Neural History UI with real-time session switching, active conversation badges, session persistence, and normalized relative timestamps",
-        "Optimized GameMemory SQLite queries to order sessions by active message timestamps (COALESCE(m.timestamp, s.start_time) DESC) ensuring active chats bubble to top",
-        "Added dynamic pipeline host runtime re-configuration for agentic confirmation delays, agentic mode toggles, agent personality presets, and memory settings"
-      ]
-    },
-    {
-      "version": "4.0.4",
-      "date": "2026-11-17",
-      "title": "Multi-OEM Display Routing, dGPU-Off Eco Mode, Discrete-Only Pipeline & Resident Evil 4 Remake Benchmarks",
-      "highlights": [
-        "Decoupled MUX mode vocabulary from hardcoded OMEN strings, prioritizing authentic detected OEM & GPU suites (NVIDIA App, Armoury Crate, Lenovo Vantage, AWCC, MSI, etc.)",
-        "Added dynamic Live Display Pipeline support for Eco mode when dGPU is turned off completely, rendering 0W suspended state and active native iGPU",
-        "Added direct 2-node PCIe display pipeline for pure dGPU systems (desktops or discrete-only laptops) with 0ms zero-latency indication",
-        "Published official Resident Evil 4 Remake benchmark profile with top priority, high-res telemetry, frametime metrics, and story overview",
-        "Synchronized working mode vocabularies and added hardware compatibility validation badges across frontend controls"
-      ]
-    },
-    {
-      "version": "4.0.3",
-      "date": "2026-11-16",
-      "title": "Game Platform De-classification, Multi-Source Deduplication, AMD APU Architecture & OEM Companion Hardening",
-      "highlights": [
-        "Resolved game misclassification in library where games on Steam or Heronite were classified as PLATFORM with launcher emblems and action buttons",
-        "Fixed library and hardware feature matrix duplication by normalizing titles and merging multi-source installations into unified game records",
-        "Upgraded AMD APU and iGPU detection logic across Ryzen 6000-9000 series, Vega, and high-VRAM UMA allocations for MUX Switch and display routing",
-        "Hardened OEM software launch pipeline against missing UWP shell protocol targets, adding direct binary verification and graceful fallback to Windows Graphics Settings",
-        "Added multi-root Windows registry search and persistent AppData cache migration preventing library scan stalls across updates"
-      ]
-    },
-    {
-      "version": "4.0.2",
-      "date": "2026-11-16",
-      "title": "Scanner Permission Hardening, Standardized Unit Tests & Process Guard Polish",
-      "highlights": [
-        "Added directory permission guards in GameScanner for Public Desktop preventing Access Denied crashes during shortcut discovery",
-        "Converted manifest parser and dynamic game scanner test suites to standard unittest with robust import resolution",
-        "Hardened Electron main process monitoring, window lifecycle guards, and background process management",
-        "Streamlined automated multi-target release pipeline with blockmap verification and Winget manifest synchronization"
-      ]
-    },
-    {
-      "version": "4.0.1",
-      "date": "2026-11-15",
-      "title": "Fixed Alienware CPU thermals, Heronite platform classification, launcher HDR cleanup & website SEO repartitioning",
-      "highlights": [
-        "Fixed Alienware CPU thermals, Heronite platform classification, launcher HDR cleanup & website SEO repartitioning",
-        "Added Heronite launcher and library detection",
-        "Standardized launcher platform category label to PLATFORM",
-        "Removed HDR false-positive badge from platforms",
-        "Implemented full SSR SEO metadata across public website pages",
-        "Partitioned architecture clients into modular visualizers",
-        "Refactored modals and consolidated redundant component wrappers"
-      ]
-    },
-    {
-      "version": "4.0.0",
-      "date": "2026-11-15",
-      "title": "Added Heronite launcher & library detection",
-      "highlights": [
-        "Added Heronite launcher & library detection",
-        "Standardized launcher platform category label",
-        "Removed HDR false-positive badge from launchers",
-        "Refined Alienware MUX Switch telemetry UX & responsive layout",
-        "Partitioned monolithic App views & unified manifest parsing engine"
-      ]
-    },
-    {
-      "version": "3.9.10",
-      "date": "2026-11-15",
-      "title": "Universal AMD APU & Intel Core Ultra iGPU Architecture, SmartAccess Graphics & OEM Resiliency",
-      "highlights": [
-        "Comprehensive AMD APU & iGPU detection engine classifying RDNA 2/3/3.5 (610M-890M), Vega, and generic Ryzen Radeon Graphics",
-        "Intelligent UMA shared memory tolerance ensuring handhelds (ROG Ally, Legion Go) and high-VRAM BIOS allocations remain properly recognized as integrated",
-        "Next-gen Intel Core Ultra Arc iGPU support (Meteor Lake Arc Graphics & Lunar Lake 140V/130V) cleanly separated from discrete Arc dGPUs",
-        "Dynamic hybrid display routing pipeline supporting AMD SmartAccess Graphics and NVIDIA Optimus PCIe buffer telemetry",
-        "Hardened OEM software launcher eliminating invalid virtual shell paths and prioritizing verified binary and URI protocol dispatch"
-      ]
-    },
-    {
-      "version": "3.9.9",
-      "date": "2026-11-15",
-      "title": "Native OEM Launch Engine, Intel Refresh & Emulation Hub Polish",
-      "highlights": [
-        "Added direct executable and Windows Shell AppID (UWP) launch targets for major OEM gaming suites (Alienware, OMEN, Armoury Crate, G-Helper, Lenovo Vantage/Legion Toolkit, MSI Center, Razer Synapse, NVIDIA App, AMD Adrenalin, Intel GCC)",
-        "Added manual Sync Intel action button with live loading animation to force-refresh RSS gaming feeds in Discover Games & Intel modal",
-        "Enhanced Emulators & ROMs Hub modal viewport geometry and expanded scroll padding to prevent element clipping on compact and high-DPI displays",
-        "Optimized System Telemetry details view with responsive subnav metrics, flex-wrapped layout, and label truncation safeguards across hardware specs",
-        "Standardized full-height flex containers across all dynamic page modules in desktop client to eliminate inner scroll truncation"
-      ]
-    },
-    {
-      "version": "3.9.8",
-      "date": "2026-11-14",
-      "title": "Multi-GPU Discovery, Hardware MUX Switch Controls & Universal OEM Ecosystem Synchronization",
-      "highlights": [
-        "High-fidelity discrete (dGPU) and integrated (iGPU) multi-GPU hardware architecture and active display attachment detection",
-        "Hardware MUX Switch and dynamic Optimus routing engine with 4-way working mode switching (Hybrid, dGPU Direct, iGPU Only, Auto)",
-        "Live visual display pipeline diagram adapting dynamically across Laptops (MUX link), Desktop PCs (Direct PCIe video bus), and Handheld APUs (Unified UMA)",
-        "Universal OEM Gaming Ecosystem synchronization detecting HP OMEN, ASUS Armoury Crate / G-Helper, Lenovo Vantage / Legion Toolkit, Alienware AWCC, MSI Center, Acer PredatorSense, Razer Synapse, Gigabyte GCC, NVIDIA App, AMD Adrenalin, and Intel GCC",
-        "Brand-specific native mode aliases mapping (e.g. ASUS Ultimate/Standard/Eco, Lenovo dGPU/Hybrid, HP Discrete/Hybrid, MSI Discrete/MSHybrid)",
-        "One-click native launchers for detected OEM software, Windows Display Switcher (displayswitch.exe), and Windows Advanced Graphics Settings"
-      ]
-    },
-    {
-      "version": "3.9.7",
-      "date": "2026-11-14",
-      "title": "Telemetry Stress Map Responsiveness, Device Specs Panel & Deep Account Deletion Purge",
-      "highlights": [
-        "Redesigned Hardware Stress Map with stacked dual-row layout and responsive 10-segment track",
-        "Added Device Specifications panel with native hardware, motherboard, and BIOS metrics",
-        "Fixed scroll retention bug in System Telemetry details view",
-        "Hardened account deletion with deep SQLite and Supabase user account purges and state cleanup"
-      ]
-    },
-    {
-      "version": "3.9.6",
-      "date": "2026-11-13",
-      "title": "Discord & Google OAuth Profile Isolation, Avatar Proxy Validation & Handle Resolution",
-      "highlights": [
-        "Isolated Discord identity display from Google full name",
-        "Added Clerk proxy avatar decoder to prevent cross-contamination",
-        "Hardened SQLite user account persistence against empty field overwrites"
-      ]
-    },
-    {
-      "version": "3.9.5",
-      "date": "2026-11-13",
-      "title": "Live Gaming News Engine, Emulators Hub Vector Logos & Discover UI Redesign",
-      "highlights": [
-        "Replaced emulator text placeholders with 17 custom vector SVG brand logos",
-        "Added live 7-outlet RSS news aggregator and 52-week thematic editorial schedule",
-        "Redesigned Discover Games & Intel modal into sleek responsive 2-tier control panel",
-        "Strictly filtered game search recommendations to verified games (zero comic clutter)",
-        "Added native file/folder browser and multi-drive scanning for emulator binaries"
-      ]
-    },
-    {
-      "version": "3.9.4",
-      "date": "2026-11-13",
-      "title": "v3.9.4: Games Grid Responsiveness, 16:9 Aspect Ratio, Dashboard & Modal Layout Fixes",
-      "highlights": [
-        "Balanced 4-column game library grid for maximized 1080p/1440p displays",
-        "Cinematic 16:9 banner aspect ratio and launcher emblem padding",
-        "Dashboard MISSION CONTROL truncation and telemetry stat collapsing fixes",
-        "Discover Games and Fleet Command modals internal scroll and text overflow fixes",
-        "Settings Appearance sub-navigation tabs, CSS canvas textures and neon bloom engine"
-      ]
-    },
-    {
-      "version": "3.9.3",
-      "date": "2026-11-12",
-      "title": "Fixed Agent Neural History persistence across page tabs",
-      "highlights": [
-        "Fixed Agent Neural History persistence across page tabs",
-        "Dynamic sidebar panel toggle icons",
-        "Removed Stability Lab horizontal scrollbar",
-        "Glassmorphic game filters & badge stacking fix",
-        "React lazy-loading 80% initial bundle optimization"
-      ]
-    },
-    {
-      "version": "3.9.2",
-      "date": "2026-11-12",
-      "title": "Performance Optimization, Zero-Hang Architecture & Emulators Hub Alignment",
-      "highlights": [
-        "Fixed Emulators & ROMs Hub z-index layering and resolution cutoff on scaled displays",
-        "Eliminated modal opening lag with GPU acceleration, reduced backdrop blur, and memoized lists",
-        "Redesigned Game Intelligence header action toolbar preventing button wrapping on compact displays",
-        "Replaced native OS select dropdowns with custom glassmorphic CyberFilterDropdown components",
-        "Resolved CSS stacking context badge overlap with isolated grid boundaries",
-        "Slashed initial frontend JS bundle size by 80.4% (from 967KB to 189KB) via route code-splitting",
-        "Enabled GPU hardware rasterization, zero-copy compositing, and tight 256MB V8 heap ceilings",
-        "Implemented 5MB auto-rotating logs to protect disk storage and eliminate app freezes"
-      ]
-    },
-    {
-      "version": "3.9.1",
-      "date": "2026-11-12",
-      "title": "1440p/1600p QHD+ Display Optimization & ROM Scanning Schema Validation Fix",
-      "highlights": [
-        "Resolved Pydantic schema validation rejection on scan_roms and set_rom_paths commands when dispatched with authenticated user session context",
-        "Engineered ultra-responsive layouts for 1440p (2560×1440) and 1600p (2560×1600 QHD+) displays across the Emulators & ROMs Hub and Game Intelligence Library",
-        "Expanded Emulators & ROMs Hub modal geometry with dynamic widescreen scaling up to max-w-7xl, multi-column emulator grids (3–4 columns), and side-by-side ROM directory cards",
-        "Upgraded Game Intelligence grid scaling seamlessly across 1 to 6 columns for ultrawide and high-DPI displays with proportional card aspect ratios",
-        "Redesigned widescreen empty states with responsive vertical centering, refined typography, and instant action triggers for Full Scan, Emulators & ROMs Hub, and Web Discovery"
-      ]
-    },
-    {
-      "version": "3.9.0",
-      "date": "2026-11-10",
-      "title": "DLSS 5.0 Neural Studio, ROM Scanner Guidance & E2EE Verification UX",
-      "highlights": [
-        "Added NVIDIA DLSS 5.0 Neural Studio with neural rendering aesthetic styles, intensity fine-tuning, and dynamic multi-frame generation modes",
-        "Enhanced Emulators & ROMs Hub with smart empty-state redirection and missing ROM directory configuration guidance",
-        "Fixed session-bound game library synchronization ensuring emulated titles merge cleanly into authenticated user profiles",
-        "Redesigned Verify Encryption (E2EE) modal layout: removed redundant account sync card and eliminated scanner text collision bugs",
-        "Fixed Identity & Authentication Gateway switching to properly sync provider-specific handles and avatars across the sidebar and settings",
-        "Resolved backend threading import exception in command router during async user account synchronization"
-      ]
-    },
-    {
-      "version": "3.8.10",
-      "date": "2026-11-09",
-      "title": "Cross-Platform Emulation Engine & ROM Library Orchestration",
-      "highlights": [
-        "Added cross-platform emulator discovery scanning for 17+ standalone emulators and RetroArch cores across Windows and Linux",
-        "Introduced intelligent ROM library scanner with automatic console directory detection, extension filtering, and adjacent cover art resolution",
-        "Implemented multi-disc ROM merging to consolidate multi-disc games into single library cards with interactive disc selection",
-        "Added Emulators & ROMs Hub modal with installed status, binary path overrides, test launching, and custom ROM directory management",
-        "Enhanced process launcher with CLI argument dispatch for direct ROM execution into configured emulators"
-      ]
-    },
-    {
-      "version": "3.8.9",
-      "date": "2026-11-05",
-      "title": "Google OAuth Direct Browser Delegation & Website Theme Studio",
-      "highlights": [
-        "Delegated Google OAuth directly to default system browser in desktop app to completely prevent disallowed_useragent security blocks",
-        "Added multi-layered embedded OAuth block failover with automatic popup termination on Google disallowed useragent detection",
-        "Implemented auto-initiating OAuth redirects upon landing on browser authentication portal",
-        "Added interactive App Themes & Personalization Studio to website featuring all 8 curated engineering color schemes",
-        "Generated clean, high-fidelity animated GIFs showcasing desktop dashboard and HUD game-adaptive theme morphing"
-      ]
-    },
-    {
-      "version": "3.8.8",
-      "date": "2026-11-05",
-      "title": "Browser-Based Authentication Failsafe & Seamless Redirection",
-      "highlights": [
-        "Added automated browser-based authentication failsafe when in-app auth popups fail to load, stall, or get blocked",
-        "Implemented dual-channel session synchronization bridging system browser authentication back to Electron via loopback API and mission-control:// deep linking",
-        "Configured automatic embedded OAuth block detection and redirection for disallowed user agents",
-        "Added dedicated browser authentication portal and failsafe triggers across Auth Page, In-App Popup, and Account Switcher"
-      ]
-    },
-    {
-      "version": "3.8.7",
-      "date": "2026-11-01",
-      "title": "Game Scanner Singleton Lock Fix & OAuth Handshake Resilience",
-      "highlights": [
-        "Fixed NameError: name 'time' is not defined in GameScanner singleton lock retry loop during background library scans",
-        "Resolved premature authentication popup closure in Electron to ensure complete Clerk OAuth handshake execution on /sso-callback",
-        "Added safe multi-invocation guard for onBeforeSendHeaders in Electron auth window",
-        "Configured Account Gateway identity switcher to distinguish between first-time provider sign-in and session switching"
-      ]
-    },
-    {
-      "version": "3.8.6",
-      "date": "2026-10-31",
-      "title": "App Themes, Gamer Identity & Adaptive Personalization Studio",
-      "highlights": [
-        "Introduced 8 curated engineering theme schemes: Emerald Protocol, Cyberpunk 2077, Crimson Fury, Quantum Cobalt, Void Amethyst, Solar Flare, Toxic Hazard, and Stealth Carbon",
-        "Added Custom Palette Studio with dual primary & secondary hex color pickers and quick presets",
-        "Implemented Game-Adaptive Theming for real-time automatic color morphing when launching supported games",
-        "Added GPU Hardware Brand Alignment to automatically match telemetry accents to physical graphics hardware",
-        "Added Gamer Identity Studio with custom Call-Sign handles, 5 unique gamer factions, specialization titles, and holographic avatar auras",
-        "Added responsive canvas textures (Cyber Matrix Dots, Silicon Circuits, CRT Scanlines, Celestial Nebula)",
-        "Implemented custom theme presets management and shareable theme code export and import"
-      ]
-    },
-    {
-      "version": "3.8.5",
-      "date": "2026-10-28",
-      "title": "Media Extras Filtering, Window Detection & HUD Focus Alignment",
-      "highlights": [
-        "Ignored companion digital artwork and soundtrack executables across all scanner modes",
-        "Resolved Sekiro & Arkham Knight active game detection for short window titles and executable paths",
-        "Added direct process executable matching to eliminate focus mismatch in fullscreen games",
-        "Expanded process watcher keyword recognition for Batman and Arkham franchises",
-        "Added comprehensive unit test suites for media filtering and game focus resolution"
-      ]
-    },
-    {
-      "version": "3.8.4",
-      "date": "2026-10-26",
-      "title": "Hardware Optimization & Library Scanner Performance Update",
-      "highlights": [
-        "Hardware Optimization & Library Scanner Performance Update",
-        "Resolved Game Scanner 0% hang with atomic scan locking",
-        "Optimized library directory traversal with max depth bounding",
-        "Eliminated system tray cursor lag and machine stutter by hardening process watcher",
-        "Added Electron window visibility lifecycle bridge to pause telemetry when minimized",
-        "Implemented zero-allocation double buffer memory pool in frame buffer",
-        "Hooked dynamic Win32 timer resolution to unhook on idle and restore CPU C6/C7 states",
-        "Fixed NodeJS namespace TypeScript error in ControllerMapping",
-        "Fully completed hardware optimization blueprint"
-      ]
-    },
-    {
-      "version": "3.8.3",
-      "date": "2026-10-19",
-      "title": "TensorRT FP16 Engine Auto-Upgrade Architecture",
-      "highlights": [
-        "TensorRT FP16 Engine Auto-Upgrade Architecture",
-        "Zero PyTorch VRAM Overhead",
-        "Website Bento Suite Showcase"
-      ]
-    },
-    {
-      "version": "3.8.2",
-      "date": "2026-10-19",
-      "title": "Hardware Optimization Architecture: CPU P-Core Affinity Isolation & Proactive RAM Reclamation",
-      "highlights": [
-        "Hardware Optimization Architecture: CPU P-Core Affinity Isolation & Proactive RAM Reclamation",
-        "Responsive UI Overhaul"
-      ]
-    },
-    {
-      "version": "3.8.1",
-      "date": "2026-10-02",
-      "title": "Responsive Settings & Dashboard Overhaul, Clerk CORS Auth Fix & Distributed Telemetry",
-      "highlights": [
-        "Responsive Settings & Dashboard Overhaul, Clerk CORS Auth Fix & Distributed Telemetry",
-        "Streamline Settings command bar with unclipped category pills and compact search",
-        "Redesign Dashboard stats into 2x2 responsive grid and fix AI log word severing",
-        "Fix Electron Clerk authentication and sign-out by exempting auth domains from CORS wildcard",
-        "Fix AccountSettingsSection and SidebarLeft sign-out try-catch syntax and token flushing",
-        "Add distributed telemetry Azure fetch failover and patch hardware checker CIM permissions",
-        "Add clean-electron script to purge orphaned background Electron and worker processes",
-        "Upgrade Agent page real-time dialogue handlers and multi-tier model failover cascades"
-      ]
-    },
-    {
-      "version": "3.8.0",
-      "date": "2026-10-01",
-      "title": "Fix Agentic AI command processing, session persistence, and system optimization",
-      "highlights": [
-        "Fix raw [SYSTEM_COMMAND:...] bracket tags displaying in chat responses",
-        "Resolve NoneType AttributeError in optimize_system when no game is active",
-        "Fix session reset bug causing user messages to disappear during agentic queries",
-        "Integrate AgentCommandProcessor into typed chat streaming pipeline",
-        "Add strict Pydantic schemas for agent mode, personality, and retry commands",
-        "Synchronize real-time optimization status and cooling profile to Electron bridge"
-      ]
-    },
-    {
-      "version": "3.7.9",
-      "date": "2026-09-30",
-      "title": "Comprehensive Setup Wizard Enhancements & Complete Release History",
-      "highlights": [
-        "Enriched In-App Setup Wizard with multi-stage deployment descriptions for installation and rollback",
-        "Branded Windows NSIS installer with complete EULA, Directory, and File Extraction directives",
-        "Documented automatic session flushing and %APPDATA% data preservation across upgrades",
-        "Backfilled comprehensive release notes and patch history across documentation archives",
-        "Included patchesfile.md into automated version synchronization workflow"
-      ]
-    },
-    {
-      "version": "3.7.8",
-      "date": "2026-09-29",
-      "title": "Responsive Setup Screen & Custom Windows Setup Wizard",
-      "highlights": [
-        "Responsive In-App Setup Wizard: Enhanced UpdateSetupModal with responsive viewport scaling, custom scrollbars, and comprehensive multi-stage deployment descriptions for install and rollback operations",
-        "Branded Windows Setup Wizard: Customized NSIS installer with branded Welcome, License, Directory Selection, File Extraction, and Uninstaller dialogs detailing system requirements and data preservation",
-        "Safety & State Preservation: Documented automated session token flushing, neural profile preservation in %APPDATA%\\MissionControl, and graceful backend process shutdown prior to binary updates"
-      ]
-    },
-    {
-      "version": "3.7.7",
-      "date": "2026-09-28",
-      "title": "Custom Cyberpunk Security Portal & Authentication Gateway Enhancements",
-      "highlights": [
-        "Custom Mission Control dark cyberpunk theme for Clerk Security Portal and UserButton",
-        "Removed development mode watermark badges and footers",
-        "Enhanced account switching and OAuth popup lifecycles",
-        "Modernized Clerk fallback redirect URLs",
-        "Resolved Aero Bridge WebSocket 1001 false-positive disconnect warnings",
-        "Hardened distributed node heartbeat network resilience"
-      ]
-    },
-    {
-      "version": "3.7.6",
-      "date": "2026-09-28",
-      "title": "Account Switching & Authentication Gateway Upgrades",
-      "highlights": [
-        "Seamless Account Linking: Added pre-flight token refresh and automated retries when connecting Discord or Google accounts",
-        "Eliminated Native Alert Dialogs: Replaced blocking OS message boxes with inline tactical HUD banners matching the app design system",
-        "Enhanced Session Reverification: Added one-click 'Sign Out & Re-authenticate' and 'Switch Account' action buttons when Clerk requires step-up verification",
-        "Fixed UI Lockup: Resolved issue where connecting buttons remained frozen in 'CONNECTING...' state during authentication failures",
-        "Settings Navigation Polish: Unified tactical command deck with illuminated module headers and responsive quick-switch controls"
-      ]
-    },
-    {
-      "version": "3.7.5",
-      "date": "2026-09-25",
-      "title": "Fixed Provider Link Security Dialog & Re-auth Flow",
-      "highlights": [
-        "Replaced blocking native OS alert popups with inline tactical banners across all provider link and unlink operations",
-        "Added pre-flight token refresh and auto-retry to handleLinkProvider",
-        "Added one-click Sign Out & Re-authenticate and Switch Account action buttons",
-        "Increased distributed node registration timeout for cloud server cold starts"
-      ]
-    },
-    {
-      "version": "3.7.4",
-      "date": "2026-09-25",
-      "title": "Fixed Account Unlink Flow & Redesigned Settings Navigation",
-      "highlights": [
-        "Fixed provider unlink failing with 'additional verification' error by adding session token refresh and auto-retry before destroy()",
-        "Replaced all native alert() dialogs with inline styled error banners matching the app design system",
-        "Added one-click 'Sign Out & Re-authenticate' fallback button when session reverification is required",
-        "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
-        "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
-      ]
-    },
-    {
-      "version": "3.7.3",
-      "date": "2026-09-25",
-      "title": "Fixed Account Unlink Flow & Redesigned Settings Navigation",
-      "highlights": [
-        "Fixed provider unlink failing with 'additional verification' error by adding session token refresh and auto-retry before destroy()",
-        "Replaced all native alert() dialogs with inline styled error banners matching the app design system",
-        "Added one-click 'Sign Out & Re-authenticate' fallback button when session reverification is required",
-        "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
-        "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
-      ]
-    },
-    {
-      "version": "3.7.2",
-      "date": "2026-09-25",
-      "title": "Seamless OAuth Handshake & Account Switcher Flow",
-      "highlights": [
-        "Resolved OAuth popup infinite spinning and non-reactive redirection in Account Switcher",
-        "Added instant fast-path switching for already-linked accounts without spawning popups",
-        "Implemented direct external account authorization via openAuthPopupUrl",
-        "Added interactive error banner, retry controls, and persistent cancel & close button to auth popup UI",
-        "Enhanced window navigation listeners in Electron to auto-dismiss on auth cancellation or completion"
-      ]
-    },
-    {
-      "version": "3.7.1",
-      "date": "2026-09-25",
-      "title": "OAuth Popup Handshake Fix & Secret Sanitization",
-      "highlights": [
-        "Resolved OAuth popup infinite spinning and non-reactive redirection in Account Switcher",
-        "Purged exposed NVIDIA API key and personal node tokens from tracked repository files",
-        "Verified standalone Next.js deployment and updated Azure credentials"
-      ]
-    },
-    {
-      "version": "3.7.0",
-      "date": "2026-09-25",
-      "title": "Security Patch & Version Update Fix",
-      "highlights": [
-        "Purged leaked keys",
-        "Fixed version update installer semver guard",
-        "Fixed NSIS installer build"
-      ]
-    },
-    {
-      "version": "3.7.0",
-      "date": "2026-09-25",
-      "title": "Security Patch & Version Update Fix",
-      "highlights": [
-        "Purged leaked NVIDIA API key from entire git history using git filter-repo",
-        "settings.yaml removed from all 1011 commits",
-        "Fixed inverted semver guard in autoUpdater — isNewerSemver args were swapped causing same-version installer to re-run without upgrading",
-        "Fixed post-install first boot not emitting installed event — app now notifies UI of successful upgrade on next launch",
-        "Added installed status handler in UpdatesPage to refresh version badge and show success toast after upgrade",
-        "Fixed NSIS two-pass build failure — removed CenterInstallerWindow functions incompatible with BUILD_UNINSTALLER pass",
-        "Fixed missing StartApp function — replaced MUI_FINISHPAGE_RUN_FUNCTION with direct executable path to avoid dead-code warning"
-      ]
-    },
-    {
-      "version": "3.6.9",
-      "date": "2026-09-25",
-      "title": "Fixed NSIS installer build failure",
-      "highlights": [
-        "Fixed NSIS installer build failure",
-        "installer window centering removed to fix fatal NSIS warning 6010 in two-pass build"
-      ]
-    },
-    {
-      "version": "3.6.9",
-      "date": "2026-09-25",
-      "title": "Fixed Version Not Updating After Install",
-      "highlights": [
-        "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
-        "Fixed post-install first boot not emitting version change to UI — app now fires installed event on startup",
-        "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade",
-        "Fixed NSIS build failure caused by unreferenced un.CenterInstallerWindow warning treated as error"
-      ]
-    },
-    {
-      "version": "3.6.8",
-      "date": "2026-09-25",
-      "title": "Fixed Version Not Updating After Install",
-      "highlights": [
-        "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
-        "Fixed post-install first boot not emitting version change to UI — app now fires installed event on startup",
-        "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade"
-      ]
-    }
-  ]
+    "version":  "4.1.7",
+    "release_date":  "2026-12-02",
+    "update_check_url":  "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
+    "changelog":  [
+                      {
+                          "version":  "4.1.7",
+                          "date":  "2026-12-02",
+                          "title":  "Screenshot Fallback Hardening \u0026 Failure Toast Surfacing",
+                          "highlights":  [
+                                             "Window-to-DXGI Fallback Fix: Updated PipelineHost.take_screenshot() to allow 21 frame attempts in window mode so PrintWindow-blocked DX12/REFramework games trigger desktop DXGI fallback instead of aborting after 3 tries",
+                                             "Additional PIL ImageGrab Fallback \u0026 Write Verification: Added PIL.ImageGrab.grab() fallback in VideoRecorder.take_screenshot(), auto-creation of custom screenshots_directory, and explicit cv2.imwrite() verification",
+                                             "Screenshot Failure Toast: Updated App.tsx to surface latest_screenshot errors as warning toasts instead of failing silently"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.6",
+                          "date":  "2026-12-02",
+                          "title":  "Zero-Hook Input Lag Fix, Clean App Shutdown, Ctrl+Alt+P Hotkey \u0026 WinGet CI Guard",
+                          "highlights":  [
+                                             "Mouse \u0026 Trackpad Lag Fix: Replaced pynput WH_MOUSE_LL / WH_KEYBOARD_LL global hooks on Windows with zero-hook Win32 GetLastInputInfo() in InputManager and hook-free GetAsyncKeyState polling in PipelineHost",
+                                             "Clean App Shutdown: Added win.on(\u0027closed\u0027) cleanup in Electron main.ts to destroy hidden HUD and OSR windows and quit cleanly instead of leaving Mission Control running invisibly in the background",
+                                             "Non-Conflicting Screenshot Hotkey: Changed default Take Screenshot shortcut from Ctrl+Alt+S (reserved by HP System Information) to Ctrl+Alt+P",
+                                             "WinGet Workflow Guard: Updated deploy_app.yml to trigger on release published events and skip winget-releaser cleanly if MissionControl-Setup.exe is not yet attached"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.5",
+                          "date":  "2026-12-01",
+                          "title":  "Active Capture Reuse \u0026 HUD Screenshot Feedback",
+                          "highlights":  [
+                                             "DXGI Contention Fix: Updated PipelineHost.take_screenshot() to reuse the active self.capture.get_frame() session before creating a fallback DXGI session, eliminating DuplicateOutput access conflicts",
+                                             "Error State Surfacing: Ensured PipelineHost.take_screenshot() always syncs latest_screenshot state to the UI even on failure instead of failing silently",
+                                             "HUD Camera Feedback: Added visual capturing, saved, and error states to the HUD camera button across compact, horizontal, and standard layouts"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.4",
+                          "date":  "2026-12-01",
+                          "title":  "Win32 GetAsyncKeyState Hotkey Fix for REFramework \u0026 Hook-Blocking Games",
+                          "highlights":  [
+                                             "In-Game Hotkey Poller Fix: Started _setup_hotkeys() inside PipelineHost.start() with a generation guard so Win32 GetAsyncKeyState polling actually stays active after pipeline startup instead of exiting when self.running was False",
+                                             "RE9 / REFramework Hotkey Support: Wired take_screenshot (Ctrl+Alt+S) and toggle_benchmark (Ctrl+Alt+B) plus 0-9 and F1-F12 keycodes into _win32_hotkey_fallback() to bypass DirectInput/Raw Input hook blocking",
+                                             "Hotkey Deduplication: Added 0.6s cooldown guards on take_screenshot and toggle_benchmark so Electron globalShortcut and Win32 GetAsyncKeyState never double-trigger"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.3",
+                          "date":  "2026-11-30",
+                          "title":  "DXGI Screenshot Fallback, Global Hotkeys \u0026 HUD Benchmark Controls",
+                          "highlights":  [
+                                             "DXGI-First Screenshot Fallback: Upgraded VideoRecorder.take_screenshot() and PipelineHost.take_screenshot() to reject black/blocked PrintWindow frames and capture via DXGI Desktop Duplication (bettercam/dxcam) before falling back to mss, fixing REFramework and DX12 in-game captures",
+                                             "Global In-Game Hotkeys: Registered configurable Electron global shortcuts for Take Screenshot (Ctrl+Alt+S) and Toggle Benchmark (Ctrl+Alt+B) with full Hotkeys \u0026 Interface settings support",
+                                             "HUD Benchmark \u0026 Screenshot Controls: Added Start/Stop Benchmark and Screenshot buttons directly to both compact and standard HUD layouts when unlocked, eliminating the need to Alt-Tab"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.2",
+                          "date":  "2026-11-29",
+                          "title":  "Steam Launcher Deduplication \u0026 Multi-Drive Discovery Fix",
+                          "highlights":  [
+                                             "Steam Launcher Deduplication Fix: Scoped deduplication keys in GameScanner (_execute_scan) by launcher vs. game so sideloaded entries pointing to steam.exe (e.g. Heronite) never overwrite the Steam platform launcher",
+                                             "Launcher Fallback Guard: Updated _scan_launchers_fallback() to deduplicate only against existing LAUNCHER entries rather than game executables",
+                                             "Multi-Drive Steam Discovery \u0026 Node Sync: Reliable detection of Steam across secondary partitions with cleaner installation state synchronization"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.1",
+                          "date":  "2026-11-27",
+                          "title":  "Expanded Agentic Tool Suite, Structured Function Calling \u0026 Multi-Partition Steam Discovery",
+                          "highlights":  [
+                                             "Expanded Agentic Tool Suite: 15 native OpenAI-compatible structured tools (ROM indexing, Wine runner management, thermal modes, standby memory purge, 5-stage game mode optimization, benchmark sessions, MUX switch verification, app navigation)",
+                                             "Dual-Mode Action Cards: Autonomous direct execution vs. observing mode with interactive in-chat Action Cards featuring [Execute Now] and [Cancel] controls alongside safety countdown interlock",
+                                             "Multi-Partition Steam Discovery: Universal multi-drive scanner un-gated from libraryfolders.vdf, detecting Steam across all system drives (A: through Z:, /mnt, /media) and active processes",
+                                             "NVIDIA NIM Structured Function Calling: Integrated OpenAI tool_calls parsing from live NIM streaming/non-streaming inference with fallback token translation",
+                                             "Resilient Pure-Python RAG Architecture: Built-in pure-Python fallbacks for text splitting, document embedding, and BM25 indexing ensuring Python 3.14 compatibility"
+                                         ]
+                      },
+                      {
+                          "version":  "4.1.0",
+                          "date":  "2026-11-25",
+                          "title":  "Emulation \u0026 ROM Orchestration, Wine \u0026 Proton Compatibility, GPU MUX Telemetry \u0026 Agent Knowledge Grounding",
+                          "highlights":  [
+                                             "Universal Emulation \u0026 ROMs Hub: Auto-discovery for 17+ emulators with custom ROM directory scanning and 1-click execution flags",
+                                             "Automated Multi-Disc Aggregation: Intelligent regex heuristics merge multi-disc adventures into unified cards with in-card disc pickers",
+                                             "Linux Wine \u0026 Proton Compatibility Layer: Per-game runner management, isolated sandboxed WINEPREFIX directories, DXVK 2.4+/VKD3D Vulkan translation, and launch error diagnostics",
+                                             "Hardware Telemetry \u0026 GPU MUX Switch: Dynamic detection of Discrete GPU (dGPU direct routing) vs Hybrid/Optimus mode alongside frametime sparklines and thermal advisor",
+                                             "Aero AI Agent Knowledge Grounding: Full system architecture and feature intelligence embedded into master persona, system prompts, resilient RAG engine, and DPO training dataset"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.10",
+                          "date":  "2026-11-24",
+                          "title":  "Library Scan Concurrency, Background Overlay Persistence \u0026 Desktop Discovery Optimization",
+                          "highlights":  [
+                                             "Engineered thread-safe multiplexed progress listeners in GameScanner, resolving the scan deadlock where concurrent calls were stuck at 50% Syncing with active scan",
+                                             "Implemented persistent background scan state and set_scan_background command, preventing the global scanning modal from reappearing after dismissal",
+                                             "Optimized desktop shortcut discovery with batched PowerShell query execution, reducing startup and scan latency by up to 100x",
+                                             "Updated GamesPage to smoothly render the game library alongside top-bar scan progress indicators when scans run in the background",
+                                             "Cleaned up redundant emulation scanning routines and fortified scan telemetry state typing across frontend and backend"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.9",
+                          "date":  "2026-11-24",
+                          "title":  "App Shell Modernization, GPU Pipeline Suite \u0026 UI Polish",
+                          "highlights":  [
+                                             "Modernized App Shell architecture in App.tsx with integrated global theme support and active tab routing",
+                                             "Refactored SidebarLeft navigation with unified status indicators and direct links to Agent, Lab, and Vision suites",
+                                             "Enhanced GpuPipelineSection with advanced controls for DLSS, FSR, and GPU hardware acceleration profiles",
+                                             "Streamlined Agent, Lab, and Vision pages with optimized tactical layout, responsive styling, and real-time telemetry",
+                                             "Updated distributed node scan paths, configuration tokens, and news cache synchronization"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.8",
+                          "date":  "2026-11-22",
+                          "title":  "Interactive Vision Suite, 5-Stage Game Mode \u0026 Agentic Safeguards",
+                          "highlights":  [
+                                             "Interactive Canvas Region Selector: Drag-to-select marquee crop with pixel coordinates, area coverage readout, and 6 quick presets (Fullscreen, Center HUD, Minimap TR/BL, Subtitles, Top Half)",
+                                             "Per-Class YOLO Filter Matrix: Granular confidence threshold sliders (10%-100%), per-class toggles, and tactical semantic bounding box color coding",
+                                             "Capture Degradation Monitor \u0026 Thermal Watchdog: Dynamic FPS drop detection with cyberpunk alert banner, 1-click diagnostic remedies, and hardware thermal limits tracking",
+                                             "Spatial Detection Density Heatmap \u0026 OCR Integration: 32x18 normalized accumulation grid, live thermal canvas overlay, JSON export, and on-demand OCR text extraction",
+                                             "One-Click Game Mode Engine: 5-stage sequential optimization executing Background Cleanse, Standby Working Set Purge, High-Performance Power Plan, Process Priority Locks, and Windows Focus Assist",
+                                             "Agentic Action Confirmation Interlock: Animated safety countdown toast with instant Cancel/Abort and Execute Now controls",
+                                             "Autonomous Action Audit Log \u0026 Markdown Session Exporter: Complete timestamped audit trail with CSV/JSON export and 1-click full session Markdown export"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.7",
+                          "date":  "2026-11-22",
+                          "title":  "Gameplay Video Recording, Screenshot Capture Suite \u0026 Universal Benchmark Reporting",
+                          "highlights":  [
+                                             "Implemented high-performance zero-lag Gameplay Video Recorder with OpenCV background thread encoding and hardware acceleration fallback (NVENC/AVC1/H264/MP4V)",
+                                             "Engineered rolling in-memory highlight clip buffer (15sâ€“90s) enabling 30-second instant replay capture during high-action gaming moments",
+                                             "Built comprehensive Screenshot Capture Engine with automatic desktop capture fallback, base64 thumbnail generation, and multi-format export (PNG/JPEG)",
+                                             "Added tabbed Recent Media drawer in Vision Control Center supporting video clip playback, screenshot previews, folder navigation, and instant downloads",
+                                             "Universalized Benchmark Reporting with persistent localStorage caching, global event dispatching, and dedicated Stability Lab Frametime Suite featuring one-click JSON and Markdown exports"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.6",
+                          "date":  "2026-11-21",
+                          "title":  "Exclusive Fullscreen Overlay Compatibility, Auto-Borderless Coercion \u0026 Benchmark Reporting",
+                          "highlights":  [
+                                             "Engineered out-of-process Win32 Borderless Window Coercion engine converting windowed games into seamless borderless windows for zero-latency DWM overlay compatibility",
+                                             "Implemented Multi-Monitor Display Routing in Electron main process, supporting secondary display HUD pinning and automatic fullscreen display failover",
+                                             "Built comprehensive Benchmark Session Recording in pipeline host with rolling ETW hardware telemetry accumulation and session finalization",
+                                             "Introduced glassmorphic Benchmark Summary Modal with interactive frametime pacing distribution, bottleneck diagnostics, and one-click export",
+                                             "Expanded Tactical Overlay configuration with Auto-Borderless, Display Target selection, and Auto-Route in Fullscreen toggles"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.5",
+                          "date":  "2026-11-18",
+                          "title":  "Network Telemetry \u0026 Wi-Fi Protocol Intelligence, Agent Neural History Overhaul \u0026 Dynamic Pipeline Controls",
+                          "highlights":  [
+                                             "Added comprehensive network hardware inspection detecting IPv4 address, MAC address, active connection types (Ethernet vs Wi-Fi), and link speeds",
+                                             "Implemented detailed Wi-Fi protocol classification (Wi-Fi 4 through Wi-Fi 7), signal strength, SSID, and cipher telemetry via netsh wlan integration",
+                                             "Redesigned Agent Neural History UI with real-time session switching, active conversation badges, session persistence, and normalized relative timestamps",
+                                             "Optimized GameMemory SQLite queries to order sessions by active message timestamps (COALESCE(m.timestamp, s.start_time) DESC) ensuring active chats bubble to top",
+                                             "Added dynamic pipeline host runtime re-configuration for agentic confirmation delays, agentic mode toggles, agent personality presets, and memory settings"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.4",
+                          "date":  "2026-11-17",
+                          "title":  "Multi-OEM Display Routing, dGPU-Off Eco Mode, Discrete-Only Pipeline \u0026 Resident Evil 4 Remake Benchmarks",
+                          "highlights":  [
+                                             "Decoupled MUX mode vocabulary from hardcoded OMEN strings, prioritizing authentic detected OEM \u0026 GPU suites (NVIDIA App, Armoury Crate, Lenovo Vantage, AWCC, MSI, etc.)",
+                                             "Added dynamic Live Display Pipeline support for Eco mode when dGPU is turned off completely, rendering 0W suspended state and active native iGPU",
+                                             "Added direct 2-node PCIe display pipeline for pure dGPU systems (desktops or discrete-only laptops) with 0ms zero-latency indication",
+                                             "Published official Resident Evil 4 Remake benchmark profile with top priority, high-res telemetry, frametime metrics, and story overview",
+                                             "Synchronized working mode vocabularies and added hardware compatibility validation badges across frontend controls"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.3",
+                          "date":  "2026-11-16",
+                          "title":  "Game Platform De-classification, Multi-Source Deduplication, AMD APU Architecture \u0026 OEM Companion Hardening",
+                          "highlights":  [
+                                             "Resolved game misclassification in library where games on Steam or Heronite were classified as PLATFORM with launcher emblems and action buttons",
+                                             "Fixed library and hardware feature matrix duplication by normalizing titles and merging multi-source installations into unified game records",
+                                             "Upgraded AMD APU and iGPU detection logic across Ryzen 6000-9000 series, Vega, and high-VRAM UMA allocations for MUX Switch and display routing",
+                                             "Hardened OEM software launch pipeline against missing UWP shell protocol targets, adding direct binary verification and graceful fallback to Windows Graphics Settings",
+                                             "Added multi-root Windows registry search and persistent AppData cache migration preventing library scan stalls across updates"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.2",
+                          "date":  "2026-11-16",
+                          "title":  "Scanner Permission Hardening, Standardized Unit Tests \u0026 Process Guard Polish",
+                          "highlights":  [
+                                             "Added directory permission guards in GameScanner for Public Desktop preventing Access Denied crashes during shortcut discovery",
+                                             "Converted manifest parser and dynamic game scanner test suites to standard unittest with robust import resolution",
+                                             "Hardened Electron main process monitoring, window lifecycle guards, and background process management",
+                                             "Streamlined automated multi-target release pipeline with blockmap verification and Winget manifest synchronization"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.1",
+                          "date":  "2026-11-15",
+                          "title":  "Fixed Alienware CPU thermals, Heronite platform classification, launcher HDR cleanup \u0026 website SEO repartitioning",
+                          "highlights":  [
+                                             "Fixed Alienware CPU thermals, Heronite platform classification, launcher HDR cleanup \u0026 website SEO repartitioning",
+                                             "Added Heronite launcher and library detection",
+                                             "Standardized launcher platform category label to PLATFORM",
+                                             "Removed HDR false-positive badge from platforms",
+                                             "Implemented full SSR SEO metadata across public website pages",
+                                             "Partitioned architecture clients into modular visualizers",
+                                             "Refactored modals and consolidated redundant component wrappers"
+                                         ]
+                      },
+                      {
+                          "version":  "4.0.0",
+                          "date":  "2026-11-15",
+                          "title":  "Added Heronite launcher \u0026 library detection",
+                          "highlights":  [
+                                             "Added Heronite launcher \u0026 library detection",
+                                             "Standardized launcher platform category label",
+                                             "Removed HDR false-positive badge from launchers",
+                                             "Refined Alienware MUX Switch telemetry UX \u0026 responsive layout",
+                                             "Partitioned monolithic App views \u0026 unified manifest parsing engine"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.10",
+                          "date":  "2026-11-15",
+                          "title":  "Universal AMD APU \u0026 Intel Core Ultra iGPU Architecture, SmartAccess Graphics \u0026 OEM Resiliency",
+                          "highlights":  [
+                                             "Comprehensive AMD APU \u0026 iGPU detection engine classifying RDNA 2/3/3.5 (610M-890M), Vega, and generic Ryzen Radeon Graphics",
+                                             "Intelligent UMA shared memory tolerance ensuring handhelds (ROG Ally, Legion Go) and high-VRAM BIOS allocations remain properly recognized as integrated",
+                                             "Next-gen Intel Core Ultra Arc iGPU support (Meteor Lake Arc Graphics \u0026 Lunar Lake 140V/130V) cleanly separated from discrete Arc dGPUs",
+                                             "Dynamic hybrid display routing pipeline supporting AMD SmartAccess Graphics and NVIDIA Optimus PCIe buffer telemetry",
+                                             "Hardened OEM software launcher eliminating invalid virtual shell paths and prioritizing verified binary and URI protocol dispatch"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.9",
+                          "date":  "2026-11-15",
+                          "title":  "Native OEM Launch Engine, Intel Refresh \u0026 Emulation Hub Polish",
+                          "highlights":  [
+                                             "Added direct executable and Windows Shell AppID (UWP) launch targets for major OEM gaming suites (Alienware, OMEN, Armoury Crate, G-Helper, Lenovo Vantage/Legion Toolkit, MSI Center, Razer Synapse, NVIDIA App, AMD Adrenalin, Intel GCC)",
+                                             "Added manual Sync Intel action button with live loading animation to force-refresh RSS gaming feeds in Discover Games \u0026 Intel modal",
+                                             "Enhanced Emulators \u0026 ROMs Hub modal viewport geometry and expanded scroll padding to prevent element clipping on compact and high-DPI displays",
+                                             "Optimized System Telemetry details view with responsive subnav metrics, flex-wrapped layout, and label truncation safeguards across hardware specs",
+                                             "Standardized full-height flex containers across all dynamic page modules in desktop client to eliminate inner scroll truncation"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.8",
+                          "date":  "2026-11-14",
+                          "title":  "Multi-GPU Discovery, Hardware MUX Switch Controls \u0026 Universal OEM Ecosystem Synchronization",
+                          "highlights":  [
+                                             "High-fidelity discrete (dGPU) and integrated (iGPU) multi-GPU hardware architecture and active display attachment detection",
+                                             "Hardware MUX Switch and dynamic Optimus routing engine with 4-way working mode switching (Hybrid, dGPU Direct, iGPU Only, Auto)",
+                                             "Live visual display pipeline diagram adapting dynamically across Laptops (MUX link), Desktop PCs (Direct PCIe video bus), and Handheld APUs (Unified UMA)",
+                                             "Universal OEM Gaming Ecosystem synchronization detecting HP OMEN, ASUS Armoury Crate / G-Helper, Lenovo Vantage / Legion Toolkit, Alienware AWCC, MSI Center, Acer PredatorSense, Razer Synapse, Gigabyte GCC, NVIDIA App, AMD Adrenalin, and Intel GCC",
+                                             "Brand-specific native mode aliases mapping (e.g. ASUS Ultimate/Standard/Eco, Lenovo dGPU/Hybrid, HP Discrete/Hybrid, MSI Discrete/MSHybrid)",
+                                             "One-click native launchers for detected OEM software, Windows Display Switcher (displayswitch.exe), and Windows Advanced Graphics Settings"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.7",
+                          "date":  "2026-11-14",
+                          "title":  "Telemetry Stress Map Responsiveness, Device Specs Panel \u0026 Deep Account Deletion Purge",
+                          "highlights":  [
+                                             "Redesigned Hardware Stress Map with stacked dual-row layout and responsive 10-segment track",
+                                             "Added Device Specifications panel with native hardware, motherboard, and BIOS metrics",
+                                             "Fixed scroll retention bug in System Telemetry details view",
+                                             "Hardened account deletion with deep SQLite and Supabase user account purges and state cleanup"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.6",
+                          "date":  "2026-11-13",
+                          "title":  "Discord \u0026 Google OAuth Profile Isolation, Avatar Proxy Validation \u0026 Handle Resolution",
+                          "highlights":  [
+                                             "Isolated Discord identity display from Google full name",
+                                             "Added Clerk proxy avatar decoder to prevent cross-contamination",
+                                             "Hardened SQLite user account persistence against empty field overwrites"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.5",
+                          "date":  "2026-11-13",
+                          "title":  "Live Gaming News Engine, Emulators Hub Vector Logos \u0026 Discover UI Redesign",
+                          "highlights":  [
+                                             "Replaced emulator text placeholders with 17 custom vector SVG brand logos",
+                                             "Added live 7-outlet RSS news aggregator and 52-week thematic editorial schedule",
+                                             "Redesigned Discover Games \u0026 Intel modal into sleek responsive 2-tier control panel",
+                                             "Strictly filtered game search recommendations to verified games (zero comic clutter)",
+                                             "Added native file/folder browser and multi-drive scanning for emulator binaries"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.4",
+                          "date":  "2026-11-13",
+                          "title":  "v3.9.4: Games Grid Responsiveness, 16:9 Aspect Ratio, Dashboard \u0026 Modal Layout Fixes",
+                          "highlights":  [
+                                             "Balanced 4-column game library grid for maximized 1080p/1440p displays",
+                                             "Cinematic 16:9 banner aspect ratio and launcher emblem padding",
+                                             "Dashboard MISSION CONTROL truncation and telemetry stat collapsing fixes",
+                                             "Discover Games and Fleet Command modals internal scroll and text overflow fixes",
+                                             "Settings Appearance sub-navigation tabs, CSS canvas textures and neon bloom engine"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.3",
+                          "date":  "2026-11-12",
+                          "title":  "Fixed Agent Neural History persistence across page tabs",
+                          "highlights":  [
+                                             "Fixed Agent Neural History persistence across page tabs",
+                                             "Dynamic sidebar panel toggle icons",
+                                             "Removed Stability Lab horizontal scrollbar",
+                                             "Glassmorphic game filters \u0026 badge stacking fix",
+                                             "React lazy-loading 80% initial bundle optimization"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.2",
+                          "date":  "2026-11-12",
+                          "title":  "Performance Optimization, Zero-Hang Architecture \u0026 Emulators Hub Alignment",
+                          "highlights":  [
+                                             "Fixed Emulators \u0026 ROMs Hub z-index layering and resolution cutoff on scaled displays",
+                                             "Eliminated modal opening lag with GPU acceleration, reduced backdrop blur, and memoized lists",
+                                             "Redesigned Game Intelligence header action toolbar preventing button wrapping on compact displays",
+                                             "Replaced native OS select dropdowns with custom glassmorphic CyberFilterDropdown components",
+                                             "Resolved CSS stacking context badge overlap with isolated grid boundaries",
+                                             "Slashed initial frontend JS bundle size by 80.4% (from 967KB to 189KB) via route code-splitting",
+                                             "Enabled GPU hardware rasterization, zero-copy compositing, and tight 256MB V8 heap ceilings",
+                                             "Implemented 5MB auto-rotating logs to protect disk storage and eliminate app freezes"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.1",
+                          "date":  "2026-11-12",
+                          "title":  "1440p/1600p QHD+ Display Optimization \u0026 ROM Scanning Schema Validation Fix",
+                          "highlights":  [
+                                             "Resolved Pydantic schema validation rejection on scan_roms and set_rom_paths commands when dispatched with authenticated user session context",
+                                             "Engineered ultra-responsive layouts for 1440p (2560Ã—1440) and 1600p (2560Ã—1600 QHD+) displays across the Emulators \u0026 ROMs Hub and Game Intelligence Library",
+                                             "Expanded Emulators \u0026 ROMs Hub modal geometry with dynamic widescreen scaling up to max-w-7xl, multi-column emulator grids (3â€“4 columns), and side-by-side ROM directory cards",
+                                             "Upgraded Game Intelligence grid scaling seamlessly across 1 to 6 columns for ultrawide and high-DPI displays with proportional card aspect ratios",
+                                             "Redesigned widescreen empty states with responsive vertical centering, refined typography, and instant action triggers for Full Scan, Emulators \u0026 ROMs Hub, and Web Discovery"
+                                         ]
+                      },
+                      {
+                          "version":  "3.9.0",
+                          "date":  "2026-11-10",
+                          "title":  "DLSS 5.0 Neural Studio, ROM Scanner Guidance \u0026 E2EE Verification UX",
+                          "highlights":  [
+                                             "Added NVIDIA DLSS 5.0 Neural Studio with neural rendering aesthetic styles, intensity fine-tuning, and dynamic multi-frame generation modes",
+                                             "Enhanced Emulators \u0026 ROMs Hub with smart empty-state redirection and missing ROM directory configuration guidance",
+                                             "Fixed session-bound game library synchronization ensuring emulated titles merge cleanly into authenticated user profiles",
+                                             "Redesigned Verify Encryption (E2EE) modal layout: removed redundant account sync card and eliminated scanner text collision bugs",
+                                             "Fixed Identity \u0026 Authentication Gateway switching to properly sync provider-specific handles and avatars across the sidebar and settings",
+                                             "Resolved backend threading import exception in command router during async user account synchronization"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.10",
+                          "date":  "2026-11-09",
+                          "title":  "Cross-Platform Emulation Engine \u0026 ROM Library Orchestration",
+                          "highlights":  [
+                                             "Added cross-platform emulator discovery scanning for 17+ standalone emulators and RetroArch cores across Windows and Linux",
+                                             "Introduced intelligent ROM library scanner with automatic console directory detection, extension filtering, and adjacent cover art resolution",
+                                             "Implemented multi-disc ROM merging to consolidate multi-disc games into single library cards with interactive disc selection",
+                                             "Added Emulators \u0026 ROMs Hub modal with installed status, binary path overrides, test launching, and custom ROM directory management",
+                                             "Enhanced process launcher with CLI argument dispatch for direct ROM execution into configured emulators"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.9",
+                          "date":  "2026-11-05",
+                          "title":  "Google OAuth Direct Browser Delegation \u0026 Website Theme Studio",
+                          "highlights":  [
+                                             "Delegated Google OAuth directly to default system browser in desktop app to completely prevent disallowed_useragent security blocks",
+                                             "Added multi-layered embedded OAuth block failover with automatic popup termination on Google disallowed useragent detection",
+                                             "Implemented auto-initiating OAuth redirects upon landing on browser authentication portal",
+                                             "Added interactive App Themes \u0026 Personalization Studio to website featuring all 8 curated engineering color schemes",
+                                             "Generated clean, high-fidelity animated GIFs showcasing desktop dashboard and HUD game-adaptive theme morphing"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.8",
+                          "date":  "2026-11-05",
+                          "title":  "Browser-Based Authentication Failsafe \u0026 Seamless Redirection",
+                          "highlights":  [
+                                             "Added automated browser-based authentication failsafe when in-app auth popups fail to load, stall, or get blocked",
+                                             "Implemented dual-channel session synchronization bridging system browser authentication back to Electron via loopback API and mission-control:// deep linking",
+                                             "Configured automatic embedded OAuth block detection and redirection for disallowed user agents",
+                                             "Added dedicated browser authentication portal and failsafe triggers across Auth Page, In-App Popup, and Account Switcher"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.7",
+                          "date":  "2026-11-01",
+                          "title":  "Game Scanner Singleton Lock Fix \u0026 OAuth Handshake Resilience",
+                          "highlights":  [
+                                             "Fixed NameError: name \u0027time\u0027 is not defined in GameScanner singleton lock retry loop during background library scans",
+                                             "Resolved premature authentication popup closure in Electron to ensure complete Clerk OAuth handshake execution on /sso-callback",
+                                             "Added safe multi-invocation guard for onBeforeSendHeaders in Electron auth window",
+                                             "Configured Account Gateway identity switcher to distinguish between first-time provider sign-in and session switching"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.6",
+                          "date":  "2026-10-31",
+                          "title":  "App Themes, Gamer Identity \u0026 Adaptive Personalization Studio",
+                          "highlights":  [
+                                             "Introduced 8 curated engineering theme schemes: Emerald Protocol, Cyberpunk 2077, Crimson Fury, Quantum Cobalt, Void Amethyst, Solar Flare, Toxic Hazard, and Stealth Carbon",
+                                             "Added Custom Palette Studio with dual primary \u0026 secondary hex color pickers and quick presets",
+                                             "Implemented Game-Adaptive Theming for real-time automatic color morphing when launching supported games",
+                                             "Added GPU Hardware Brand Alignment to automatically match telemetry accents to physical graphics hardware",
+                                             "Added Gamer Identity Studio with custom Call-Sign handles, 5 unique gamer factions, specialization titles, and holographic avatar auras",
+                                             "Added responsive canvas textures (Cyber Matrix Dots, Silicon Circuits, CRT Scanlines, Celestial Nebula)",
+                                             "Implemented custom theme presets management and shareable theme code export and import"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.5",
+                          "date":  "2026-10-28",
+                          "title":  "Media Extras Filtering, Window Detection \u0026 HUD Focus Alignment",
+                          "highlights":  [
+                                             "Ignored companion digital artwork and soundtrack executables across all scanner modes",
+                                             "Resolved Sekiro \u0026 Arkham Knight active game detection for short window titles and executable paths",
+                                             "Added direct process executable matching to eliminate focus mismatch in fullscreen games",
+                                             "Expanded process watcher keyword recognition for Batman and Arkham franchises",
+                                             "Added comprehensive unit test suites for media filtering and game focus resolution"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.4",
+                          "date":  "2026-10-26",
+                          "title":  "Hardware Optimization \u0026 Library Scanner Performance Update",
+                          "highlights":  [
+                                             "Hardware Optimization \u0026 Library Scanner Performance Update",
+                                             "Resolved Game Scanner 0% hang with atomic scan locking",
+                                             "Optimized library directory traversal with max depth bounding",
+                                             "Eliminated system tray cursor lag and machine stutter by hardening process watcher",
+                                             "Added Electron window visibility lifecycle bridge to pause telemetry when minimized",
+                                             "Implemented zero-allocation double buffer memory pool in frame buffer",
+                                             "Hooked dynamic Win32 timer resolution to unhook on idle and restore CPU C6/C7 states",
+                                             "Fixed NodeJS namespace TypeScript error in ControllerMapping",
+                                             "Fully completed hardware optimization blueprint"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.3",
+                          "date":  "2026-10-19",
+                          "title":  "TensorRT FP16 Engine Auto-Upgrade Architecture",
+                          "highlights":  [
+                                             "TensorRT FP16 Engine Auto-Upgrade Architecture",
+                                             "Zero PyTorch VRAM Overhead",
+                                             "Website Bento Suite Showcase"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.2",
+                          "date":  "2026-10-19",
+                          "title":  "Hardware Optimization Architecture: CPU P-Core Affinity Isolation \u0026 Proactive RAM Reclamation",
+                          "highlights":  [
+                                             "Hardware Optimization Architecture: CPU P-Core Affinity Isolation \u0026 Proactive RAM Reclamation",
+                                             "Responsive UI Overhaul"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.1",
+                          "date":  "2026-10-02",
+                          "title":  "Responsive Settings \u0026 Dashboard Overhaul, Clerk CORS Auth Fix \u0026 Distributed Telemetry",
+                          "highlights":  [
+                                             "Responsive Settings \u0026 Dashboard Overhaul, Clerk CORS Auth Fix \u0026 Distributed Telemetry",
+                                             "Streamline Settings command bar with unclipped category pills and compact search",
+                                             "Redesign Dashboard stats into 2x2 responsive grid and fix AI log word severing",
+                                             "Fix Electron Clerk authentication and sign-out by exempting auth domains from CORS wildcard",
+                                             "Fix AccountSettingsSection and SidebarLeft sign-out try-catch syntax and token flushing",
+                                             "Add distributed telemetry Azure fetch failover and patch hardware checker CIM permissions",
+                                             "Add clean-electron script to purge orphaned background Electron and worker processes",
+                                             "Upgrade Agent page real-time dialogue handlers and multi-tier model failover cascades"
+                                         ]
+                      },
+                      {
+                          "version":  "3.8.0",
+                          "date":  "2026-10-01",
+                          "title":  "Fix Agentic AI command processing, session persistence, and system optimization",
+                          "highlights":  [
+                                             "Fix raw [SYSTEM_COMMAND:...] bracket tags displaying in chat responses",
+                                             "Resolve NoneType AttributeError in optimize_system when no game is active",
+                                             "Fix session reset bug causing user messages to disappear during agentic queries",
+                                             "Integrate AgentCommandProcessor into typed chat streaming pipeline",
+                                             "Add strict Pydantic schemas for agent mode, personality, and retry commands",
+                                             "Synchronize real-time optimization status and cooling profile to Electron bridge"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.9",
+                          "date":  "2026-09-30",
+                          "title":  "Comprehensive Setup Wizard Enhancements \u0026 Complete Release History",
+                          "highlights":  [
+                                             "Enriched In-App Setup Wizard with multi-stage deployment descriptions for installation and rollback",
+                                             "Branded Windows NSIS installer with complete EULA, Directory, and File Extraction directives",
+                                             "Documented automatic session flushing and %APPDATA% data preservation across upgrades",
+                                             "Backfilled comprehensive release notes and patch history across documentation archives",
+                                             "Included patchesfile.md into automated version synchronization workflow"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.8",
+                          "date":  "2026-09-29",
+                          "title":  "Responsive Setup Screen \u0026 Custom Windows Setup Wizard",
+                          "highlights":  [
+                                             "Responsive In-App Setup Wizard: Enhanced UpdateSetupModal with responsive viewport scaling, custom scrollbars, and comprehensive multi-stage deployment descriptions for install and rollback operations",
+                                             "Branded Windows Setup Wizard: Customized NSIS installer with branded Welcome, License, Directory Selection, File Extraction, and Uninstaller dialogs detailing system requirements and data preservation",
+                                             "Safety \u0026 State Preservation: Documented automated session token flushing, neural profile preservation in %APPDATA%\\MissionControl, and graceful backend process shutdown prior to binary updates"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.7",
+                          "date":  "2026-09-28",
+                          "title":  "Custom Cyberpunk Security Portal \u0026 Authentication Gateway Enhancements",
+                          "highlights":  [
+                                             "Custom Mission Control dark cyberpunk theme for Clerk Security Portal and UserButton",
+                                             "Removed development mode watermark badges and footers",
+                                             "Enhanced account switching and OAuth popup lifecycles",
+                                             "Modernized Clerk fallback redirect URLs",
+                                             "Resolved Aero Bridge WebSocket 1001 false-positive disconnect warnings",
+                                             "Hardened distributed node heartbeat network resilience"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.6",
+                          "date":  "2026-09-28",
+                          "title":  "Account Switching \u0026 Authentication Gateway Upgrades",
+                          "highlights":  [
+                                             "Seamless Account Linking: Added pre-flight token refresh and automated retries when connecting Discord or Google accounts",
+                                             "Eliminated Native Alert Dialogs: Replaced blocking OS message boxes with inline tactical HUD banners matching the app design system",
+                                             "Enhanced Session Reverification: Added one-click \u0027Sign Out \u0026 Re-authenticate\u0027 and \u0027Switch Account\u0027 action buttons when Clerk requires step-up verification",
+                                             "Fixed UI Lockup: Resolved issue where connecting buttons remained frozen in \u0027CONNECTING...\u0027 state during authentication failures",
+                                             "Settings Navigation Polish: Unified tactical command deck with illuminated module headers and responsive quick-switch controls"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.5",
+                          "date":  "2026-09-25",
+                          "title":  "Fixed Provider Link Security Dialog \u0026 Re-auth Flow",
+                          "highlights":  [
+                                             "Replaced blocking native OS alert popups with inline tactical banners across all provider link and unlink operations",
+                                             "Added pre-flight token refresh and auto-retry to handleLinkProvider",
+                                             "Added one-click Sign Out \u0026 Re-authenticate and Switch Account action buttons",
+                                             "Increased distributed node registration timeout for cloud server cold starts"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.4",
+                          "date":  "2026-09-25",
+                          "title":  "Fixed Account Unlink Flow \u0026 Redesigned Settings Navigation",
+                          "highlights":  [
+                                             "Fixed provider unlink failing with \u0027additional verification\u0027 error by adding session token refresh and auto-retry before destroy()",
+                                             "Replaced all native alert() dialogs with inline styled error banners matching the app design system",
+                                             "Added one-click \u0027Sign Out \u0026 Re-authenticate\u0027 fallback button when session reverification is required",
+                                             "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
+                                             "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.3",
+                          "date":  "2026-09-25",
+                          "title":  "Fixed Account Unlink Flow \u0026 Redesigned Settings Navigation",
+                          "highlights":  [
+                                             "Fixed provider unlink failing with \u0027additional verification\u0027 error by adding session token refresh and auto-retry before destroy()",
+                                             "Replaced all native alert() dialogs with inline styled error banners matching the app design system",
+                                             "Added one-click \u0027Sign Out \u0026 Re-authenticate\u0027 fallback button when session reverification is required",
+                                             "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
+                                             "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.2",
+                          "date":  "2026-09-25",
+                          "title":  "Seamless OAuth Handshake \u0026 Account Switcher Flow",
+                          "highlights":  [
+                                             "Resolved OAuth popup infinite spinning and non-reactive redirection in Account Switcher",
+                                             "Added instant fast-path switching for already-linked accounts without spawning popups",
+                                             "Implemented direct external account authorization via openAuthPopupUrl",
+                                             "Added interactive error banner, retry controls, and persistent cancel \u0026 close button to auth popup UI",
+                                             "Enhanced window navigation listeners in Electron to auto-dismiss on auth cancellation or completion"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.1",
+                          "date":  "2026-09-25",
+                          "title":  "OAuth Popup Handshake Fix \u0026 Secret Sanitization",
+                          "highlights":  [
+                                             "Resolved OAuth popup infinite spinning and non-reactive redirection in Account Switcher",
+                                             "Purged exposed NVIDIA API key and personal node tokens from tracked repository files",
+                                             "Verified standalone Next.js deployment and updated Azure credentials"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.0",
+                          "date":  "2026-09-25",
+                          "title":  "Security Patch \u0026 Version Update Fix",
+                          "highlights":  [
+                                             "Purged leaked keys",
+                                             "Fixed version update installer semver guard",
+                                             "Fixed NSIS installer build"
+                                         ]
+                      },
+                      {
+                          "version":  "3.7.0",
+                          "date":  "2026-09-25",
+                          "title":  "Security Patch \u0026 Version Update Fix",
+                          "highlights":  [
+                                             "Purged leaked NVIDIA API key from entire git history using git filter-repo",
+                                             "settings.yaml removed from all 1011 commits",
+                                             "Fixed inverted semver guard in autoUpdater â€” isNewerSemver args were swapped causing same-version installer to re-run without upgrading",
+                                             "Fixed post-install first boot not emitting installed event â€” app now notifies UI of successful upgrade on next launch",
+                                             "Added installed status handler in UpdatesPage to refresh version badge and show success toast after upgrade",
+                                             "Fixed NSIS two-pass build failure â€” removed CenterInstallerWindow functions incompatible with BUILD_UNINSTALLER pass",
+                                             "Fixed missing StartApp function â€” replaced MUI_FINISHPAGE_RUN_FUNCTION with direct executable path to avoid dead-code warning"
+                                         ]
+                      },
+                      {
+                          "version":  "3.6.9",
+                          "date":  "2026-09-25",
+                          "title":  "Fixed NSIS installer build failure",
+                          "highlights":  [
+                                             "Fixed NSIS installer build failure",
+                                             "installer window centering removed to fix fatal NSIS warning 6010 in two-pass build"
+                                         ]
+                      },
+                      {
+                          "version":  "3.6.9",
+                          "date":  "2026-09-25",
+                          "title":  "Fixed Version Not Updating After Install",
+                          "highlights":  [
+                                             "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
+                                             "Fixed post-install first boot not emitting version change to UI â€” app now fires installed event on startup",
+                                             "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade",
+                                             "Fixed NSIS build failure caused by unreferenced un.CenterInstallerWindow warning treated as error"
+                                         ]
+                      },
+                      {
+                          "version":  "3.6.8",
+                          "date":  "2026-09-25",
+                          "title":  "Fixed Version Not Updating After Install",
+                          "highlights":  [
+                                             "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
+                                             "Fixed post-install first boot not emitting version change to UI â€” app now fires installed event on startup",
+                                             "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade"
+                                         ]
+                      }
+                  ]
 }

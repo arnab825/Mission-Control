@@ -1,4 +1,4 @@
-export {};
+export { };
 
 declare global {
   interface Window {
@@ -47,6 +47,7 @@ declare global {
       onToggleAgenticHotkey?: (callback: () => void) => () => void;
       onTakeScreenshotHotkey?: (callback: () => void) => () => void;
       onToggleBenchmarkHotkey?: (callback: () => void) => () => void;
+      captureDesktopScreenshot?: () => Promise<{ success: boolean; file_name?: string; file_path?: string; size_kb?: number; created_at?: number; width?: number; height?: number; error?: string }>;
       isAuthPopup?: boolean;
       openAuthPopup?: (params: { strategy: string; mode?: 'login' | 'signup' | 'switch' | 'link' }) => Promise<{ success: boolean; error?: string }>;
       openAuthPopupUrl?: (url: string) => Promise<{ success: boolean; error?: string }>;

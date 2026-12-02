@@ -121,6 +121,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.off('toggle-benchmark-hotkey', subscription)
     }
   },
+  captureDesktopScreenshot: () => ipcRenderer.invoke('capture-desktop-screenshot'),
   exitAuthToApp: () => ipcRenderer.send('exit-auth-to-app'),
   openAuthPopup: (params: { strategy: string; mode?: 'login' | 'signup' | 'switch' | 'link' }) => ipcRenderer.invoke('open-auth-popup', params),
   openBrowserAuth: (params?: { strategy?: string; mode?: 'login' | 'signup' | 'switch' | 'link'; reason?: string }) => ipcRenderer.invoke('open-browser-auth', params),
@@ -172,4 +173,4 @@ try {
       }
     });
   }
-} catch (_) {}
+} catch (_) { }

@@ -140,7 +140,7 @@ const App: React.FC = () => {
     return () => window.removeEventListener('open-benchmark-modal', handleOpenBenchmark);
   }, []);
 
-  // Global toast for completed or failed screenshots
+  // Global toast for completed or failed screenshots (with Electron WGC desktopCapturer fallback)
   useEffect(() => {
     const latest = state?.latest_screenshot;
     if (!latest) return;
@@ -156,13 +156,39 @@ const App: React.FC = () => {
       const errKey = `err:${latest.error}:${latest.created_at ?? ''}`;
       if (errKey !== lastSeenScreenshotRef.current) {
         lastSeenScreenshotRef.current = errKey;
-        setGlobalToast({
-          message: `Screenshot failed: ${latest.error}`,
-          type: 'warning'
-        });
+        const api = (window as any).electronAPI;
+        if (api?.captureDesktopScreenshot) {
+          api.captureDesktopScreenshot()
+            .then((res: any) => {
+              if (res?.success && res?.file_name) {
+                lastSeenScreenshotRef.current = res.file_name;
+                sendCommand('get_screenshots', {});
+                setGlobalToast({
+                  message: `📸 Screenshot saved: ${res.file_name} (${res.size_kb ?? 0} KB)`,
+                  type: 'info'
+                });
+              } else {
+                setGlobalToast({
+                  message: `Screenshot failed: ${res?.error || latest.error}`,
+                  type: 'warning'
+                });
+              }
+            })
+            .catch(() => {
+              setGlobalToast({
+                message: `Screenshot failed: ${latest.error}`,
+                type: 'warning'
+              });
+            });
+        } else {
+          setGlobalToast({
+            message: `Screenshot failed: ${latest.error}`,
+            type: 'warning'
+          });
+        }
       }
     }
-  }, [state?.latest_screenshot]);
+  }, [state?.latest_screenshot, sendCommand]);
 
   const { preferences, activeGameTheme, triggerGameAdaptiveCheck, triggerPersonalitySync } = useTheme();
 
@@ -1299,8 +1325,8 @@ const App: React.FC = () => {
             {/* Ambient Neon Bloom Layer */}
             <div
               className={`ambient-neon-bloom pointer-events-none absolute -top-40 left-1/4 right-1/4 h-96 blur-3xl z-0 transition-opacity duration-300 ${preferences.adaptive?.thermalReactiveGlow && ((state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? 0) >= 83)
-                  ? '!bg-red-600/40 animate-pulse'
-                  : ''
+                ? '!bg-red-600/40 animate-pulse'
+                : ''
                 }`}
               aria-hidden="true"
             />
@@ -1367,8 +1393,8 @@ const App: React.FC = () => {
                             type="button"
                             onClick={() => handlePersonalityChange(p)}
                             className={`w-full text-left px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-all rounded-xl cursor-pointer ${personality === p
-                                ? 'text-neon-green bg-neon-green/10 shadow-[inset_0_0_8px_rgba(118,185,0,0.1)] border border-neon-green/20'
-                                : 'text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent'
+                              ? 'text-neon-green bg-neon-green/10 shadow-[inset_0_0_8px_rgba(118,185,0,0.1)] border border-neon-green/20'
+                              : 'text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent'
                               }`}
                           >
                             {p}
@@ -1383,8 +1409,8 @@ const App: React.FC = () => {
                       type="button"
                       onClick={toggleAgentic}
                       className={`h-8 px-2.5 xl:px-3 border rounded-xl flex items-center gap-1.5 xl:gap-2 transition-all cursor-pointer active:scale-95 shadow-sm shrink-0 ${isAgentic
-                          ? 'bg-neon-green/10 border-neon-green/30 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
-                          : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 hover:border-white/20 text-zinc-400 hover:text-zinc-200'
+                        ? 'bg-neon-green/10 border-neon-green/30 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 hover:border-white/20 text-zinc-400 hover:text-zinc-200'
                         }`}
                       title={isAgentic ? "Autonomous Agent: Active" : "Autonomous Agent: Standby"}
                     >
@@ -1396,8 +1422,8 @@ const App: React.FC = () => {
                   {/* Connection Status */}
                   <div
                     className={`h-8 px-3 rounded-xl border flex items-center gap-2 transition-all select-none shadow-sm shrink-0 ${connected
-                        ? 'bg-neon-green/10 border-neon-green/25 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
-                        : 'bg-red-500/10 border-red-500/25 text-red-400'
+                      ? 'bg-neon-green/10 border-neon-green/25 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
+                      : 'bg-red-500/10 border-red-500/25 text-red-400'
                       } text-[9.5px] font-mono font-black uppercase tracking-widest whitespace-nowrap`}
                     title={connected ? "Telemetry Stream: Live & Synchronized" : "Telemetry Stream: Offline"}
                   >

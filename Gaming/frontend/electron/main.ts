@@ -1,5 +1,5 @@
 import * as electron from 'electron'
-const { app, BrowserWindow, ipcMain, protocol, net, globalShortcut, shell, screen, dialog, Tray, Menu, nativeImage, Notification, session } = electron
+const { app, BrowserWindow, ipcMain, protocol, net, globalShortcut, shell, screen, dialog, Tray, Menu, nativeImage, Notification, session, desktopCapturer } = electron
 
 // Enable high-performance GPU hardware acceleration and zero-copy rasterization
 app.commandLine.appendSwitch('enable-gpu-rasterization');
@@ -26,7 +26,7 @@ function getLogFilePath(): string {
   const userDataPath = path.join(localAppData, 'MissionControl', 'Electron');
   try {
     fs.mkdirSync(userDataPath, { recursive: true });
-  } catch (err) {}
+  } catch (err) { }
   return path.join(userDataPath, 'app.log');
 }
 
@@ -41,11 +41,11 @@ function logToFile(level: string, ...args: any[]) {
         const stats = fs.statSync(logFile);
         if (stats.size > MAX_LOG_SIZE_BYTES) {
           const oldFile = `${logFile}.old`;
-          try { if (fs.existsSync(oldFile)) fs.unlinkSync(oldFile); } catch (_) {}
+          try { if (fs.existsSync(oldFile)) fs.unlinkSync(oldFile); } catch (_) { }
           fs.renameSync(logFile, oldFile);
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const msg = args.map(arg => {
       if (arg instanceof Error) return arg.stack || arg.message;
@@ -54,7 +54,7 @@ function logToFile(level: string, ...args: any[]) {
       }
       return String(arg);
     }).join(' ');
-    
+
     const formatted = `[${new Date().toISOString()}] [${level}] ${msg}\n`;
     fs.appendFileSync(logFile, formatted);
   } catch (err) {
@@ -410,7 +410,7 @@ function startUpdateAnimation() {
       currentFrameIndex = (currentFrameIndex + 1) % updateFrames.length;
       currentUpdateIcon = updateFrames[currentFrameIndex];
       if (updateTrayMenuRef) {
-        try { updateTrayMenuRef(); } catch (_) {}
+        try { updateTrayMenuRef(); } catch (_) { }
       }
     }
   }, 250);
@@ -434,7 +434,7 @@ function stopUpdateAnimation() {
   const publicDir = process.env.VITE_PUBLIC || '';
   currentUpdateIcon = nativeImage.createFromPath(path.join(publicDir, 'tray', 'update.png')).resize({ width: 16, height: 16 });
   if (updateTrayMenuRef) {
-    try { updateTrayMenuRef(); } catch (_) {}
+    try { updateTrayMenuRef(); } catch (_) { }
   }
 }
 
@@ -606,12 +606,12 @@ function startPythonBackend(forceRestart = false) {
     try {
       execSync('taskkill /f /im MissionControlBackend.exe', { windowsHide: true, stdio: 'ignore' });
       console.log('[Electron] Cleaned up lingering MissionControlBackend.exe background processes on force restart.');
-    } catch (_) {}
+    } catch (_) { }
     if (path.basename(process.execPath).toLowerCase() !== 'missioncontrol.exe') {
       try {
         execSync('taskkill /f /im MissionControl.exe', { windowsHide: true, stdio: 'ignore' });
         console.log('[Electron] Cleaned up lingering legacy MissionControl.exe processes on force restart.');
-      } catch (_) {}
+      } catch (_) { }
     }
   }
 
@@ -712,7 +712,7 @@ function startPythonBackend(forceRestart = false) {
       if (process.platform !== 'win32' && fs.existsSync(executablePath)) {
         try {
           fs.chmodSync(executablePath, '755');
-        } catch (_) {}
+        } catch (_) { }
       }
     }
 
@@ -723,7 +723,7 @@ function startPythonBackend(forceRestart = false) {
         } else {
           pythonProcess.kill();
         }
-      } catch (_) {}
+      } catch (_) { }
       pythonProcess = null;
     }
 
@@ -783,22 +783,22 @@ function startPythonBackend(forceRestart = false) {
 
       if (!isAppQuitting && backendRestartCount < MAX_BACKEND_RESTARTS) {
         backendRestartCount++;
-        
+
         if (backendRestartCount >= 3) {
-           const healthPath = path.join(app.getPath('userData'), 'release_health.json');
-           try {
-             if (fs.existsSync(healthPath)) {
-               const stored = JSON.parse(fs.readFileSync(healthPath, 'utf8'));
-               stored.status = 'unstable';
-               stored.lastCrashReason = 'Backend restart loop detected';
-               fs.writeFileSync(healthPath, JSON.stringify(stored, null, 2));
-               sendToAllWindows('runtime-anomaly-detected', {
-                 description: 'The AI backend process has crashed repeatedly.',
-                 mitigation: 'Consider rolling back to the previous stable release.',
-                 health: stored
-               });
-             }
-           } catch (_) {}
+          const healthPath = path.join(app.getPath('userData'), 'release_health.json');
+          try {
+            if (fs.existsSync(healthPath)) {
+              const stored = JSON.parse(fs.readFileSync(healthPath, 'utf8'));
+              stored.status = 'unstable';
+              stored.lastCrashReason = 'Backend restart loop detected';
+              fs.writeFileSync(healthPath, JSON.stringify(stored, null, 2));
+              sendToAllWindows('runtime-anomaly-detected', {
+                description: 'The AI backend process has crashed repeatedly.',
+                mitigation: 'Consider rolling back to the previous stable release.',
+                health: stored
+              });
+            }
+          } catch (_) { }
         }
 
         const backoffMs = Math.min(2000 * backendRestartCount, 10000);
@@ -909,7 +909,7 @@ function startLocalServer(distPath: string, port = FIXED_UI_PORT, retries = 15):
             const sessionId = parsedUrl.searchParams.get('session_id') || undefined
             const userId = parsedUrl.searchParams.get('user_id') || undefined
             const token = parsedUrl.searchParams.get('token') || undefined
-            handleBrowserAuthCompletion({ sessionId, userId, token }).catch(() => {})
+            handleBrowserAuthCompletion({ sessionId, userId, token }).catch(() => { })
             res.writeHead(200, {
               'Content-Type': 'application/json',
               'Access-Control-Allow-Origin': '*',
@@ -967,7 +967,7 @@ function startLocalServer(distPath: string, port = FIXED_UI_PORT, retries = 15):
           console.warn(`[Electron Server] Port ${port} in use (e.g. previous instance closing or TIME_WAIT). Retrying port ${port} in 500ms (${retries} retries left)...`);
           try {
             server.close();
-          } catch (_) {}
+          } catch (_) { }
           setTimeout(() => {
             resolve(startLocalServer(distPath, port, retries - 1));
           }, 500);
@@ -1001,7 +1001,7 @@ function isAppUrl(urlStr?: string): boolean {
     const u = new URL(urlStr);
     if (u.protocol === 'file:') return true;
     if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return true;
-  } catch (_) {}
+  } catch (_) { }
   return false;
 }
 
@@ -1029,7 +1029,7 @@ function closeAuthWindow() {
   if (authWindow && !authWindow.isDestroyed()) {
     try {
       authWindow.close();
-    } catch (_) {}
+    } catch (_) { }
   }
   authWindow = null;
 }
@@ -1079,7 +1079,7 @@ async function handleDeepLink(urlStr: string) {
       const externalAccountsRaw = parsed.searchParams.get('external_accounts') || undefined;
       let externalAccounts: any[] | undefined = undefined;
       if (externalAccountsRaw) {
-        try { externalAccounts = JSON.parse(externalAccountsRaw); } catch (_) {}
+        try { externalAccounts = JSON.parse(externalAccountsRaw); } catch (_) { }
       }
 
       await handleBrowserAuthCompletion({
@@ -1153,8 +1153,8 @@ async function handleBrowserAuthCompletion(data: {
   const provider = rawProvider.includes('google')
     ? 'oauth_google'
     : (rawProvider.includes('discord')
-        ? 'oauth_discord'
-        : (data.externalAccounts?.some((a: any) => (a.provider || '').includes('google')) ? 'oauth_google' : 'oauth_discord'));
+      ? 'oauth_discord'
+      : (data.externalAccounts?.some((a: any) => (a.provider || '').includes('google')) ? 'oauth_google' : 'oauth_discord'));
 
   const hasFullData = Boolean(data.cookies || data.storage || data.token);
   console.log('[BrowserAuth] Synchronizing browser auth completion:', {
@@ -1190,7 +1190,7 @@ async function handleBrowserAuthCompletion(data: {
         const match = fs.readFileSync(envPath, 'utf-8').match(/VITE_CLERK_PUBLISHABLE_KEY\s*=\s*(\S+)/);
         if (match?.[1]) clerkKey = match[1].trim();
       }
-    } catch (_) {}
+    } catch (_) { }
   }
   let clerkDomainUrl = '';
   if (clerkKey) {
@@ -1200,7 +1200,7 @@ async function handleBrowserAuthCompletion(data: {
       if (decoded && !decoded.includes(' ')) {
         clerkDomainUrl = `https://${decoded}`;
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   const targetOrigins = [
@@ -1229,7 +1229,7 @@ async function handleBrowserAuthCompletion(data: {
             secure: url.startsWith('https:'),
             sameSite: url.startsWith('https:') ? 'no_restriction' : 'lax',
           });
-        } catch (_) {}
+        } catch (_) { }
       }
       try {
         await s.cookies.set({
@@ -1240,7 +1240,7 @@ async function handleBrowserAuthCompletion(data: {
           secure: url.startsWith('https:'),
           sameSite: url.startsWith('https:') ? 'no_restriction' : 'lax',
         });
-      } catch (_) {}
+      } catch (_) { }
     }
 
     if (data.cookies && typeof data.cookies === 'string') {
@@ -1256,7 +1256,7 @@ async function handleBrowserAuthCompletion(data: {
                 value: v,
                 path: '/',
               });
-            } catch (_) {}
+            } catch (_) { }
           }
         }
       }
@@ -1416,7 +1416,7 @@ async function handleBrowserAuthCompletion(data: {
     try {
       await session.defaultSession.cookies.flushStore();
       await session.fromPartition('persist:mission-control').cookies.flushStore();
-    } catch (_) {}
+    } catch (_) { }
     // Brief settle delay so Chromium's cookie jar is fully readable
     await new Promise<void>((r) => setTimeout(r, 200));
 
@@ -1513,7 +1513,7 @@ function openAuthPopupWindow(
             callback({ cancel: false, requestHeaders: details.requestHeaders });
           }
         );
-      } catch (_) {}
+      } catch (_) { }
 
       // Pipe auth window console logs to main console for diagnostics
       authWindow.webContents.on('console-message', (_event, level, message, line, sourceId) => {
@@ -1538,7 +1538,7 @@ function openAuthPopupWindow(
           authWindow?.loadURL(url);
           return { action: 'deny' };
         }
-        shell.openExternal(url).catch(() => {});
+        shell.openExternal(url).catch(() => { });
         return { action: 'deny' };
       });
 
@@ -1647,7 +1647,7 @@ function openAuthPopupWindow(
             if (isGoogleBlocked) {
               triggerGoogleFailsafe('Google security block detected in page body');
             }
-          } catch (_) {}
+          } catch (_) { }
         }
       });
 
@@ -1698,7 +1698,7 @@ async function cleanupAuthExitBar(targetWebContents: electron.WebContents) {
         if (el) el.remove();
       } catch (_) {}
     `);
-  } catch (_) {}
+  } catch (_) { }
 }
 
 /**
@@ -1847,7 +1847,7 @@ async function injectAuthExitBar(targetWebContents: electron.WebContents) {
 
   try {
     await targetWebContents.insertCSS(css, { cssOrigin: 'user' });
-  } catch (_) {}
+  } catch (_) { }
 
   const js = `
     (function() {
@@ -1906,7 +1906,7 @@ async function injectAuthExitBar(targetWebContents: electron.WebContents) {
 
   try {
     await targetWebContents.executeJavaScript(js);
-  } catch (_) {}
+  } catch (_) { }
 }
 
 let splash: BrowserWindow | null = null;
@@ -1928,7 +1928,7 @@ async function createWindow() {
       allowRunningInsecureContent: false,
     },
   });
-  
+
   if (VITE_DEV_SERVER_URL) {
     splash.loadURL(VITE_DEV_SERVER_URL + 'splash.html').catch(() => {
       splash?.loadFile(path.join(_dirname, 'splash.html')).catch((err) => {
@@ -1980,7 +1980,7 @@ async function createWindow() {
 
         callback({ responseHeaders });
       });
-    } catch (_) {}
+    } catch (_) { }
   };
 
   const persistSession = session.fromPartition('persist:mission-control');
@@ -2098,7 +2098,7 @@ async function createWindow() {
     if (!readyToShowFired && win && !win.isDestroyed() && !win.isVisible()) {
       console.warn('[Electron] ready-to-show timeout hit — forcing window visible.');
       if (splash && !splash.isDestroyed()) {
-        try { splash.close(); } catch (_) {}
+        try { splash.close(); } catch (_) { }
         splash = null;
       }
       win.show();
@@ -2112,7 +2112,7 @@ async function createWindow() {
     clearTimeout(readyToShowTimeout);
     console.log('[Electron] main window ready-to-show fired!');
     if (splash) {
-      try { splash.close(); } catch(e) {}
+      try { splash.close(); } catch (e) { }
       splash = null;
     }
     win?.show();
@@ -2146,37 +2146,37 @@ async function createWindow() {
 
   // Notify renderer of window visibility state to pause unneeded timers & animations in background
   win.on('hide', () => {
-    try { win?.webContents.send('app-window-visibility', false); } catch (_) {}
+    try { win?.webContents.send('app-window-visibility', false); } catch (_) { }
     setTimeout(() => {
       try {
         if (typeof (global as any).gc === 'function') (global as any).gc();
         session.defaultSession.clearCache();
-      } catch (_) {}
+      } catch (_) { }
     }, 500);
   });
   win.on('minimize', () => {
-    try { win?.webContents.send('app-window-visibility', false); } catch (_) {}
+    try { win?.webContents.send('app-window-visibility', false); } catch (_) { }
     setTimeout(() => {
       try {
         if (typeof (global as any).gc === 'function') (global as any).gc();
         session.defaultSession.clearCache();
-      } catch (_) {}
+      } catch (_) { }
     }, 500);
   });
   win.on('show', () => {
-    try { win?.webContents.send('app-window-visibility', true); } catch (_) {}
+    try { win?.webContents.send('app-window-visibility', true); } catch (_) { }
   });
   win.on('restore', () => {
-    try { win?.webContents.send('app-window-visibility', true); } catch (_) {}
+    try { win?.webContents.send('app-window-visibility', true); } catch (_) { }
   });
   win.on('closed', () => {
     win = null;
     if (hudWin && !hudWin.isDestroyed()) {
-      try { hudWin.destroy(); } catch (_) {}
+      try { hudWin.destroy(); } catch (_) { }
       hudWin = null;
     }
     if (osrWin && !osrWin.isDestroyed()) {
-      try { osrWin.destroy(); } catch (_) {}
+      try { osrWin.destroy(); } catch (_) { }
       osrWin = null;
     }
     if (process.platform !== 'darwin') {
@@ -2203,7 +2203,7 @@ async function createWindow() {
     if (!localServerPort) {
       startLocalServer(process.env.DIST || '').then((p) => {
         localServerPort = p;
-      }).catch(() => {});
+      }).catch(() => { });
     }
     // Open devtools by default for development
     // win.webContents.openDevTools()
@@ -2239,11 +2239,11 @@ async function createWindow() {
 app.on('before-quit', () => {
   try {
     const ses = session.fromPartition('persist:mission-control');
-    ses.cookies.flushStore().catch(() => {});
+    ses.cookies.flushStore().catch(() => { });
     if (session.defaultSession) {
-      session.defaultSession.cookies.flushStore().catch(() => {});
+      session.defaultSession.cookies.flushStore().catch(() => { });
     }
-  } catch (_) {}
+  } catch (_) { }
 });
 
 app.on('window-all-closed', () => {
@@ -2277,7 +2277,7 @@ app.on('render-process-gone', (_event, _webContents, details) => {
     console.warn('[Electron] Main window renderer crashed! Recreating window in 3 seconds...');
     setTimeout(() => {
       if (win && !win.isDestroyed()) {
-        try { win.close(); } catch (e) {}
+        try { win.close(); } catch (e) { }
       }
       win = null;
       createWindow();
@@ -2333,7 +2333,7 @@ function initReleaseHealth() {
       console.warn('Failed to parse release_health.json', e);
     }
   }
-  
+
   fs.writeFileSync(healthPath, JSON.stringify(releaseHealth, null, 2));
 
   if (releaseHealth.status === 'evaluating') {
@@ -2346,7 +2346,7 @@ function initReleaseHealth() {
         fs.writeFileSync(healthPath, JSON.stringify(stored, null, 2));
         sendToAllWindows('release-stability-status', stored);
         console.log('[Release Health] App stabilized. Marked as stable.');
-      } catch (err) {}
+      } catch (err) { }
     }, 25000);
   }
 }
@@ -2447,9 +2447,9 @@ app.on('before-quit', () => {
   isAppQuitting = true;
   globalShortcut.unregisterAll()
   try {
-    session.defaultSession.cookies.flushStore().catch(() => {});
+    session.defaultSession.cookies.flushStore().catch(() => { });
     session.defaultSession.flushStorageData();
-  } catch (_) {}
+  } catch (_) { }
   // Clean up OSR offscreen window
   if (osrWin && !osrWin.isDestroyed()) {
     try { osrWin.close(); } catch (_) { }
@@ -2552,11 +2552,11 @@ ipcMain.handle('clear-auth', async () => {
             const protocol = c.secure ? 'https://' : 'http://';
             const domain = c.domain?.startsWith('.') ? c.domain.slice(1) : (c.domain || '127.0.0.1');
             const url = `${protocol}${domain}${c.path || '/'}`;
-            await s.cookies.remove(url, c.name).catch(() => {});
+            await s.cookies.remove(url, c.name).catch(() => { });
           }
         }
-        await s.cookies.flushStore().catch(() => {});
-      } catch (_) {}
+        await s.cookies.flushStore().catch(() => { });
+      } catch (_) { }
     }
   } catch (err) {
     console.warn('[Electron] Error clearing auth cookies:', err);
@@ -2632,7 +2632,7 @@ const initializeSystemStats = () => {
         }
         if (initialNetwork) break;
       }
-    } catch (_) {}
+    } catch (_) { }
 
     if (process.platform === 'win32') {
       try {
@@ -2670,7 +2670,7 @@ const initializeSystemStats = () => {
             if (details['Receive rate (Mbps)']) initialNetwork.speed = `${details['Receive rate (Mbps)']} Mbps`;
           }
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     cachedSystemStats = {
@@ -2763,7 +2763,7 @@ ipcMain.handle('fetch-local-node', async () => {
     const os = require('os');
     const hostname = os.hostname();
     const platform = process.platform === 'win32' ? 'Windows' : (process.platform === 'darwin' ? 'macOS' : 'Linux');
-    
+
     // Discover common game installation directories across drive roots
     const standardPaths: string[] = [];
     const drives = ['C:', 'D:', 'E:', 'F:', 'G:'];
@@ -2808,7 +2808,7 @@ ipcMain.handle('fetch-local-node', async () => {
           break;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     // Read real scanned game count from backend/config/games_db*.json
     let detectedGameCount = 0;
@@ -2829,12 +2829,12 @@ ipcMain.handle('fetch-local-node', async () => {
               if (Array.isArray(data) && data.length > detectedGameCount) {
                 detectedGameCount = data.length;
               }
-            } catch (_) {}
+            } catch (_) { }
           }
           if (detectedGameCount > 0) break;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
 
     // Calculate real disk storage using statfsSync
     let storageTotal = 1000 * 1024 * 1024 * 1024;
@@ -2849,7 +2849,7 @@ ipcMain.handle('fetch-local-node', async () => {
         try {
           const root = path.parse(p).root;
           if (root) rootsToCheck.push(root);
-        } catch (_) {}
+        } catch (_) { }
       }
       for (const root of rootsToCheck) {
         const norm = root.toUpperCase();
@@ -2863,14 +2863,14 @@ ipcMain.handle('fetch-local-node', async () => {
               freeB += stat.bsize * stat.bfree;
             }
           }
-        } catch (_) {}
+        } catch (_) { }
       }
       if (totalB > 0) {
         storageTotal = totalB;
         storageFree = freeB;
         storageUsed = Math.max(0, totalB - freeB);
       }
-    } catch (_) {}
+    } catch (_) { }
 
     const combinedPaths = Array.from(new Set([...configScanPaths, ...standardPaths]));
 
@@ -2942,7 +2942,7 @@ ipcMain.handle('save-settings', async (_event, config) => {
         args: []
       });
       console.log(`[Electron] Set openAtLogin to ${openAtLogin}`);
-      
+
       const autoDownload = config.system.auto_download_updates !== false;
       autoUpdater.autoDownload = autoDownload;
       console.log(`[Electron] Set autoUpdater.autoDownload to ${autoDownload}`);
@@ -3005,10 +3005,10 @@ ipcMain.handle('audit-preflight-risks', async () => {
         }
       }
       if ((processCounts['missioncontrolbackend.exe'] || 0) > 1) {
-         result.warnings.push('Multiple instances of MissionControlBackend detected.');
+        result.warnings.push('Multiple instances of MissionControlBackend detected.');
       }
       if ((processCounts['python.exe'] || 0) > 3) {
-         result.warnings.push('Multiple python processes running which may lock backend files.');
+        result.warnings.push('Multiple python processes running which may lock backend files.');
       }
     } catch (e) {
       result.warnings.push('Failed to check background processes.');
@@ -3139,6 +3139,57 @@ ipcMain.handle('open-external', async (_event, url: string) => {
 
 ipcMain.handle('get-app-version', () => {
   return app.getVersion();
+});
+
+ipcMain.handle('capture-desktop-screenshot', async () => {
+  try {
+    const primaryDisplay = screen.getPrimaryDisplay();
+    const scale = primaryDisplay.scaleFactor || 1;
+    const width = Math.max(1, Math.round(primaryDisplay.size.width * scale));
+    const height = Math.max(1, Math.round(primaryDisplay.size.height * scale));
+
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: { width, height },
+    });
+
+    const source =
+      sources.find((s) => s.display_id === String(primaryDisplay.id)) || sources[0];
+    if (!source || source.thumbnail.isEmpty()) {
+      return { success: false, error: 'Electron desktopCapturer returned no frame.' };
+    }
+
+    const customDir = cachedConfig?.recording?.screenshots_directory;
+    const screenshotsDir =
+      customDir && typeof customDir === 'string' && customDir.trim()
+        ? customDir.trim()
+        : path.join(app.getPath('pictures'), 'MissionControl');
+
+    fs.mkdirSync(screenshotsDir, { recursive: true });
+
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    const fileName = `MissionControl_${stamp}.png`;
+    const filePath = path.join(screenshotsDir, fileName);
+
+    const pngBuf = source.thumbnail.toPNG();
+    fs.writeFileSync(filePath, pngBuf);
+
+    const thumbSize = source.thumbnail.getSize();
+    return {
+      success: true,
+      file_name: fileName,
+      file_path: filePath,
+      size_kb: Math.round((pngBuf.length / 1024) * 10) / 10,
+      created_at: Date.now(),
+      width: thumbSize.width,
+      height: thumbSize.height,
+    };
+  } catch (err: any) {
+    console.error('[Electron] capture-desktop-screenshot failed:', err);
+    return { success: false, error: err?.message || String(err) };
+  }
 });
 
 let hudWin: BrowserWindow | null = null;
@@ -3322,7 +3373,7 @@ async function createHUDWindow(showOnReady: boolean = false) {
   // Block popups and external navigation from HUD overlay
   hudWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url && (url.startsWith('https:') || url.startsWith('http:') || url.startsWith('steam:'))) {
-      shell.openExternal(url).catch(() => {});
+      shell.openExternal(url).catch(() => { });
     }
     return { action: 'deny' };
   });
@@ -3331,7 +3382,7 @@ async function createHUDWindow(showOnReady: boolean = false) {
     if (!isAppUrl(navigationUrl)) {
       event.preventDefault();
       if (navigationUrl && (navigationUrl.startsWith('https:') || navigationUrl.startsWith('http:') || navigationUrl.startsWith('steam:'))) {
-        shell.openExternal(navigationUrl).catch(() => {});
+        shell.openExternal(navigationUrl).catch(() => { });
       }
     }
   });
@@ -3395,7 +3446,7 @@ async function createHUDWindow(showOnReady: boolean = false) {
         console.error('[Electron] HUD Window failed to load:', err);
         setTimeout(() => {
           if (hudWin && !hudWin.isDestroyed()) {
-            hudWin.loadURL(`http://127.0.0.1:${localServerPort}/#hud`).catch(() => {});
+            hudWin.loadURL(`http://127.0.0.1:${localServerPort}/#hud`).catch(() => { });
           }
         }, 1000);
       });
@@ -3899,8 +3950,8 @@ function setupAutoUpdater() {
 
             if (process.platform === 'win32') {
               matchingAsset = assets.find((a: any) => a.name.endsWith('.exe')) ||
-                              assets.find((a: any) => a.name.endsWith('.msi')) ||
-                              assets.find((a: any) => a.name.endsWith('.zip'));
+                assets.find((a: any) => a.name.endsWith('.msi')) ||
+                assets.find((a: any) => a.name.endsWith('.zip'));
             } else if (process.platform === 'linux') {
               matchingAsset = assets.find((a: any) => a.name.endsWith('.AppImage') || a.name.endsWith('.tar.gz') || a.name.endsWith('.deb'));
             } else {
@@ -3909,16 +3960,16 @@ function setupAutoUpdater() {
 
             if (matchingAsset && matchingAsset.browser_download_url) {
               const releaseBody = typeof latestRelease.body === 'string' ? latestRelease.body : '';
-              
+
               const advisories: string[] = [];
               const knownIssues: string[] = [];
               const lines = releaseBody.split('\n');
               let inAdvisorySection = false;
               let inKnownIssuesSection = false;
-              
+
               for (const line of lines) {
                 const trimmed = line.trim();
-                
+
                 // Advisory extraction
                 if (trimmed.match(/^#{2,}\s+(Bug Alerts|Breaking Changes)/i) || trimmed.includes('⚠️')) {
                   inAdvisorySection = true;
@@ -3926,19 +3977,19 @@ function setupAutoUpdater() {
                   if (trimmed.includes('⚠️')) advisories.push(trimmed.replace(/^#+\s*/, '').trim());
                   continue;
                 }
-                
+
                 // Known issues extraction
                 if (trimmed.match(/^#{2,}\s+(Known Issues)/i)) {
                   inKnownIssuesSection = true;
                   inAdvisorySection = false;
                   continue;
                 }
-                
+
                 if (trimmed.startsWith('#')) {
                   inAdvisorySection = false;
                   inKnownIssuesSection = false;
                 }
-                
+
                 if (inAdvisorySection && trimmed.startsWith('-')) {
                   advisories.push(trimmed.substring(1).trim());
                 } else if (inKnownIssuesSection && trimmed.startsWith('-')) {
@@ -3988,15 +4039,15 @@ function setupAutoUpdater() {
       const updaterDir = (process.platform === 'win32' && localAppData)
         ? path.join(localAppData, 'mission-control-updater', 'pending')
         : path.join(app.getPath('userData'), '../mission-control-updater/pending');
-      try { fs.mkdirSync(updaterDir, { recursive: true }); } catch (_) {}
-      
+      try { fs.mkdirSync(updaterDir, { recursive: true }); } catch (_) { }
+
       // Clean up any stale or partial installer files in updaterDir before starting fresh download
       try {
         const existingFiles = fs.readdirSync(updaterDir);
         for (const f of existingFiles) {
-          try { fs.unlinkSync(path.join(updaterDir, f)); } catch (_) {}
+          try { fs.unlinkSync(path.join(updaterDir, f)); } catch (_) { }
         }
-      } catch (_) {}
+      } catch (_) { }
 
       const ext = path.extname(downloadUrl.split('?')[0]) || '.exe';
       const targetFileName = `MissionControl-Setup-${version}${ext}`;
@@ -4004,7 +4055,7 @@ function setupAutoUpdater() {
       const tempFile = path.join(updaterDir, `MissionControl-Setup-${version}.tmp`);
 
       if (fs.existsSync(tempFile)) {
-        try { fs.unlinkSync(tempFile); } catch (_) {}
+        try { fs.unlinkSync(tempFile); } catch (_) { }
       }
 
       sendToAllWindows('electron-update-status', {
@@ -4048,7 +4099,7 @@ function setupAutoUpdater() {
             if (directDownloadAborted) {
               req.destroy();
               fileStream.close();
-              try { fs.unlinkSync(tempFile); } catch (_) {}
+              try { fs.unlinkSync(tempFile); } catch (_) { }
               return;
             }
             downloadedBytes += chunk.length;
@@ -4075,7 +4126,7 @@ function setupAutoUpdater() {
           fileStream.on('finish', () => {
             fileStream.close(() => {
               if (directDownloadAborted) {
-                try { fs.unlinkSync(tempFile); } catch (_) {}
+                try { fs.unlinkSync(tempFile); } catch (_) { }
                 return reject(new Error('Download cancelled by user.'));
               }
 
@@ -4087,7 +4138,7 @@ function setupAutoUpdater() {
 
               // Strict size verification: check downloaded bytes against expected asset size
               if (expectedSize && expectedSize > 0 && stats.size !== expectedSize) {
-                try { fs.unlinkSync(tempFile); } catch (_) {}
+                try { fs.unlinkSync(tempFile); } catch (_) { }
                 const errMsg = `Installer file size mismatch: received ${stats.size} bytes, expected ${expectedSize} bytes. Update discarded.`;
                 console.error(`[AutoUpdater] ${errMsg}`);
                 return reject(new Error(errMsg));
@@ -4095,7 +4146,7 @@ function setupAutoUpdater() {
 
               // Minimum sanity verification: valid installer must be at least 10MB
               if (stats.size < 10 * 1024 * 1024) {
-                try { fs.unlinkSync(tempFile); } catch (_) {}
+                try { fs.unlinkSync(tempFile); } catch (_) { }
                 const errMsg = `Downloaded installer is corrupted or truncated (${(stats.size / 1024).toFixed(0)} KB).`;
                 console.error(`[AutoUpdater] ${errMsg}`);
                 return reject(new Error(errMsg));
@@ -4144,7 +4195,7 @@ function setupAutoUpdater() {
           });
 
           fileStream.on('error', (err) => {
-            try { fs.unlinkSync(tempFile); } catch (_) {}
+            try { fs.unlinkSync(tempFile); } catch (_) { }
             reject(err);
           });
         });
@@ -4153,7 +4204,7 @@ function setupAutoUpdater() {
 
         req.on('error', (err) => {
           if (!directDownloadAborted) {
-            try { fs.unlinkSync(tempFile); } catch (_) {}
+            try { fs.unlinkSync(tempFile); } catch (_) { }
             reject(err);
           }
         });
@@ -4201,9 +4252,9 @@ function setupAutoUpdater() {
         message: 'Auto-update is only supported in packaged Windows/macOS/Linux builds.'
       });
     });
-    ipcMain.on('quit-and-install-update', () => {});
-    ipcMain.on('pause-electron-update', () => {});
-    ipcMain.on('cancel-electron-update', () => {});
+    ipcMain.on('quit-and-install-update', () => { });
+    ipcMain.on('pause-electron-update', () => { });
+    ipcMain.on('cancel-electron-update', () => { });
     ipcMain.handle('get-electron-update-state', () => ({ status: 'idle', percent: 0 }));
     ipcMain.handle('check-rollback-backup', () => ({ exists: false, hasFiles: false }));
     ipcMain.handle('rollback-electron-update', () => ({ success: false, error: 'Rollback not supported in development mode.' }));
@@ -4267,20 +4318,20 @@ function setupAutoUpdater() {
             if (meta.version && isNewerSemver(meta.version, app.getVersion())) {
               isVerifiedNewer = true;
             }
-          } catch (_) {}
+          } catch (_) { }
         }
         // If not verified newer than current running app, purge the directory to prevent old installer execution
         if (!isVerifiedNewer) {
           try {
             const files = fs.readdirSync(dir);
             for (const f of files) {
-              try { fs.unlinkSync(path.join(dir, f)); } catch (_) {}
+              try { fs.unlinkSync(path.join(dir, f)); } catch (_) { }
             }
-          } catch (_) {}
+          } catch (_) { }
         }
       }
     }
-  } catch (_) {}
+  } catch (_) { }
 
   // Load autoDownload setting from config on startup
   let autoDownloadEnabled = true;
@@ -4328,13 +4379,13 @@ function setupAutoUpdater() {
     if (!isManualUpdateCheck) {
       fireUpdateToast(info.version);
     }
-    
+
     // Automatically trigger download if enabled and this wasn't a manual check
     if (autoDownloadEnabled && !isManualUpdateCheck) {
       console.log('[AutoUpdater] Auto-download is enabled, starting download automatically.');
       updateCancellationToken = new CancellationToken();
       autoUpdater.downloadUpdate(updateCancellationToken).catch((err: any) => {
-         console.error('[AutoUpdater] auto download failed', err);
+        console.error('[AutoUpdater] auto download failed', err);
       });
     }
 
@@ -4373,10 +4424,10 @@ function setupAutoUpdater() {
       }
     }
 
-    const state = { 
-      status: 'up-to-date', 
+    const state = {
+      status: 'up-to-date',
       version: latestKnown,
-      message: 'Application is up to date.' 
+      message: 'Application is up to date.'
     };
     saveUpdateState(state);
     sendToAllWindows('electron-update-status', state);
@@ -4530,7 +4581,7 @@ function setupAutoUpdater() {
           sendToAllWindows('electron-update-status', state);
           return;
         }
-      } catch (_) {}
+      } catch (_) { }
 
       isManualUpdateCheck = false;
       stopUpdateAnimation();
@@ -4607,7 +4658,7 @@ function setupAutoUpdater() {
             fs.rmSync(ld, { recursive: true, force: true });
           }
         }
-      } catch (_) {}
+      } catch (_) { }
 
       // 5. Check for any verified downloaded/staged installer on disk
       const updaterPendingDir = (process.platform === 'win32' && localAppData)
@@ -4633,14 +4684,14 @@ function setupAutoUpdater() {
                 console.log(`[AutoUpdater] Verified installer v${meta.version} ready for execution: ${verifiedInstaller} (${stats.size} bytes)`);
               } else {
                 console.warn(`[AutoUpdater] Installer size mismatch (disk: ${stats.size}, expected: ${meta.fileSize}). Purging corrupt installer.`);
-                try { fs.unlinkSync(meta.filePath); } catch (_) {}
-                try { fs.unlinkSync(metaPath); } catch (_) {}
+                try { fs.unlinkSync(meta.filePath); } catch (_) { }
+                try { fs.unlinkSync(metaPath); } catch (_) { }
               }
             } else {
               // Installer is same version or older — purge it so we don't re-install unnecessarily
               console.warn(`[AutoUpdater] Installer v${meta.version} is not newer than current app v${app.getVersion()}. Purging stale installer.`);
-              try { fs.unlinkSync(meta.filePath); } catch (_) {}
-              try { fs.unlinkSync(metaPath); } catch (_) {}
+              try { fs.unlinkSync(meta.filePath); } catch (_) { }
+              try { fs.unlinkSync(metaPath); } catch (_) { }
             }
           }
         } catch (metaErr) {
@@ -4660,7 +4711,7 @@ function setupAutoUpdater() {
       const legacySetupPath = path.join(updaterPendingDir, 'MissionControl-Setup.exe');
       if (fs.existsSync(legacySetupPath) && legacySetupPath !== verifiedInstaller) {
         console.warn('[AutoUpdater] Unverified legacy MissionControl-Setup.exe found in pending folder. Purging to prevent running wrong version.');
-        try { fs.unlinkSync(legacySetupPath); } catch (_) {}
+        try { fs.unlinkSync(legacySetupPath); } catch (_) { }
       }
 
       // --- AUTOMATIC BACKUP LOGIC: snapshot current resources before applying update ---
@@ -4700,7 +4751,7 @@ function setupAutoUpdater() {
         console.warn('[AutoUpdater] Neither direct installer nor autoUpdater proceeded. Restoring window.');
         isAppQuitting = false;
         if (win && !win.isDestroyed()) {
-          try { win.show(); } catch (_) {}
+          try { win.show(); } catch (_) { }
         }
         sendToAllWindows('electron-update-status', {
           status: 'error',
@@ -4711,7 +4762,7 @@ function setupAutoUpdater() {
       console.error('[AutoUpdater] quitAndInstall failed:', err);
       isAppQuitting = false;
       if (win && !win.isDestroyed()) {
-        try { win.show(); } catch (_) {}
+        try { win.show(); } catch (_) { }
       }
       sendToAllWindows('electron-update-status', {
         status: 'error',
@@ -4748,7 +4799,7 @@ function setupAutoUpdater() {
     try {
       // Fix 4: Don't send 'checking' status — go straight to 'downloading' to avoid UI flash
       sendToAllWindows('electron-update-status', { status: 'downloading', percent: 0, message: 'Initializing update download...' });
-      
+
       // Fix 2: Always re-fetch from GitHub to verify we have the latest version URL.
       // The cached directUpdateInfo may be stale if the user skipped versions.
       try {
@@ -4848,624 +4899,134 @@ function setupAutoUpdater() {
   function registerLiveContentHandlers() {
     // Dedicated in-memory cache for live dynamic multi-launcher trending (Steam, Epic Games, GOG)
     let cachedLauncherGames: any[] = [];
-  let lastLauncherFetchTime = 0;
-  const LAUNCHER_CACHE_TTL_MS = 15 * 60 * 1000;
+    let lastLauncherFetchTime = 0;
+    const LAUNCHER_CACHE_TTL_MS = 15 * 60 * 1000;
 
-  async function getLiveLauncherTrending() {
-    const now = Date.now();
-    if (cachedLauncherGames.length > 0 && now - lastLauncherFetchTime < LAUNCHER_CACHE_TTL_MS) {
-      return { success: true, games: cachedLauncherGames };
-    }
-
-    const allGames: any[] = [];
-    const seenNames = new Set<string>();
-
-    const safeAdd = (game: any) => {
-      const norm = (game.title || '').toLowerCase().trim();
-      if (!norm || seenNames.has(norm) || /Steam Deck|Valve Index|Soundtrack|Controller/i.test(norm)) return;
-      seenNames.add(norm);
-      allGames.push(game);
-    };
-
-    // 1. Fetch Steam live trending, top sellers, specials & releases
-    const fetchSteam = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6500);
-        const res = await fetch('https://store.steampowered.com/api/featuredcategories/?l=english&cc=US', {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.5' }
-        });
-        clearTimeout(timeout);
-        if (!res.ok) return;
-        const data = (await res.json()) as any;
-
-        const processSteamGroup = (items: any[], categoryGenre: string, defaultTag: string) => {
-          if (!Array.isArray(items)) return;
-          items.forEach((item: any) => {
-            const appId = String(item.id);
-            if (!appId || !item.name) return;
-            const banner = item.header_image || `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`;
-            const cover = item.large_capsule_image || banner;
-
-            safeAdd({
-              id: `steam-${appId}`,
-              title: item.name,
-              developer: 'Steam Verified Partner',
-              publisher: 'Steam Verified',
-              release_date: new Date().getFullYear().toString(),
-              primary_genre: categoryGenre,
-              genres: [categoryGenre, 'Trending', 'Steam'],
-              tags: [defaultTag, 'Steam', item.discount_percent ? `${item.discount_percent}% Off` : 'Featured'],
-              rating: item.discount_percent ? 85 : 90,
-              cover_url: cover,
-              banner_url: banner,
-              summary: item.discount_percent > 0
-                ? `Steam ${defaultTag} — currently ${item.discount_percent}% off on Steam Store.`
-                : `Trending ${categoryGenre.toLowerCase()} title featured globally on Steam.`,
-              store: 'Steam',
-              store_app_id: appId,
-              launchers: ['Steam'],
-              in_catalog: true,
-              ai_classified: true,
-              installations: [],
-            });
-          });
-        };
-
-        processSteamGroup((data.top_sellers?.items || []).slice(0, 16), 'Top Seller', 'Top Seller');
-        processSteamGroup((data.specials?.items || []).slice(0, 12), 'Special Offer', 'Special Offer');
-        processSteamGroup((data.new_releases?.items || []).slice(0, 12), 'New Release', 'New Release');
-        processSteamGroup((data.coming_soon?.items || []).slice(0, 8), 'Coming Soon', 'Anticipated');
-      } catch (err) {
-        console.warn('[Electron] Steam trending fetch error:', err);
+    async function getLiveLauncherTrending() {
+      const now = Date.now();
+      if (cachedLauncherGames.length > 0 && now - lastLauncherFetchTime < LAUNCHER_CACHE_TTL_MS) {
+        return { success: true, games: cachedLauncherGames };
       }
-    };
 
-    // 2. Fetch Epic Games Store live trending & promotions
-    const fetchEpic = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch('https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US', {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-        if (!res.ok) return;
-        const data = (await res.json()) as any;
-        const elements = data?.data?.Catalog?.searchStore?.elements || [];
+      const allGames: any[] = [];
+      const seenNames = new Set<string>();
 
-        elements.slice(0, 10).forEach((item: any) => {
-          const imgObj = (item.keyImages || []).find((i: any) => i.type === 'OfferImageWide' || i.type === 'Thumbnail' || i.type === 'DieselStoreFrontWide');
-          safeAdd({
-            id: `epic-${item.id}`,
-            title: item.title,
-            developer: item.seller?.name || 'Epic Games Partner',
-            publisher: item.seller?.name || 'Epic Games',
-            release_date: item.releaseDate ? item.releaseDate.split('T')[0] : new Date().getFullYear().toString(),
-            primary_genre: 'Epic Featured',
-            genres: ['Action', 'Epic Games', 'Featured'],
-            tags: ['Epic Games Store', 'Promotion'],
-            cover_url: imgObj?.url,
-            banner_url: imgObj?.url,
-            summary: item.description || `Trending headline title featured on the Epic Games Store.`,
-            store: 'Epic Games',
-            store_app_id: item.id,
-            launchers: ['Epic Games'],
-            in_catalog: true,
-            ai_classified: true,
-            installations: [],
+      const safeAdd = (game: any) => {
+        const norm = (game.title || '').toLowerCase().trim();
+        if (!norm || seenNames.has(norm) || /Steam Deck|Valve Index|Soundtrack|Controller/i.test(norm)) return;
+        seenNames.add(norm);
+        allGames.push(game);
+      };
+
+      // 1. Fetch Steam live trending, top sellers, specials & releases
+      const fetchSteam = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 6500);
+          const res = await fetch('https://store.steampowered.com/api/featuredcategories/?l=english&cc=US', {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.5' }
           });
-        });
-      } catch (_) {}
-    };
+          clearTimeout(timeout);
+          if (!res.ok) return;
+          const data = (await res.json()) as any;
 
-    // 3. Fetch GOG Galaxy live bestsellers
-    const fetchGOG = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch('https://catalog.gog.com/v1/catalog?limit=12&order=desc:bestselling&productType=in:game', {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-        if (!res.ok) return;
-        const data = (await res.json()) as any;
-        const products = data?.products || [];
-
-        products.forEach((prod: any) => {
-          safeAdd({
-            id: `gog-${prod.id}`,
-            title: prod.title,
-            developer: prod.developers?.[0] || 'GOG Partner',
-            publisher: prod.publishers?.[0] || 'GOG',
-            release_date: prod.releaseDate ? prod.releaseDate.split('T')[0] : '',
-            primary_genre: prod.genres?.[0]?.name || 'GOG Classic',
-            genres: (prod.genres || []).map((g: any) => g.name || g),
-            tags: ['DRM-Free', 'GOG Galaxy', 'Bestseller'],
-            cover_url: prod.coverHorizontal || prod.coverVertical,
-            banner_url: prod.coverHorizontal || prod.coverVertical,
-            summary: `Bestselling DRM-free classic trending on GOG Galaxy.`,
-            store: 'GOG Galaxy',
-            store_app_id: String(prod.id),
-            launchers: ['GOG Galaxy'],
-            in_catalog: true,
-            ai_classified: true,
-            installations: [],
-          });
-        });
-      } catch (_) {}
-    };
-
-    // 4. Fetch Xbox & PC Game Pass live titles
-    const fetchXbox = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch('https://catalog.gamepass.com/sigls/v2?id=fdd9e2a7-0fee-49f6-ad69-4354098401ff&language=en-us&market=US', {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-        if (!res.ok) return;
-        const data = (await res.json()) as any;
-        const idList: string[] = (Array.isArray(data) ? data : [])
-          .filter((item: any) => item?.id && typeof item.id === 'string')
-          .slice(0, 10)
-          .map((item: any) => item.id);
-
-        if (idList.length > 0) {
-          const detailRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${idList.join(',')}&market=US&languages=en-us`);
-          if (detailRes.ok) {
-            const detailData = (await detailRes.json()) as any;
-            const products = detailData?.Products || [];
-            products.forEach((p: any) => {
-              const props = p.LocalizedProperties?.[0];
-              const title = props?.ProductTitle;
-              const imgObj = props?.Images?.find((i: any) => i.ImagePurpose === 'BoxArt' || i.ImagePurpose === 'Poster' || i.ImagePurpose === 'BrandedKeyArt');
-              let imgUrl = imgObj?.Uri;
-              if (imgUrl && imgUrl.startsWith('//')) {
-                imgUrl = `https:${imgUrl}`;
-              }
+          const processSteamGroup = (items: any[], categoryGenre: string, defaultTag: string) => {
+            if (!Array.isArray(items)) return;
+            items.forEach((item: any) => {
+              const appId = String(item.id);
+              if (!appId || !item.name) return;
+              const banner = item.header_image || `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`;
+              const cover = item.large_capsule_image || banner;
 
               safeAdd({
-                id: `xbox-${p.ProductId}`,
-                title: title || 'Xbox Game Pass Title',
-                developer: props?.DeveloperName || 'Xbox Game Studios',
-                publisher: props?.PublisherName || 'Microsoft',
-                release_date: p.MarketProperties?.[0]?.OriginalReleaseDate ? p.MarketProperties[0].OriginalReleaseDate.split('T')[0] : new Date().getFullYear().toString(),
-                primary_genre: 'Game Pass',
-                genres: ['Xbox', 'PC Game Pass', 'Action'],
-                tags: ['Xbox', 'PC Game Pass', 'Microsoft Store'],
-                cover_url: imgUrl,
-                banner_url: imgUrl,
-                summary: props?.ShortDescription || `Available to play on PC with Xbox Game Pass and Microsoft Store.`,
-                store: 'Xbox',
-                store_app_id: p.ProductId,
-                launchers: ['Xbox'],
+                id: `steam-${appId}`,
+                title: item.name,
+                developer: 'Steam Verified Partner',
+                publisher: 'Steam Verified',
+                release_date: new Date().getFullYear().toString(),
+                primary_genre: categoryGenre,
+                genres: [categoryGenre, 'Trending', 'Steam'],
+                tags: [defaultTag, 'Steam', item.discount_percent ? `${item.discount_percent}% Off` : 'Featured'],
+                rating: item.discount_percent ? 85 : 90,
+                cover_url: cover,
+                banner_url: banner,
+                summary: item.discount_percent > 0
+                  ? `Steam ${defaultTag} — currently ${item.discount_percent}% off on Steam Store.`
+                  : `Trending ${categoryGenre.toLowerCase()} title featured globally on Steam.`,
+                store: 'Steam',
+                store_app_id: appId,
+                launchers: ['Steam'],
                 in_catalog: true,
                 ai_classified: true,
                 installations: [],
               });
             });
-          }
+          };
+
+          processSteamGroup((data.top_sellers?.items || []).slice(0, 16), 'Top Seller', 'Top Seller');
+          processSteamGroup((data.specials?.items || []).slice(0, 12), 'Special Offer', 'Special Offer');
+          processSteamGroup((data.new_releases?.items || []).slice(0, 12), 'New Release', 'New Release');
+          processSteamGroup((data.coming_soon?.items || []).slice(0, 8), 'Coming Soon', 'Anticipated');
+        } catch (err) {
+          console.warn('[Electron] Steam trending fetch error:', err);
         }
-      } catch (_) {}
-    };
+      };
 
-    // 5. Add EA App trending titles (using official verified high-resolution CDN assets)
-    const fetchEA = async () => {
-      const eaTitles = [
-        { id: 'ea-fc25', title: 'EA SPORTS FC 25', genre: 'Sports & Football', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2669320/header.jpg', summary: 'Experience more ways to win with EA SPORTS FC 25 and 5v5 Rush.' },
-        { id: 'ea-apex', title: 'Apex Legends', genre: 'Battle Royale', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1172470/header.jpg', summary: 'Master an expanding roster of powerful Legends with unique abilities in tactical battle royale.' },
-        { id: 'ea-jedi-survivor', title: 'STAR WARS Jedi: Survivor', genre: 'Action Adventure', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1774580/header.jpg', summary: 'The story of Cal Kestis continues in STAR WARS Jedi: Survivor from Respawn Entertainment.' },
-        { id: 'ea-bf2042', title: 'Battlefield 2042', genre: 'FPS Multiplayer', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1517290/header.jpg', summary: 'Unleash your combat creativity in near-future all-out warfare sandbox battles.' },
-      ];
-      eaTitles.forEach(g => {
-        safeAdd({
-          id: g.id,
-          title: g.title,
-          developer: 'Electronic Arts',
-          publisher: 'EA',
-          release_date: '2024',
-          primary_genre: g.genre,
-          genres: ['EA App', g.genre, 'Action'],
-          tags: ['EA App', 'Official Store'],
-          cover_url: g.banner,
-          banner_url: g.banner,
-          summary: g.summary,
-          store: 'EA App',
-          store_app_id: g.id,
-          launchers: ['EA App'],
-          in_catalog: true,
-          ai_classified: true,
-          installations: [],
-        });
-      });
-    };
-
-    // 6. Add Ubisoft Connect trending titles (using official verified high-resolution CDN assets)
-    const fetchUbisoft = async () => {
-      const ubiTitles = [
-        { id: 'ubi-ac-mirage', title: "Assassin's Creed Mirage", genre: 'Stealth Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3035570/header.jpg', summary: 'Experience the story of Basim in ninth-century Baghdad during the Golden Age of Islam.' },
-        { id: 'ubi-ac-shadows', title: "Assassin's Creed Shadows", genre: 'Stealth Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3159330/header.jpg', summary: 'Live the intertwined stories of Naoe, an adept shinobi Assassin, and Yasuke, a powerful African samurai in late Sengoku-period Japan.' },
-        { id: 'ubi-r6-siege', title: "Tom Clancy's Rainbow Six Siege", genre: 'Tactical Shooter', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/359550/header.jpg', summary: 'Master the art of destruction and gadgetry in intense close-quarters tactical team combat.' },
-        { id: 'ubi-crew-motorfest', title: 'The Crew Motorfest', genre: 'Open World Racing', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2698940/header.jpg', summary: 'Celebrate the best of car culture in Hawaii with open-world racing festivals.' },
-      ];
-      ubiTitles.forEach(g => {
-        safeAdd({
-          id: g.id,
-          title: g.title,
-          developer: 'Ubisoft Montreal',
-          publisher: 'Ubisoft',
-          release_date: '2024',
-          primary_genre: g.genre,
-          genres: ['Ubisoft Connect', g.genre],
-          tags: ['Ubisoft Connect', 'Uplay', 'Official'],
-          cover_url: g.banner,
-          banner_url: g.banner,
-          summary: g.summary,
-          store: 'Ubisoft Connect',
-          store_app_id: g.id,
-          launchers: ['Ubisoft Connect'],
-          in_catalog: true,
-          ai_classified: true,
-          installations: [],
-        });
-      });
-    };
-
-    // 7. Add PlayStation PC trending titles
-    const fetchPlayStation = async () => {
-      const psTitles = [
-        { id: 'ps-gow-ragnarok', title: 'God of War Ragnarök', genre: 'Action Adventure', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg', summary: 'Kratos and Atreus must journey to each of the Nine Realms in search of answers as Asgardian forces prepare for a prophesied battle.' },
-        { id: 'ps-spiderman-remastered', title: "Marvel's Spider-Man Remastered", genre: 'Superhero Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg', summary: 'Play as Peter Parker fighting iconic Marvel villains across vibrant open-world New York.' },
-        { id: 'ps-ghost-of-tsushima', title: "Ghost of Tsushima DIRECTOR'S CUT", genre: 'Open World Samurai', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg', summary: 'Forge a new path and wage an unconventional war for the freedom of Tsushima.' },
-        { id: 'ps-tlou-part1', title: 'The Last of Us Part I', genre: 'Cinematic Story', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1888930/header.jpg', summary: 'Experience the emotional storytelling and unforgettable characters in The Last of Us.' },
-      ];
-      psTitles.forEach(g => {
-        safeAdd({
-          id: g.id,
-          title: g.title,
-          developer: 'PlayStation Studios',
-          publisher: 'Sony Interactive Entertainment',
-          release_date: '2024',
-          primary_genre: g.genre,
-          genres: ['PlayStation', 'Action RPG', 'Story Rich'],
-          tags: ['PlayStation PC', 'Sony', 'Blockbuster'],
-          cover_url: g.banner,
-          banner_url: g.banner,
-          summary: g.summary,
-          store: 'PlayStation',
-          store_app_id: g.id,
-          launchers: ['PlayStation', 'Steam', 'Epic Games'],
-          in_catalog: true,
-          ai_classified: true,
-          installations: [],
-        });
-      });
-    };
-
-    // 8. Add Rockstar Games trending titles
-    const fetchRockstar = async () => {
-      const rkTitles = [
-        { id: 'rk-gta-v', title: 'Grand Theft Auto V', genre: 'Open World Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg', summary: 'Enter the lives of three very different criminals as they risk it all in a series of daring heists in Los Santos.' },
-        { id: 'rk-rdr2', title: 'Red Dead Redemption 2', genre: 'Open World Western', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg', summary: 'Arthur Morgan and the Van der Linde gang are outlaws on the run across the rugged heartland of America.' },
-      ];
-      rkTitles.forEach(g => {
-        safeAdd({
-          id: g.id,
-          title: g.title,
-          developer: 'Rockstar North',
-          publisher: 'Rockstar Games',
-          release_date: '2019',
-          primary_genre: g.genre,
-          genres: ['Rockstar Games', 'Open World', 'Story Rich'],
-          tags: ['Rockstar Games', 'Rockstar Games Launcher'],
-          cover_url: g.banner,
-          banner_url: g.banner,
-          summary: g.summary,
-          store: 'Rockstar Games',
-          store_app_id: g.id,
-          launchers: ['Rockstar Games', 'Steam', 'Epic Games'],
-          in_catalog: true,
-          ai_classified: true,
-          installations: [],
-        });
-      });
-    };
-
-    // 9. Add Battle.net trending titles
-    const fetchBattlenet = async () => {
-      const bnTitles = [
-        { id: 'bn-diablo4', title: 'Diablo IV', genre: 'Action RPG', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2344520/header.jpg', summary: 'Endless evil to slaughter, countless abilities to master, nightmarish dungeons, and legendary loot.' },
-        { id: 'bn-overwatch2', title: 'Overwatch 2', genre: 'Hero Shooter', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2357570/header.jpg', summary: 'An optimistic future worth fighting for in this team-based action title featuring an ever-expanding roster.' },
-      ];
-      bnTitles.forEach(g => {
-        safeAdd({
-          id: g.id,
-          title: g.title,
-          developer: 'Blizzard Entertainment',
-          publisher: 'Blizzard Entertainment',
-          release_date: '2023',
-          primary_genre: g.genre,
-          genres: ['Battle.net', 'Action RPG', 'Multiplayer'],
-          tags: ['Battle.net', 'Blizzard'],
-          cover_url: g.banner,
-          banner_url: g.banner,
-          summary: g.summary,
-          store: 'Battle.net',
-          store_app_id: g.id,
-          launchers: ['Battle.net'],
-          in_catalog: true,
-          ai_classified: true,
-          installations: [],
-        });
-      });
-    };
-
-    await Promise.allSettled([
-      fetchSteam(), fetchEpic(), fetchGOG(), fetchXbox(),
-      fetchEA(), fetchUbisoft(), fetchPlayStation(), fetchRockstar(), fetchBattlenet()
-    ]);
-
-    if (allGames.length > 0) {
-      cachedLauncherGames = allGames;
-      lastLauncherFetchTime = now;
-      return { success: true, games: allGames };
-    }
-
-    return { success: cachedLauncherGames.length > 0, games: cachedLauncherGames };
-  }
-
-  ipcMain.handle('fetch-steam-trending', async () => {
-    return await getLiveLauncherTrending();
-  });
-
-  ipcMain.handle('fetch-launcher-trending', async () => {
-    return await getLiveLauncherTrending();
-  });
-
-  const newsCache = { timestamp: 0, items: [] as any[] };
-  const NEWS_CACHE_TTL = 15 * 60 * 1000; // 15 minutes
-
-  const fetchGamingNewsDirect = async (forceRefresh: boolean = false) => {
-    const now = Date.now();
-    if (!forceRefresh && newsCache.items.length > 0 && now - newsCache.timestamp < NEWS_CACHE_TTL) {
-      return { success: true, items: newsCache.items, totalItems: newsCache.items.length };
-    }
-
-    const FEEDS = [
-      { url: 'https://www.pcgamer.com/rss/', source: 'PC Gamer', category: 'PC Gaming' },
-      { url: 'https://www.eurogamer.net/?format=rss', source: 'Eurogamer', category: 'Gaming' },
-      { url: 'https://kotaku.com/rss', source: 'Kotaku', category: 'Gaming' },
-      { url: 'https://www.polygon.com/rss/index.xml', source: 'Polygon', category: 'Gaming' },
-      { url: 'https://www.rockpapershotgun.com/feed', source: 'Rock Paper Shotgun', category: 'PC Gaming' },
-      { url: 'https://www.gamespot.com/feeds/news/', source: 'GameSpot', category: 'Gaming' },
-      { url: 'https://www.tomshardware.com/feeds/all', source: "Tom's Hardware", category: 'Hardware' },
-    ];
-
-    const allArticles: any[] = [];
-    const seenLinks = new Set<string>();
-
-    const fetchFeed = async (feed: typeof FEEDS[0]) => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6500);
-        const res = await fetch(feed.url, {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 MissionControl/3.4' }
-        });
-        clearTimeout(timeout);
-        if (!res.ok) return;
-
-        const xml = await res.text();
-        const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-        let match;
-        let count = 0;
-        while ((match = itemRegex.exec(xml)) !== null && count < 10) {
-          const block = match[1];
-          const rawTitle = (/<title><!\[CDATA\[(.*?)\]\]><\/title>/.exec(block) || /<title>(.*?)<\/title>/.exec(block))?.[1]?.trim() || '';
-          const rawLink = (/<link>(.*?)<\/link>/.exec(block) || /<link href=["'](.*?)["']/.exec(block))?.[1]?.trim() || '';
-          const rawDesc = (/<description><!\[CDATA\[(.*?)\]\]><\/description>/.exec(block) || /<description>(.*?)<\/description>/.exec(block))?.[1] || '';
-          const pubDate = (/<pubDate>(.*?)<\/pubDate>/.exec(block))?.[1]?.trim() || '';
-
-          const rawImg = (
-            /<enclosure[^>]+url=["']([^"']+)["']/.exec(block) ||
-            /<media:content[^>]+url=["']([^"']+)["']/.exec(block) ||
-            /<img[^>]+src=["']([^"']+)["']/.exec(block)
-          )?.[1];
-
-          const cleanTitle = rawTitle
-            .replace(/&amp;/g, '&')
-            .replace(/&lt;/g, '<')
-            .replace(/&gt;/g, '>')
-            .replace(/&#8217;/g, "'")
-            .replace(/&#8216;/g, "'")
-            .replace(/&#8220;/g, '"')
-            .replace(/&#8221;/g, '"')
-            .replace(/&quot;/g, '"');
-
-          const cleanDesc = rawDesc
-            .replace(/<[^>]*>/g, '')
-            .replace(/&amp;/g, '&')
-            .replace(/&#8217;/g, "'")
-            .replace(/&quot;/g, '"')
-            .trim()
-            .slice(0, 220) + '...';
-
-          if (cleanTitle && rawLink && !seenLinks.has(rawLink)) {
-            seenLinks.add(rawLink);
-            allArticles.push({
-              id: rawLink,
-              title: cleanTitle,
-              link: rawLink,
-              description: cleanDesc,
-              source: feed.source,
-              category: feed.category,
-              pubDate: pubDate,
-              imageUrl: rawImg || undefined,
-            });
-            count++;
-          }
-        }
-      } catch (err) {
-        console.warn(`[Electron] Failed to fetch news from ${feed.source}:`, err);
-      }
-    };
-
-    await Promise.allSettled(FEEDS.map(f => fetchFeed(f)));
-
-    allArticles.sort((a, b) => {
-      const timeA = a.pubDate ? new Date(a.pubDate).getTime() : 0;
-      const timeB = b.pubDate ? new Date(b.pubDate).getTime() : 0;
-      return timeB - timeA;
-    });
-
-    if (allArticles.length > 0) {
-      newsCache.items = allArticles;
-      newsCache.timestamp = now;
-    }
-
-    return { success: true, items: allArticles.length > 0 ? allArticles : newsCache.items, totalItems: allArticles.length > 0 ? allArticles.length : newsCache.items.length };
-  };
-
-  ipcMain.handle('fetch-gaming-news', async (_event, forceRefresh?: boolean) => {
-    return fetchGamingNewsDirect(Boolean(forceRefresh));
-  });
-
-  // Background automated periodic news refresher (keeps cache warm every 30 minutes)
-  setInterval(() => {
-    fetchGamingNewsDirect(true).catch(() => {});
-  }, 30 * 60 * 1000);
-
-
-  const liveSearchCache = new Map<string, { timestamp: number; data: any[] }>();
-  const SEARCH_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
-
-  ipcMain.handle('search-games-live', async (_event, query: string) => {
-    if (!query || typeof query !== 'string' || !query.trim()) {
-      return { success: true, games: [] };
-    }
-    const cleanQuery = query.trim().toLowerCase();
-    const now = Date.now();
-    const cached = liveSearchCache.get(cleanQuery);
-    if (cached && now - cached.timestamp < SEARCH_CACHE_TTL_MS) {
-      return { success: true, games: cached.data };
-    }
-
-    const ALIAS_MAP: Record<string, string> = {
-      'gta': 'grand theft auto',
-      'gta 5': 'grand theft auto v',
-      'gta v': 'grand theft auto v',
-      'gta 6': 'grand theft auto vi',
-      'gta vi': 'grand theft auto vi',
-      'rdr': 'red dead redemption',
-      'rdr2': 'red dead redemption 2',
-      'rdr 2': 'red dead redemption 2',
-      'cp2077': 'cyberpunk 2077',
-      'cyberpunk': 'cyberpunk 2077',
-      'gow': 'god of war',
-      'gow ragnarok': 'god of war ragnarok',
-      'cod': 'call of duty',
-      'warzone': 'call of duty warzone',
-      'mw3': 'call of duty modern warfare iii',
-      're4': 'resident evil 4',
-      're2': 'resident evil 2',
-      'ac': "assassin's creed",
-      'ac mirage': "assassin's creed mirage",
-      'ac valhalla': "assassin's creed valhalla",
-      'wukong': 'black myth wukong',
-      'bmw': 'black myth wukong',
-      'elden': 'elden ring',
-      'bg3': "baldur's gate 3",
-      'baldurs gate': "baldur's gate 3",
-      'witcher': 'the witcher 3',
-      'witcher 3': 'the witcher 3',
-      'nfs': 'need for speed',
-      'ff7': 'final fantasy vii',
-      'ffvii': 'final fantasy vii',
-      'ff16': 'final fantasy xvi',
-      'tes': 'the elder scrolls',
-      'skyrim': 'the elder scrolls v skyrim',
-      'civ': 'civilization',
-      'civ 7': 'sid meier civilization vii',
-    };
-    const targetSearchTerm = ALIAS_MAP[cleanQuery] || cleanQuery;
-
-    const mapped: any[] = [];
-    const seenTitles = new Set<string>();
-
-    const safeAdd = (game: any) => {
-      const norm = (game.title || '').toLowerCase().trim();
-      if (!norm || seenTitles.has(norm)) return;
-      seenTitles.add(norm);
-      mapped.push(game);
-    };
-
-    // 1. Search Steam Live Store
-    const searchSteam = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
-        const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(targetSearchTerm)}&l=english&cc=US`;
-        const res = await fetch(url, {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-
-        if (res.ok) {
+      // 2. Fetch Epic Games Store live trending & promotions
+      const fetchEpic = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 6000);
+          const res = await fetch('https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US', {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
+          });
+          clearTimeout(timeout);
+          if (!res.ok) return;
           const data = (await res.json()) as any;
-          const items = data?.items || [];
-          items.forEach((item: any) => {
-            const appId = String(item.id);
-            const banner = `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`;
+          const elements = data?.data?.Catalog?.searchStore?.elements || [];
+
+          elements.slice(0, 10).forEach((item: any) => {
+            const imgObj = (item.keyImages || []).find((i: any) => i.type === 'OfferImageWide' || i.type === 'Thumbnail' || i.type === 'DieselStoreFrontWide');
             safeAdd({
-              id: `steam-${appId}`,
-              title: item.name,
-              developer: 'Steam Verified',
-              publisher: 'Steam Partner',
-              release_date: new Date().getFullYear().toString(),
-              primary_genre: item.metascore ? `Metascore ${item.metascore}` : 'Steam Store',
-              genres: ['Action', 'RPG', 'Steam'],
-              tags: ['Steam Store', item.metascore ? `Metascore ${item.metascore}` : 'Popular'],
-              cover_url: banner,
-              banner_url: banner,
-              summary: item.price
-                ? `Official Steam Release. Available on Steam Store (${(item.price.final / 100).toFixed(2)} ${item.price.currency}).`
-                : `Official Steam title matching "${query}".`,
-              store: 'Steam',
-              store_app_id: appId,
-              launchers: ['Steam'],
+              id: `epic-${item.id}`,
+              title: item.title,
+              developer: item.seller?.name || 'Epic Games Partner',
+              publisher: item.seller?.name || 'Epic Games',
+              release_date: item.releaseDate ? item.releaseDate.split('T')[0] : new Date().getFullYear().toString(),
+              primary_genre: 'Epic Featured',
+              genres: ['Action', 'Epic Games', 'Featured'],
+              tags: ['Epic Games Store', 'Promotion'],
+              cover_url: imgObj?.url,
+              banner_url: imgObj?.url,
+              summary: item.description || `Trending headline title featured on the Epic Games Store.`,
+              store: 'Epic Games',
+              store_app_id: item.id,
+              launchers: ['Epic Games'],
               in_catalog: true,
               ai_classified: true,
               installations: [],
             });
           });
-        }
-      } catch (_) {}
-    };
+        } catch (_) { }
+      };
 
-    // 2. Search GOG Galaxy Live Catalog
-    const searchGOG = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
-        const url = `https://catalog.gog.com/v1/catalog?limit=6&productType=in:game&query=like:${encodeURIComponent(targetSearchTerm)}`;
-        const res = await fetch(url, {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-
-        if (res.ok) {
+      // 3. Fetch GOG Galaxy live bestsellers
+      const fetchGOG = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 6000);
+          const res = await fetch('https://catalog.gog.com/v1/catalog?limit=12&order=desc:bestselling&productType=in:game', {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
+          });
+          clearTimeout(timeout);
+          if (!res.ok) return;
           const data = (await res.json()) as any;
           const products = data?.products || [];
+
           products.forEach((prod: any) => {
-            const banner = prod.coverHorizontal || prod.coverVertical;
             safeAdd({
               id: `gog-${prod.id}`,
               title: prod.title,
@@ -5474,10 +5035,10 @@ function setupAutoUpdater() {
               release_date: prod.releaseDate ? prod.releaseDate.split('T')[0] : '',
               primary_genre: prod.genres?.[0]?.name || 'GOG Classic',
               genres: (prod.genres || []).map((g: any) => g.name || g),
-              tags: ['DRM-Free', 'GOG Galaxy'],
-              cover_url: banner,
-              banner_url: banner,
-              summary: `DRM-Free release available on GOG Galaxy.`,
+              tags: ['DRM-Free', 'GOG Galaxy', 'Bestseller'],
+              cover_url: prod.coverHorizontal || prod.coverVertical,
+              banner_url: prod.coverHorizontal || prod.coverVertical,
+              summary: `Bestselling DRM-free classic trending on GOG Galaxy.`,
               store: 'GOG Galaxy',
               store_app_id: String(prod.id),
               launchers: ['GOG Galaxy'],
@@ -5486,73 +5047,24 @@ function setupAutoUpdater() {
               installations: [],
             });
           });
-        }
-      } catch (_) {}
-    };
+        } catch (_) { }
+      };
 
-    // 3. Search Epic Games Store Live (Promotions & Live Catalog)
-    const searchEpic = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
-        const url = 'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US';
-        const res = await fetch(url, {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-
-        if (res.ok) {
-          const data = (await res.json()) as any;
-          const elements = data?.data?.Catalog?.searchStore?.elements || [];
-          elements.forEach((item: any) => {
-            const title = (item.title || '').trim();
-            const lowerTitle = title.toLowerCase();
-            if (lowerTitle.includes(cleanQuery) || lowerTitle.includes(targetSearchTerm)) {
-              const imgObj = (item.keyImages || []).find((i: any) =>
-                i.type === 'OfferImageWide' || i.type === 'Thumbnail' || i.type === 'DieselStoreFrontWide'
-              );
-              safeAdd({
-                id: `epic-${item.id}`,
-                title: title,
-                developer: item.seller?.name || 'Epic Games Partner',
-                publisher: item.seller?.name || 'Epic Games',
-                release_date: item.releaseDate ? item.releaseDate.split('T')[0] : new Date().getFullYear().toString(),
-                primary_genre: 'Epic Games Store',
-                genres: ['Action', 'Epic Games'],
-                tags: ['Epic Games Store', 'Official'],
-                cover_url: imgObj?.url,
-                banner_url: imgObj?.url,
-                summary: item.description || `Available on the Epic Games Store.`,
-                store: 'Epic Games',
-                store_app_id: item.id,
-                launchers: ['Epic Games'],
-                in_catalog: true,
-                ai_classified: true,
-                installations: [],
-              });
-            }
+      // 4. Fetch Xbox & PC Game Pass live titles
+      const fetchXbox = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 6000);
+          const res = await fetch('https://catalog.gamepass.com/sigls/v2?id=fdd9e2a7-0fee-49f6-ad69-4354098401ff&language=en-us&market=US', {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
           });
-        }
-      } catch (_) {}
-    };
-
-    // 4. Search Xbox & PC Game Pass Live Catalog
-    const searchXbox = async () => {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
-        const res = await fetch('https://catalog.gamepass.com/sigls/v2?id=fdd9e2a7-0fee-49f6-ad69-4354098401ff&language=en-us&market=US', {
-          signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
-        });
-        clearTimeout(timeout);
-
-        if (res.ok) {
+          clearTimeout(timeout);
+          if (!res.ok) return;
           const data = (await res.json()) as any;
           const idList: string[] = (Array.isArray(data) ? data : [])
             .filter((item: any) => item?.id && typeof item.id === 'string')
-            .slice(0, 30)
+            .slice(0, 10)
             .map((item: any) => item.id);
 
           if (idList.length > 0) {
@@ -5562,185 +5074,724 @@ function setupAutoUpdater() {
               const products = detailData?.Products || [];
               products.forEach((p: any) => {
                 const props = p.LocalizedProperties?.[0];
-                const title = (props?.ProductTitle || '').trim();
-                if (title.toLowerCase().includes(cleanQuery)) {
-                  const imgObj = props?.Images?.find((i: any) =>
-                    i.ImagePurpose === 'BoxArt' || i.ImagePurpose === 'Poster' || i.ImagePurpose === 'BrandedKeyArt'
-                  );
-                  let imgUrl = imgObj?.Uri;
-                  if (imgUrl && imgUrl.startsWith('//')) {
-                    imgUrl = `https:${imgUrl}`;
-                  }
-
-                  safeAdd({
-                    id: `xbox-${p.ProductId}`,
-                    title: title,
-                    developer: props?.DeveloperName || 'Xbox Game Studios',
-                    publisher: props?.PublisherName || 'Microsoft',
-                    release_date: p.MarketProperties?.[0]?.OriginalReleaseDate?.split('T')[0] || new Date().getFullYear().toString(),
-                    primary_genre: 'Xbox Game Pass',
-                    genres: ['Xbox Game Pass', 'Action'],
-                    tags: ['Xbox Game Pass', 'Cloud Gaming'],
-                    cover_url: imgUrl,
-                    banner_url: imgUrl,
-                    summary: props?.ShortDescription || `Included with PC Game Pass and Xbox subscription.`,
-                    store: 'Xbox',
-                    store_app_id: p.ProductId,
-                    launchers: ['Xbox Game Pass'],
-                    in_catalog: true,
-                    ai_classified: true,
-                    installations: [],
-                  });
+                const title = props?.ProductTitle;
+                const imgObj = props?.Images?.find((i: any) => i.ImagePurpose === 'BoxArt' || i.ImagePurpose === 'Poster' || i.ImagePurpose === 'BrandedKeyArt');
+                let imgUrl = imgObj?.Uri;
+                if (imgUrl && imgUrl.startsWith('//')) {
+                  imgUrl = `https:${imgUrl}`;
                 }
+
+                safeAdd({
+                  id: `xbox-${p.ProductId}`,
+                  title: title || 'Xbox Game Pass Title',
+                  developer: props?.DeveloperName || 'Xbox Game Studios',
+                  publisher: props?.PublisherName || 'Microsoft',
+                  release_date: p.MarketProperties?.[0]?.OriginalReleaseDate ? p.MarketProperties[0].OriginalReleaseDate.split('T')[0] : new Date().getFullYear().toString(),
+                  primary_genre: 'Game Pass',
+                  genres: ['Xbox', 'PC Game Pass', 'Action'],
+                  tags: ['Xbox', 'PC Game Pass', 'Microsoft Store'],
+                  cover_url: imgUrl,
+                  banner_url: imgUrl,
+                  summary: props?.ShortDescription || `Available to play on PC with Xbox Game Pass and Microsoft Store.`,
+                  store: 'Xbox',
+                  store_app_id: p.ProductId,
+                  launchers: ['Xbox'],
+                  in_catalog: true,
+                  ai_classified: true,
+                  installations: [],
+                });
               });
             }
           }
-        }
-      } catch (_) {}
-    };
+        } catch (_) { }
+      };
 
-    // 5. Renowned Epic & Xbox Verified Catalog
-    const searchRenownedLaunchers = () => {
-      const RENOWNED_GAMES = [
-        {
-          id: 'epic-alan-wake-2',
-          title: 'Alan Wake 2',
-          developer: 'Remedy Entertainment',
-          publisher: 'Epic Games Publishing',
-          release_date: '2023-10-27',
-          primary_genre: 'Survival Horror',
-          genres: ['Action', 'Horror', 'Psychological'],
-          tags: ['Epic Exclusive', 'Ray Tracing', 'Award Winning'],
-          cover_url: 'https://cdn2.unrealengine.com/egs-alanwake2-remedyentertainment-g1a-00-1920x1080-32df9e7d953d.jpg',
-          banner_url: 'https://cdn2.unrealengine.com/egs-alanwake2-remedyentertainment-g1a-00-1920x1080-32df9e7d953d.jpg',
-          summary: 'Saga Anderson arrives to investigate ritualistic murders in a small town. Alan Wake pens a dark story to shape the reality around him.',
-          store: 'Epic Games',
-          store_app_id: 'c498edd61b714e098132924190c1f6fb',
-          launchers: ['Epic Games'],
-        },
-        {
-          id: 'epic-fortnite',
-          title: 'Fortnite',
-          developer: 'Epic Games',
-          publisher: 'Epic Games',
-          release_date: '2017-07-21',
-          primary_genre: 'Battle Royale',
-          genres: ['Action', 'Battle Royale', 'Multiplayer'],
-          tags: ['Epic Exclusive', 'Free to Play', 'Crossplay'],
-          cover_url: 'https://cdn2.unrealengine.com/14br-consoles-1920x1080-wlogo-1920x1080-e9b466144e05.jpg',
-          banner_url: 'https://cdn2.unrealengine.com/14br-consoles-1920x1080-wlogo-1920x1080-e9b466144e05.jpg',
-          summary: 'The battle is building. Jump in to be the last one standing in the free 100-player Battle Royale.',
-          store: 'Epic Games',
-          store_app_id: '4fe75bbc5a674f4f9b356b5c90567da5',
-          launchers: ['Epic Games'],
-        },
-        {
-          id: 'epic-rocket-league',
-          title: 'Rocket League',
-          developer: 'Psyonix LLC',
-          publisher: 'Epic Games',
-          release_date: '2015-07-07',
-          primary_genre: 'Vehicular Soccer',
-          genres: ['Sports', 'Action', 'Multiplayer'],
-          tags: ['Epic Games', 'Competitive', 'Free to Play'],
-          cover_url: 'https://cdn2.unrealengine.com/egs-rocketleague-psyonixllc-s1-2560x1440-2560x1440-a193cfd713c7.jpg',
-          banner_url: 'https://cdn2.unrealengine.com/egs-rocketleague-psyonixllc-s1-2560x1440-2560x1440-a193cfd713c7.jpg',
-          summary: 'Soccar with rocket-powered cars. Customise your car, hit the pitch, and compete in one of the most critically acclaimed sports games of all time.',
-          store: 'Epic Games',
-          store_app_id: '9773aa1aa54f4f7b80e44bef04986cee',
-          launchers: ['Epic Games'],
-        },
-        {
-          id: 'xbox-forza-horizon-5',
-          title: 'Forza Horizon 5',
-          developer: 'Playground Games',
-          publisher: 'Xbox Game Studios',
-          release_date: '2021-11-09',
-          primary_genre: 'Open World Racing',
-          genres: ['Racing', 'Open World', 'Driving'],
-          tags: ['Xbox Game Pass', 'Photorealistic', 'Multiplayer'],
-          cover_url: 'https://store-images.s-microsoft.com/image/apps.43949.13727851868390641.c9cc8f66-aff8-406c-af6b-440808730bce.a69f6e63-41c3-4f99-a681-7f99ff9d63e9',
-          banner_url: 'https://store-images.s-microsoft.com/image/apps.43949.13727851868390641.c9cc8f66-aff8-406c-af6b-440808730bce.a69f6e63-41c3-4f99-a681-7f99ff9d63e9',
-          summary: 'Your Ultimate Horizon Adventure awaits! Explore the vibrant open world landscapes of Mexico with limitless driving action in hundreds of the worlds greatest cars.',
-          store: 'Xbox',
-          store_app_id: '9NKX70BBC2H6',
-          launchers: ['Xbox Game Pass', 'Steam'],
-        },
-        {
-          id: 'xbox-halo-infinite',
-          title: 'Halo Infinite',
-          developer: '343 Industries',
-          publisher: 'Xbox Game Studios',
-          release_date: '2021-12-08',
-          primary_genre: 'First-Person Shooter',
-          genres: ['Shooter', 'Action', 'Sci-Fi'],
-          tags: ['Xbox Game Pass', 'Master Chief', 'Multiplayer'],
-          cover_url: 'https://store-images.s-microsoft.com/image/apps.21536.13727851868390641.8797f1f9-03bf-4da6-b4b1-8b36a1e35a11.bb51fb15-b778-4eb7-a7eb-2917730e791b',
-          banner_url: 'https://store-images.s-microsoft.com/image/apps.21536.13727851868390641.8797f1f9-03bf-4da6-b4b1-8b36a1e35a11.bb51fb15-b778-4eb7-a7eb-2917730e791b',
-          summary: 'When all hope is lost and humanitys fate hangs in the balance, the Master Chief is ready to confront the most ruthless foe he has ever faced.',
-          store: 'Xbox',
-          store_app_id: '9PP5G1F0C2B6',
-          launchers: ['Xbox Game Pass', 'Steam'],
-        },
-        {
-          id: 'xbox-starfield',
-          title: 'Starfield',
-          developer: 'Bethesda Game Studios',
-          publisher: 'Bethesda Softworks',
-          release_date: '2023-09-06',
-          primary_genre: 'Space RPG',
-          genres: ['RPG', 'Open World', 'Sci-Fi'],
-          tags: ['Xbox Game Pass', 'Space', 'Exploration'],
-          cover_url: 'https://store-images.s-microsoft.com/image/apps.52684.14441443657388701.3bb31e5f-1ffc-4c4f-a9cb-b2f7d5c7c25a.8624ffcb-bf85-48b4-b9b5-c0529d4aa1cf',
-          banner_url: 'https://store-images.s-microsoft.com/image/apps.52684.14441443657388701.3bb31e5f-1ffc-4c4f-a9cb-b2f7d5c7c25a.8624ffcb-bf85-48b4-b9b5-c0529d4aa1cf',
-          summary: 'In this next generation role-playing game set amongst the stars, create any character you want and explore with unparalleled freedom.',
-          store: 'Xbox',
-          store_app_id: '9NCJSXWZTP88',
-          launchers: ['Xbox Game Pass', 'Steam'],
-        },
-        {
-          id: 'xbox-flight-simulator',
-          title: 'Microsoft Flight Simulator',
-          developer: 'Asobo Studio',
-          publisher: 'Xbox Game Studios',
-          release_date: '2020-08-18',
-          primary_genre: 'Flight Simulation',
-          genres: ['Simulation', 'Flight', 'Realistic'],
-          tags: ['Xbox Game Pass', 'Photorealistic', 'Open World'],
-          cover_url: 'https://store-images.s-microsoft.com/image/apps.33827.13727851868390641.4a84d4b1-8b27-4c7a-9a99-b1d683fb90f3.3cbba5a4-5cb8-48b4-ae46-9d3326eb95bc',
-          banner_url: 'https://store-images.s-microsoft.com/image/apps.33827.13727851868390641.4a84d4b1-8b27-4c7a-9a99-b1d683fb90f3.3cbba5a4-5cb8-48b4-ae46-9d3326eb95bc',
-          summary: 'From light planes to wide-body jets, fly highly detailed aircraft in the next generation of Microsoft Flight Simulator.',
-          store: 'Xbox',
-          store_app_id: '9MSPCNKK8PBJ',
-          launchers: ['Xbox Game Pass', 'Steam'],
-        },
-      ];
-
-      RENOWNED_GAMES.forEach((g) => {
-        if (g.title.toLowerCase().includes(cleanQuery)) {
+      // 5. Add EA App trending titles (using official verified high-resolution CDN assets)
+      const fetchEA = async () => {
+        const eaTitles = [
+          { id: 'ea-fc25', title: 'EA SPORTS FC 25', genre: 'Sports & Football', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2669320/header.jpg', summary: 'Experience more ways to win with EA SPORTS FC 25 and 5v5 Rush.' },
+          { id: 'ea-apex', title: 'Apex Legends', genre: 'Battle Royale', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1172470/header.jpg', summary: 'Master an expanding roster of powerful Legends with unique abilities in tactical battle royale.' },
+          { id: 'ea-jedi-survivor', title: 'STAR WARS Jedi: Survivor', genre: 'Action Adventure', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1774580/header.jpg', summary: 'The story of Cal Kestis continues in STAR WARS Jedi: Survivor from Respawn Entertainment.' },
+          { id: 'ea-bf2042', title: 'Battlefield 2042', genre: 'FPS Multiplayer', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1517290/header.jpg', summary: 'Unleash your combat creativity in near-future all-out warfare sandbox battles.' },
+        ];
+        eaTitles.forEach(g => {
           safeAdd({
-            ...g,
+            id: g.id,
+            title: g.title,
+            developer: 'Electronic Arts',
+            publisher: 'EA',
+            release_date: '2024',
+            primary_genre: g.genre,
+            genres: ['EA App', g.genre, 'Action'],
+            tags: ['EA App', 'Official Store'],
+            cover_url: g.banner,
+            banner_url: g.banner,
+            summary: g.summary,
+            store: 'EA App',
+            store_app_id: g.id,
+            launchers: ['EA App'],
             in_catalog: true,
             ai_classified: true,
             installations: [],
           });
-        }
-      });
-    };
+        });
+      };
 
-    // 6. Search cached multi-launcher catalog
-    const searchOtherLaunchers = () => {
-      for (const g of cachedLauncherGames) {
-        const t = (g.title || '').toLowerCase();
-        if (t.includes(cleanQuery)) {
-          safeAdd(g);
-        }
+      // 6. Add Ubisoft Connect trending titles (using official verified high-resolution CDN assets)
+      const fetchUbisoft = async () => {
+        const ubiTitles = [
+          { id: 'ubi-ac-mirage', title: "Assassin's Creed Mirage", genre: 'Stealth Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3035570/header.jpg', summary: 'Experience the story of Basim in ninth-century Baghdad during the Golden Age of Islam.' },
+          { id: 'ubi-ac-shadows', title: "Assassin's Creed Shadows", genre: 'Stealth Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3159330/header.jpg', summary: 'Live the intertwined stories of Naoe, an adept shinobi Assassin, and Yasuke, a powerful African samurai in late Sengoku-period Japan.' },
+          { id: 'ubi-r6-siege', title: "Tom Clancy's Rainbow Six Siege", genre: 'Tactical Shooter', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/359550/header.jpg', summary: 'Master the art of destruction and gadgetry in intense close-quarters tactical team combat.' },
+          { id: 'ubi-crew-motorfest', title: 'The Crew Motorfest', genre: 'Open World Racing', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2698940/header.jpg', summary: 'Celebrate the best of car culture in Hawaii with open-world racing festivals.' },
+        ];
+        ubiTitles.forEach(g => {
+          safeAdd({
+            id: g.id,
+            title: g.title,
+            developer: 'Ubisoft Montreal',
+            publisher: 'Ubisoft',
+            release_date: '2024',
+            primary_genre: g.genre,
+            genres: ['Ubisoft Connect', g.genre],
+            tags: ['Ubisoft Connect', 'Uplay', 'Official'],
+            cover_url: g.banner,
+            banner_url: g.banner,
+            summary: g.summary,
+            store: 'Ubisoft Connect',
+            store_app_id: g.id,
+            launchers: ['Ubisoft Connect'],
+            in_catalog: true,
+            ai_classified: true,
+            installations: [],
+          });
+        });
+      };
+
+      // 7. Add PlayStation PC trending titles
+      const fetchPlayStation = async () => {
+        const psTitles = [
+          { id: 'ps-gow-ragnarok', title: 'God of War Ragnarök', genre: 'Action Adventure', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg', summary: 'Kratos and Atreus must journey to each of the Nine Realms in search of answers as Asgardian forces prepare for a prophesied battle.' },
+          { id: 'ps-spiderman-remastered', title: "Marvel's Spider-Man Remastered", genre: 'Superhero Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg', summary: 'Play as Peter Parker fighting iconic Marvel villains across vibrant open-world New York.' },
+          { id: 'ps-ghost-of-tsushima', title: "Ghost of Tsushima DIRECTOR'S CUT", genre: 'Open World Samurai', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg', summary: 'Forge a new path and wage an unconventional war for the freedom of Tsushima.' },
+          { id: 'ps-tlou-part1', title: 'The Last of Us Part I', genre: 'Cinematic Story', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1888930/header.jpg', summary: 'Experience the emotional storytelling and unforgettable characters in The Last of Us.' },
+        ];
+        psTitles.forEach(g => {
+          safeAdd({
+            id: g.id,
+            title: g.title,
+            developer: 'PlayStation Studios',
+            publisher: 'Sony Interactive Entertainment',
+            release_date: '2024',
+            primary_genre: g.genre,
+            genres: ['PlayStation', 'Action RPG', 'Story Rich'],
+            tags: ['PlayStation PC', 'Sony', 'Blockbuster'],
+            cover_url: g.banner,
+            banner_url: g.banner,
+            summary: g.summary,
+            store: 'PlayStation',
+            store_app_id: g.id,
+            launchers: ['PlayStation', 'Steam', 'Epic Games'],
+            in_catalog: true,
+            ai_classified: true,
+            installations: [],
+          });
+        });
+      };
+
+      // 8. Add Rockstar Games trending titles
+      const fetchRockstar = async () => {
+        const rkTitles = [
+          { id: 'rk-gta-v', title: 'Grand Theft Auto V', genre: 'Open World Action', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg', summary: 'Enter the lives of three very different criminals as they risk it all in a series of daring heists in Los Santos.' },
+          { id: 'rk-rdr2', title: 'Red Dead Redemption 2', genre: 'Open World Western', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg', summary: 'Arthur Morgan and the Van der Linde gang are outlaws on the run across the rugged heartland of America.' },
+        ];
+        rkTitles.forEach(g => {
+          safeAdd({
+            id: g.id,
+            title: g.title,
+            developer: 'Rockstar North',
+            publisher: 'Rockstar Games',
+            release_date: '2019',
+            primary_genre: g.genre,
+            genres: ['Rockstar Games', 'Open World', 'Story Rich'],
+            tags: ['Rockstar Games', 'Rockstar Games Launcher'],
+            cover_url: g.banner,
+            banner_url: g.banner,
+            summary: g.summary,
+            store: 'Rockstar Games',
+            store_app_id: g.id,
+            launchers: ['Rockstar Games', 'Steam', 'Epic Games'],
+            in_catalog: true,
+            ai_classified: true,
+            installations: [],
+          });
+        });
+      };
+
+      // 9. Add Battle.net trending titles
+      const fetchBattlenet = async () => {
+        const bnTitles = [
+          { id: 'bn-diablo4', title: 'Diablo IV', genre: 'Action RPG', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2344520/header.jpg', summary: 'Endless evil to slaughter, countless abilities to master, nightmarish dungeons, and legendary loot.' },
+          { id: 'bn-overwatch2', title: 'Overwatch 2', genre: 'Hero Shooter', banner: 'https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2357570/header.jpg', summary: 'An optimistic future worth fighting for in this team-based action title featuring an ever-expanding roster.' },
+        ];
+        bnTitles.forEach(g => {
+          safeAdd({
+            id: g.id,
+            title: g.title,
+            developer: 'Blizzard Entertainment',
+            publisher: 'Blizzard Entertainment',
+            release_date: '2023',
+            primary_genre: g.genre,
+            genres: ['Battle.net', 'Action RPG', 'Multiplayer'],
+            tags: ['Battle.net', 'Blizzard'],
+            cover_url: g.banner,
+            banner_url: g.banner,
+            summary: g.summary,
+            store: 'Battle.net',
+            store_app_id: g.id,
+            launchers: ['Battle.net'],
+            in_catalog: true,
+            ai_classified: true,
+            installations: [],
+          });
+        });
+      };
+
+      await Promise.allSettled([
+        fetchSteam(), fetchEpic(), fetchGOG(), fetchXbox(),
+        fetchEA(), fetchUbisoft(), fetchPlayStation(), fetchRockstar(), fetchBattlenet()
+      ]);
+
+      if (allGames.length > 0) {
+        cachedLauncherGames = allGames;
+        lastLauncherFetchTime = now;
+        return { success: true, games: allGames };
       }
+
+      return { success: cachedLauncherGames.length > 0, games: cachedLauncherGames };
+    }
+
+    ipcMain.handle('fetch-steam-trending', async () => {
+      return await getLiveLauncherTrending();
+    });
+
+    ipcMain.handle('fetch-launcher-trending', async () => {
+      return await getLiveLauncherTrending();
+    });
+
+    const newsCache = { timestamp: 0, items: [] as any[] };
+    const NEWS_CACHE_TTL = 15 * 60 * 1000; // 15 minutes
+
+    const fetchGamingNewsDirect = async (forceRefresh: boolean = false) => {
+      const now = Date.now();
+      if (!forceRefresh && newsCache.items.length > 0 && now - newsCache.timestamp < NEWS_CACHE_TTL) {
+        return { success: true, items: newsCache.items, totalItems: newsCache.items.length };
+      }
+
+      const FEEDS = [
+        { url: 'https://www.pcgamer.com/rss/', source: 'PC Gamer', category: 'PC Gaming' },
+        { url: 'https://www.eurogamer.net/?format=rss', source: 'Eurogamer', category: 'Gaming' },
+        { url: 'https://kotaku.com/rss', source: 'Kotaku', category: 'Gaming' },
+        { url: 'https://www.polygon.com/rss/index.xml', source: 'Polygon', category: 'Gaming' },
+        { url: 'https://www.rockpapershotgun.com/feed', source: 'Rock Paper Shotgun', category: 'PC Gaming' },
+        { url: 'https://www.gamespot.com/feeds/news/', source: 'GameSpot', category: 'Gaming' },
+        { url: 'https://www.tomshardware.com/feeds/all', source: "Tom's Hardware", category: 'Hardware' },
+      ];
+
+      const allArticles: any[] = [];
+      const seenLinks = new Set<string>();
+
+      const fetchFeed = async (feed: typeof FEEDS[0]) => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 6500);
+          const res = await fetch(feed.url, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 MissionControl/3.4' }
+          });
+          clearTimeout(timeout);
+          if (!res.ok) return;
+
+          const xml = await res.text();
+          const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+          let match;
+          let count = 0;
+          while ((match = itemRegex.exec(xml)) !== null && count < 10) {
+            const block = match[1];
+            const rawTitle = (/<title><!\[CDATA\[(.*?)\]\]><\/title>/.exec(block) || /<title>(.*?)<\/title>/.exec(block))?.[1]?.trim() || '';
+            const rawLink = (/<link>(.*?)<\/link>/.exec(block) || /<link href=["'](.*?)["']/.exec(block))?.[1]?.trim() || '';
+            const rawDesc = (/<description><!\[CDATA\[(.*?)\]\]><\/description>/.exec(block) || /<description>(.*?)<\/description>/.exec(block))?.[1] || '';
+            const pubDate = (/<pubDate>(.*?)<\/pubDate>/.exec(block))?.[1]?.trim() || '';
+
+            const rawImg = (
+              /<enclosure[^>]+url=["']([^"']+)["']/.exec(block) ||
+              /<media:content[^>]+url=["']([^"']+)["']/.exec(block) ||
+              /<img[^>]+src=["']([^"']+)["']/.exec(block)
+            )?.[1];
+
+            const cleanTitle = rawTitle
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&#8217;/g, "'")
+              .replace(/&#8216;/g, "'")
+              .replace(/&#8220;/g, '"')
+              .replace(/&#8221;/g, '"')
+              .replace(/&quot;/g, '"');
+
+            const cleanDesc = rawDesc
+              .replace(/<[^>]*>/g, '')
+              .replace(/&amp;/g, '&')
+              .replace(/&#8217;/g, "'")
+              .replace(/&quot;/g, '"')
+              .trim()
+              .slice(0, 220) + '...';
+
+            if (cleanTitle && rawLink && !seenLinks.has(rawLink)) {
+              seenLinks.add(rawLink);
+              allArticles.push({
+                id: rawLink,
+                title: cleanTitle,
+                link: rawLink,
+                description: cleanDesc,
+                source: feed.source,
+                category: feed.category,
+                pubDate: pubDate,
+                imageUrl: rawImg || undefined,
+              });
+              count++;
+            }
+          }
+        } catch (err) {
+          console.warn(`[Electron] Failed to fetch news from ${feed.source}:`, err);
+        }
+      };
+
+      await Promise.allSettled(FEEDS.map(f => fetchFeed(f)));
+
+      allArticles.sort((a, b) => {
+        const timeA = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+        const timeB = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+        return timeB - timeA;
+      });
+
+      if (allArticles.length > 0) {
+        newsCache.items = allArticles;
+        newsCache.timestamp = now;
+      }
+
+      return { success: true, items: allArticles.length > 0 ? allArticles : newsCache.items, totalItems: allArticles.length > 0 ? allArticles.length : newsCache.items.length };
     };
 
-    await Promise.allSettled([searchSteam(), searchGOG(), searchEpic(), searchXbox()]);
-    searchRenownedLaunchers();
-    searchOtherLaunchers();
+    ipcMain.handle('fetch-gaming-news', async (_event, forceRefresh?: boolean) => {
+      return fetchGamingNewsDirect(Boolean(forceRefresh));
+    });
+
+    // Background automated periodic news refresher (keeps cache warm every 30 minutes)
+    setInterval(() => {
+      fetchGamingNewsDirect(true).catch(() => { });
+    }, 30 * 60 * 1000);
+
+
+    const liveSearchCache = new Map<string, { timestamp: number; data: any[] }>();
+    const SEARCH_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+    ipcMain.handle('search-games-live', async (_event, query: string) => {
+      if (!query || typeof query !== 'string' || !query.trim()) {
+        return { success: true, games: [] };
+      }
+      const cleanQuery = query.trim().toLowerCase();
+      const now = Date.now();
+      const cached = liveSearchCache.get(cleanQuery);
+      if (cached && now - cached.timestamp < SEARCH_CACHE_TTL_MS) {
+        return { success: true, games: cached.data };
+      }
+
+      const ALIAS_MAP: Record<string, string> = {
+        'gta': 'grand theft auto',
+        'gta 5': 'grand theft auto v',
+        'gta v': 'grand theft auto v',
+        'gta 6': 'grand theft auto vi',
+        'gta vi': 'grand theft auto vi',
+        'rdr': 'red dead redemption',
+        'rdr2': 'red dead redemption 2',
+        'rdr 2': 'red dead redemption 2',
+        'cp2077': 'cyberpunk 2077',
+        'cyberpunk': 'cyberpunk 2077',
+        'gow': 'god of war',
+        'gow ragnarok': 'god of war ragnarok',
+        'cod': 'call of duty',
+        'warzone': 'call of duty warzone',
+        'mw3': 'call of duty modern warfare iii',
+        're4': 'resident evil 4',
+        're2': 'resident evil 2',
+        'ac': "assassin's creed",
+        'ac mirage': "assassin's creed mirage",
+        'ac valhalla': "assassin's creed valhalla",
+        'wukong': 'black myth wukong',
+        'bmw': 'black myth wukong',
+        'elden': 'elden ring',
+        'bg3': "baldur's gate 3",
+        'baldurs gate': "baldur's gate 3",
+        'witcher': 'the witcher 3',
+        'witcher 3': 'the witcher 3',
+        'nfs': 'need for speed',
+        'ff7': 'final fantasy vii',
+        'ffvii': 'final fantasy vii',
+        'ff16': 'final fantasy xvi',
+        'tes': 'the elder scrolls',
+        'skyrim': 'the elder scrolls v skyrim',
+        'civ': 'civilization',
+        'civ 7': 'sid meier civilization vii',
+      };
+      const targetSearchTerm = ALIAS_MAP[cleanQuery] || cleanQuery;
+
+      const mapped: any[] = [];
+      const seenTitles = new Set<string>();
+
+      const safeAdd = (game: any) => {
+        const norm = (game.title || '').toLowerCase().trim();
+        if (!norm || seenTitles.has(norm)) return;
+        seenTitles.add(norm);
+        mapped.push(game);
+      };
+
+      // 1. Search Steam Live Store
+      const searchSteam = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 4500);
+          const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(targetSearchTerm)}&l=english&cc=US`;
+          const res = await fetch(url, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
+          });
+          clearTimeout(timeout);
+
+          if (res.ok) {
+            const data = (await res.json()) as any;
+            const items = data?.items || [];
+            items.forEach((item: any) => {
+              const appId = String(item.id);
+              const banner = `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`;
+              safeAdd({
+                id: `steam-${appId}`,
+                title: item.name,
+                developer: 'Steam Verified',
+                publisher: 'Steam Partner',
+                release_date: new Date().getFullYear().toString(),
+                primary_genre: item.metascore ? `Metascore ${item.metascore}` : 'Steam Store',
+                genres: ['Action', 'RPG', 'Steam'],
+                tags: ['Steam Store', item.metascore ? `Metascore ${item.metascore}` : 'Popular'],
+                cover_url: banner,
+                banner_url: banner,
+                summary: item.price
+                  ? `Official Steam Release. Available on Steam Store (${(item.price.final / 100).toFixed(2)} ${item.price.currency}).`
+                  : `Official Steam title matching "${query}".`,
+                store: 'Steam',
+                store_app_id: appId,
+                launchers: ['Steam'],
+                in_catalog: true,
+                ai_classified: true,
+                installations: [],
+              });
+            });
+          }
+        } catch (_) { }
+      };
+
+      // 2. Search GOG Galaxy Live Catalog
+      const searchGOG = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 4500);
+          const url = `https://catalog.gog.com/v1/catalog?limit=6&productType=in:game&query=like:${encodeURIComponent(targetSearchTerm)}`;
+          const res = await fetch(url, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
+          });
+          clearTimeout(timeout);
+
+          if (res.ok) {
+            const data = (await res.json()) as any;
+            const products = data?.products || [];
+            products.forEach((prod: any) => {
+              const banner = prod.coverHorizontal || prod.coverVertical;
+              safeAdd({
+                id: `gog-${prod.id}`,
+                title: prod.title,
+                developer: prod.developers?.[0] || 'GOG Partner',
+                publisher: prod.publishers?.[0] || 'GOG',
+                release_date: prod.releaseDate ? prod.releaseDate.split('T')[0] : '',
+                primary_genre: prod.genres?.[0]?.name || 'GOG Classic',
+                genres: (prod.genres || []).map((g: any) => g.name || g),
+                tags: ['DRM-Free', 'GOG Galaxy'],
+                cover_url: banner,
+                banner_url: banner,
+                summary: `DRM-Free release available on GOG Galaxy.`,
+                store: 'GOG Galaxy',
+                store_app_id: String(prod.id),
+                launchers: ['GOG Galaxy'],
+                in_catalog: true,
+                ai_classified: true,
+                installations: [],
+              });
+            });
+          }
+        } catch (_) { }
+      };
+
+      // 3. Search Epic Games Store Live (Promotions & Live Catalog)
+      const searchEpic = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 4500);
+          const url = 'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US';
+          const res = await fetch(url, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
+          });
+          clearTimeout(timeout);
+
+          if (res.ok) {
+            const data = (await res.json()) as any;
+            const elements = data?.data?.Catalog?.searchStore?.elements || [];
+            elements.forEach((item: any) => {
+              const title = (item.title || '').trim();
+              const lowerTitle = title.toLowerCase();
+              if (lowerTitle.includes(cleanQuery) || lowerTitle.includes(targetSearchTerm)) {
+                const imgObj = (item.keyImages || []).find((i: any) =>
+                  i.type === 'OfferImageWide' || i.type === 'Thumbnail' || i.type === 'DieselStoreFrontWide'
+                );
+                safeAdd({
+                  id: `epic-${item.id}`,
+                  title: title,
+                  developer: item.seller?.name || 'Epic Games Partner',
+                  publisher: item.seller?.name || 'Epic Games',
+                  release_date: item.releaseDate ? item.releaseDate.split('T')[0] : new Date().getFullYear().toString(),
+                  primary_genre: 'Epic Games Store',
+                  genres: ['Action', 'Epic Games'],
+                  tags: ['Epic Games Store', 'Official'],
+                  cover_url: imgObj?.url,
+                  banner_url: imgObj?.url,
+                  summary: item.description || `Available on the Epic Games Store.`,
+                  store: 'Epic Games',
+                  store_app_id: item.id,
+                  launchers: ['Epic Games'],
+                  in_catalog: true,
+                  ai_classified: true,
+                  installations: [],
+                });
+              }
+            });
+          }
+        } catch (_) { }
+      };
+
+      // 4. Search Xbox & PC Game Pass Live Catalog
+      const searchXbox = async () => {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch('https://catalog.gamepass.com/sigls/v2?id=fdd9e2a7-0fee-49f6-ad69-4354098401ff&language=en-us&market=US', {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) MissionControl/3.3' }
+          });
+          clearTimeout(timeout);
+
+          if (res.ok) {
+            const data = (await res.json()) as any;
+            const idList: string[] = (Array.isArray(data) ? data : [])
+              .filter((item: any) => item?.id && typeof item.id === 'string')
+              .slice(0, 30)
+              .map((item: any) => item.id);
+
+            if (idList.length > 0) {
+              const detailRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${idList.join(',')}&market=US&languages=en-us`);
+              if (detailRes.ok) {
+                const detailData = (await detailRes.json()) as any;
+                const products = detailData?.Products || [];
+                products.forEach((p: any) => {
+                  const props = p.LocalizedProperties?.[0];
+                  const title = (props?.ProductTitle || '').trim();
+                  if (title.toLowerCase().includes(cleanQuery)) {
+                    const imgObj = props?.Images?.find((i: any) =>
+                      i.ImagePurpose === 'BoxArt' || i.ImagePurpose === 'Poster' || i.ImagePurpose === 'BrandedKeyArt'
+                    );
+                    let imgUrl = imgObj?.Uri;
+                    if (imgUrl && imgUrl.startsWith('//')) {
+                      imgUrl = `https:${imgUrl}`;
+                    }
+
+                    safeAdd({
+                      id: `xbox-${p.ProductId}`,
+                      title: title,
+                      developer: props?.DeveloperName || 'Xbox Game Studios',
+                      publisher: props?.PublisherName || 'Microsoft',
+                      release_date: p.MarketProperties?.[0]?.OriginalReleaseDate?.split('T')[0] || new Date().getFullYear().toString(),
+                      primary_genre: 'Xbox Game Pass',
+                      genres: ['Xbox Game Pass', 'Action'],
+                      tags: ['Xbox Game Pass', 'Cloud Gaming'],
+                      cover_url: imgUrl,
+                      banner_url: imgUrl,
+                      summary: props?.ShortDescription || `Included with PC Game Pass and Xbox subscription.`,
+                      store: 'Xbox',
+                      store_app_id: p.ProductId,
+                      launchers: ['Xbox Game Pass'],
+                      in_catalog: true,
+                      ai_classified: true,
+                      installations: [],
+                    });
+                  }
+                });
+              }
+            }
+          }
+        } catch (_) { }
+      };
+
+      // 5. Renowned Epic & Xbox Verified Catalog
+      const searchRenownedLaunchers = () => {
+        const RENOWNED_GAMES = [
+          {
+            id: 'epic-alan-wake-2',
+            title: 'Alan Wake 2',
+            developer: 'Remedy Entertainment',
+            publisher: 'Epic Games Publishing',
+            release_date: '2023-10-27',
+            primary_genre: 'Survival Horror',
+            genres: ['Action', 'Horror', 'Psychological'],
+            tags: ['Epic Exclusive', 'Ray Tracing', 'Award Winning'],
+            cover_url: 'https://cdn2.unrealengine.com/egs-alanwake2-remedyentertainment-g1a-00-1920x1080-32df9e7d953d.jpg',
+            banner_url: 'https://cdn2.unrealengine.com/egs-alanwake2-remedyentertainment-g1a-00-1920x1080-32df9e7d953d.jpg',
+            summary: 'Saga Anderson arrives to investigate ritualistic murders in a small town. Alan Wake pens a dark story to shape the reality around him.',
+            store: 'Epic Games',
+            store_app_id: 'c498edd61b714e098132924190c1f6fb',
+            launchers: ['Epic Games'],
+          },
+          {
+            id: 'epic-fortnite',
+            title: 'Fortnite',
+            developer: 'Epic Games',
+            publisher: 'Epic Games',
+            release_date: '2017-07-21',
+            primary_genre: 'Battle Royale',
+            genres: ['Action', 'Battle Royale', 'Multiplayer'],
+            tags: ['Epic Exclusive', 'Free to Play', 'Crossplay'],
+            cover_url: 'https://cdn2.unrealengine.com/14br-consoles-1920x1080-wlogo-1920x1080-e9b466144e05.jpg',
+            banner_url: 'https://cdn2.unrealengine.com/14br-consoles-1920x1080-wlogo-1920x1080-e9b466144e05.jpg',
+            summary: 'The battle is building. Jump in to be the last one standing in the free 100-player Battle Royale.',
+            store: 'Epic Games',
+            store_app_id: '4fe75bbc5a674f4f9b356b5c90567da5',
+            launchers: ['Epic Games'],
+          },
+          {
+            id: 'epic-rocket-league',
+            title: 'Rocket League',
+            developer: 'Psyonix LLC',
+            publisher: 'Epic Games',
+            release_date: '2015-07-07',
+            primary_genre: 'Vehicular Soccer',
+            genres: ['Sports', 'Action', 'Multiplayer'],
+            tags: ['Epic Games', 'Competitive', 'Free to Play'],
+            cover_url: 'https://cdn2.unrealengine.com/egs-rocketleague-psyonixllc-s1-2560x1440-2560x1440-a193cfd713c7.jpg',
+            banner_url: 'https://cdn2.unrealengine.com/egs-rocketleague-psyonixllc-s1-2560x1440-2560x1440-a193cfd713c7.jpg',
+            summary: 'Soccar with rocket-powered cars. Customise your car, hit the pitch, and compete in one of the most critically acclaimed sports games of all time.',
+            store: 'Epic Games',
+            store_app_id: '9773aa1aa54f4f7b80e44bef04986cee',
+            launchers: ['Epic Games'],
+          },
+          {
+            id: 'xbox-forza-horizon-5',
+            title: 'Forza Horizon 5',
+            developer: 'Playground Games',
+            publisher: 'Xbox Game Studios',
+            release_date: '2021-11-09',
+            primary_genre: 'Open World Racing',
+            genres: ['Racing', 'Open World', 'Driving'],
+            tags: ['Xbox Game Pass', 'Photorealistic', 'Multiplayer'],
+            cover_url: 'https://store-images.s-microsoft.com/image/apps.43949.13727851868390641.c9cc8f66-aff8-406c-af6b-440808730bce.a69f6e63-41c3-4f99-a681-7f99ff9d63e9',
+            banner_url: 'https://store-images.s-microsoft.com/image/apps.43949.13727851868390641.c9cc8f66-aff8-406c-af6b-440808730bce.a69f6e63-41c3-4f99-a681-7f99ff9d63e9',
+            summary: 'Your Ultimate Horizon Adventure awaits! Explore the vibrant open world landscapes of Mexico with limitless driving action in hundreds of the worlds greatest cars.',
+            store: 'Xbox',
+            store_app_id: '9NKX70BBC2H6',
+            launchers: ['Xbox Game Pass', 'Steam'],
+          },
+          {
+            id: 'xbox-halo-infinite',
+            title: 'Halo Infinite',
+            developer: '343 Industries',
+            publisher: 'Xbox Game Studios',
+            release_date: '2021-12-08',
+            primary_genre: 'First-Person Shooter',
+            genres: ['Shooter', 'Action', 'Sci-Fi'],
+            tags: ['Xbox Game Pass', 'Master Chief', 'Multiplayer'],
+            cover_url: 'https://store-images.s-microsoft.com/image/apps.21536.13727851868390641.8797f1f9-03bf-4da6-b4b1-8b36a1e35a11.bb51fb15-b778-4eb7-a7eb-2917730e791b',
+            banner_url: 'https://store-images.s-microsoft.com/image/apps.21536.13727851868390641.8797f1f9-03bf-4da6-b4b1-8b36a1e35a11.bb51fb15-b778-4eb7-a7eb-2917730e791b',
+            summary: 'When all hope is lost and humanitys fate hangs in the balance, the Master Chief is ready to confront the most ruthless foe he has ever faced.',
+            store: 'Xbox',
+            store_app_id: '9PP5G1F0C2B6',
+            launchers: ['Xbox Game Pass', 'Steam'],
+          },
+          {
+            id: 'xbox-starfield',
+            title: 'Starfield',
+            developer: 'Bethesda Game Studios',
+            publisher: 'Bethesda Softworks',
+            release_date: '2023-09-06',
+            primary_genre: 'Space RPG',
+            genres: ['RPG', 'Open World', 'Sci-Fi'],
+            tags: ['Xbox Game Pass', 'Space', 'Exploration'],
+            cover_url: 'https://store-images.s-microsoft.com/image/apps.52684.14441443657388701.3bb31e5f-1ffc-4c4f-a9cb-b2f7d5c7c25a.8624ffcb-bf85-48b4-b9b5-c0529d4aa1cf',
+            banner_url: 'https://store-images.s-microsoft.com/image/apps.52684.14441443657388701.3bb31e5f-1ffc-4c4f-a9cb-b2f7d5c7c25a.8624ffcb-bf85-48b4-b9b5-c0529d4aa1cf',
+            summary: 'In this next generation role-playing game set amongst the stars, create any character you want and explore with unparalleled freedom.',
+            store: 'Xbox',
+            store_app_id: '9NCJSXWZTP88',
+            launchers: ['Xbox Game Pass', 'Steam'],
+          },
+          {
+            id: 'xbox-flight-simulator',
+            title: 'Microsoft Flight Simulator',
+            developer: 'Asobo Studio',
+            publisher: 'Xbox Game Studios',
+            release_date: '2020-08-18',
+            primary_genre: 'Flight Simulation',
+            genres: ['Simulation', 'Flight', 'Realistic'],
+            tags: ['Xbox Game Pass', 'Photorealistic', 'Open World'],
+            cover_url: 'https://store-images.s-microsoft.com/image/apps.33827.13727851868390641.4a84d4b1-8b27-4c7a-9a99-b1d683fb90f3.3cbba5a4-5cb8-48b4-ae46-9d3326eb95bc',
+            banner_url: 'https://store-images.s-microsoft.com/image/apps.33827.13727851868390641.4a84d4b1-8b27-4c7a-9a99-b1d683fb90f3.3cbba5a4-5cb8-48b4-ae46-9d3326eb95bc',
+            summary: 'From light planes to wide-body jets, fly highly detailed aircraft in the next generation of Microsoft Flight Simulator.',
+            store: 'Xbox',
+            store_app_id: '9MSPCNKK8PBJ',
+            launchers: ['Xbox Game Pass', 'Steam'],
+          },
+        ];
+
+        RENOWNED_GAMES.forEach((g) => {
+          if (g.title.toLowerCase().includes(cleanQuery)) {
+            safeAdd({
+              ...g,
+              in_catalog: true,
+              ai_classified: true,
+              installations: [],
+            });
+          }
+        });
+      };
+
+      // 6. Search cached multi-launcher catalog
+      const searchOtherLaunchers = () => {
+        for (const g of cachedLauncherGames) {
+          const t = (g.title || '').toLowerCase();
+          if (t.includes(cleanQuery)) {
+            safeAdd(g);
+          }
+        }
+      };
+
+      await Promise.allSettled([searchSteam(), searchGOG(), searchEpic(), searchXbox()]);
+      searchRenownedLaunchers();
+      searchOtherLaunchers();
 
       if (mapped.length > 0) {
         liveSearchCache.set(cleanQuery, { timestamp: now, data: mapped });
@@ -5785,7 +5836,7 @@ function setupAutoUpdater() {
           const files = fs.readdirSync(backupPath);
           hasFiles = files.length > 0;
         }
-      } catch (_) {}
+      } catch (_) { }
     }
     return { exists: exists && hasFiles, version };
   });
@@ -5796,7 +5847,7 @@ function setupAutoUpdater() {
     const resourcesPath = (process as any).resourcesPath || path.join(path.dirname(process.execPath), 'resources');
     const exePath = process.execPath;
     const userDataPath = app.getPath('userData');
-    
+
     if (!fs.existsSync(backupPath)) {
       sendToAllWindows('electron-update-status', { status: 'error', message: 'No previous version backup found.' });
       return { success: false, error: 'No previous version backup found.' };
@@ -6032,7 +6083,7 @@ cp -R "${backupPath}/." "${resourcesPath}/"
         fs.writeFileSync(scriptPath, shScript, { mode: 0o755 });
         spawn('/bin/bash', [scriptPath], { detached: true, stdio: 'ignore' }).unref();
         if (pythonProcess && pythonProcess.pid) {
-          try { pythonProcess.kill('SIGKILL'); } catch (_) {}
+          try { pythonProcess.kill('SIGKILL'); } catch (_) { }
         }
         setTimeout(() => app.quit(), 500);
         return { success: true };
@@ -6115,7 +6166,7 @@ async function createOffscreenOverlay() {
         console.error('[Electron] OSR Window failed to load:', err);
         setTimeout(() => {
           if (osrWin && !osrWin.isDestroyed()) {
-            osrWin.loadURL(`http://127.0.0.1:${localServerPort}/#hud`).catch(() => {});
+            osrWin.loadURL(`http://127.0.0.1:${localServerPort}/#hud`).catch(() => { });
           }
         }, 1000);
       });
