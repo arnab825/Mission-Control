@@ -55,7 +55,7 @@ export const HotkeysVoiceSection: React.FC<HotkeysVoiceSectionProps> = ({
 
       <SettingsField label="Take Screenshot" description="Capture an in-game DXGI screenshot without alt-tabbing.">
         <HotkeyRecorder
-          value={localConfig.hotkeys?.take_screenshot || '<ctrl>+<alt>+s'}
+          value={localConfig.hotkeys?.take_screenshot || '<ctrl>+<alt>+p'}
           onChange={(val) =>
             setLocalConfig((prev: any) => ({
               ...prev,

@@ -3,6 +3,7 @@ Unified input manager that abstracts keyboard+mouse and gamepad controllers.
 Auto-detects connected input devices and provides a common interface.
 Supports: Keyboard+Mouse (pynput/pyautogui), Xbox/PlayStation controllers (XInput/SDL).
 """
+import sys
 import time
 import threading
 import logging
@@ -392,21 +393,39 @@ class InputManager:
     
     def _start_listeners(self):
         """Start listeners to detect manual user input."""
+        # On Windows, use kernel GetLastInputInfo() in is_user_active() instead of
+        # WH_MOUSE_LL / WH_KEYBOARD_LL hooks, which intercept every mouse/trackpad
+        # event and cause severe input lag when Python's GIL or capture threads are busy.
+        if sys.platform == "win32":
+            logger.info("Manual input detection using zero-hook Win32 GetLastInputInfo")
+            return
+
         def on_input(*args, **kwargs):
             self._last_manual_input = time.time()
-        
+
         self._kb_listener = KeyboardListener(on_press=on_input)
-        # Avoid tracking on_move because a low-level global mouse move hook intercepts hundreds of events
-        # per second and blocks the Win32 input thread, causing lag and freezes in games.
-        # on_click and on_scroll are sufficient to detect user manual activity.
         self._ms_listener = MouseListener(on_click=on_input, on_scroll=on_input)
-        
+
         self._kb_listener.start()
         self._ms_listener.start()
         logger.info("Manual input listeners started (User-Override active without move overhead)")
 
     def is_user_active(self, threshold=2.0) -> bool:
         """Returns True if the user has performed manual input within the threshold."""
+        if sys.platform == "win32":
+            try:
+                import ctypes
+
+                class LASTINPUTINFO(ctypes.Structure):
+                    _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
+
+                lii = LASTINPUTINFO()
+                lii.cbSize = ctypes.sizeof(LASTINPUTINFO)
+                if ctypes.windll.user32.GetLastInputInfo(ctypes.byref(lii)):
+                    elapsed_ms = (ctypes.windll.kernel32.GetTickCount() - lii.dwTime) & 0xFFFFFFFF
+                    return (elapsed_ms / 1000.0) < threshold
+            except Exception:
+                pass
         return (time.time() - self._last_manual_input) < threshold
 
 

@@ -2169,6 +2169,20 @@ async function createWindow() {
   win.on('restore', () => {
     try { win?.webContents.send('app-window-visibility', true); } catch (_) {}
   });
+  win.on('closed', () => {
+    win = null;
+    if (hudWin && !hudWin.isDestroyed()) {
+      try { hudWin.destroy(); } catch (_) {}
+      hudWin = null;
+    }
+    if (osrWin && !osrWin.isDestroyed()) {
+      try { osrWin.destroy(); } catch (_) {}
+      osrWin = null;
+    }
+    if (process.platform !== 'darwin') {
+      app.quit();
+    }
+  });
 
   // Ensure CSS transparency allows Mica to show through.
   // We'll stick to CSS transparency combined with a frameless transparent window for now.
@@ -3573,7 +3587,7 @@ function updateHUDConfig(config: any) {
     'toggle-agentic-hotkey'
   );
   currentScreenshotHotkey = syncWindowHotkey(
-    config.hotkeys?.take_screenshot || '<ctrl>+<alt>+s',
+    config.hotkeys?.take_screenshot || '<ctrl>+<alt>+p',
     currentScreenshotHotkey,
     'screenshot',
     'take-screenshot-hotkey'

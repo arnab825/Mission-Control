@@ -319,7 +319,7 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                                 ? 'text-neon-yellow animate-pulse'
                                 : 'text-zinc-400 hover:text-neon-green'
                             }`}
-                            title="Take Screenshot (Ctrl+Alt+S)"
+                            title="Take Screenshot (Ctrl+Alt+P)"
                             style={{ WebkitAppRegion: 'no-drag' } as any}
                           >
                             <Camera className="w-3.5 h-3.5" />
@@ -539,7 +539,7 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                         aria-label="screenshot"
                         type="button"
                         onClick={triggerScreenshot}
-                        title="Take Screenshot (Ctrl+Alt+S)"
+                        title="Take Screenshot (Ctrl+Alt+P)"
                         className={`transition-all cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center ${
                           shotFeedback === 'saved'
                             ? 'text-neon-green scale-110'
@@ -686,7 +686,7 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                                 ? 'text-neon-yellow animate-pulse'
                                 : 'text-zinc-400 hover:text-neon-green'
                             }`}
-                            title="Take Screenshot (Ctrl+Alt+S)"
+                            title="Take Screenshot (Ctrl+Alt+P)"
                             style={{ WebkitAppRegion: 'no-drag' } as any}
                           >
                             <Camera className="w-4 h-4" />

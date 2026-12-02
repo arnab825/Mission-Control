@@ -1110,7 +1110,7 @@ class GamingAssistantPipeline:
         bindings = {}
         bindings[hotkey_cfg.get("toggle_hud", "<ctrl>+<alt>+o")] = debounced_callback("toggle_hud", on_toggle)
         bindings[hotkey_cfg.get("toggle_agentic", "<ctrl>+<alt>+a")] = debounced_callback("toggle_agentic", on_toggle_agentic)
-        bindings[hotkey_cfg.get("take_screenshot", "<ctrl>+<alt>+s")] = debounced_callback("take_screenshot", on_take_screenshot)
+        bindings[hotkey_cfg.get("take_screenshot", "<ctrl>+<alt>+p")] = debounced_callback("take_screenshot", on_take_screenshot)
         bindings[hotkey_cfg.get("toggle_benchmark", "<ctrl>+<alt>+b")] = debounced_callback("toggle_benchmark", on_toggle_benchmark)
         bindings[hotkey_cfg.get("inc_font", "<ctrl>+<alt>+=")] = debounced_callback("inc_font", on_inc_font)
         bindings[hotkey_cfg.get("dec_font", "<ctrl>+<alt>+-")] = debounced_callback("dec_font", on_dec_font)
@@ -1126,20 +1126,20 @@ class GamingAssistantPipeline:
                 pass
             self.hotkey_listener = None
 
-        if keyboard is not None:
+        if sys.platform == "win32":
+            if self.running:
+                threading.Thread(
+                    target=self._win32_hotkey_fallback,
+                    args=(clean_bindings, generation),
+                    daemon=True,
+                    name="Win32HotkeyPoller",
+                ).start()
+        elif keyboard is not None:
             try:
                 self.hotkey_listener = keyboard.GlobalHotKeys(clean_bindings)
                 self.hotkey_listener.start()
             except Exception as e:
                 logger.debug(f"[Pipeline] pynput GlobalHotKeys error: {e}")
-
-        if sys.platform == "win32" and self.running:
-            threading.Thread(
-                target=self._win32_hotkey_fallback,
-                args=(clean_bindings, generation),
-                daemon=True,
-                name="Win32HotkeyPoller",
-            ).start()
 
     def _win32_hotkey_fallback(self, bindings, generation=None):
         """Ultimate fallback using GetAsyncKeyState for games that block hooks (e.g. REFramework)."""
