@@ -131,8 +131,12 @@ class VideoRecorder:
             self.save_dir = _get_default_recordings_dir()
 
         custom_screenshot_dir = rec_cfg.get("screenshots_directory")
-        if custom_screenshot_dir and os.path.isdir(custom_screenshot_dir):
-            self.screenshots_dir = custom_screenshot_dir
+        if custom_screenshot_dir:
+            try:
+                os.makedirs(custom_screenshot_dir, exist_ok=True)
+                self.screenshots_dir = custom_screenshot_dir
+            except Exception:
+                self.screenshots_dir = _get_default_screenshots_dir(self.save_dir)
         else:
             self.screenshots_dir = _get_default_screenshots_dir(self.save_dir)
 
@@ -539,9 +543,20 @@ class VideoRecorder:
             except Exception as e:
                 logger.debug("[VideoRecorder] Desktop screenshot fallback failed: %s", e)
 
+        # PIL ImageGrab fallback if mss BitBlt failed
+        if target_frame is None:
+            try:
+                from PIL import ImageGrab
+                pil_img = ImageGrab.grab(all_screens=False)
+                if pil_img is not None:
+                    target_frame = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+            except Exception as e:
+                logger.debug("[VideoRecorder] PIL ImageGrab fallback failed: %s", e)
+
         if target_frame is None or not isinstance(target_frame, np.ndarray):
             return {
                 "success": False,
+                "created_at": int(time.time() * 1000),
                 "error": "No gameplay frame available for screenshot.",
             }
 
@@ -562,9 +577,12 @@ class VideoRecorder:
 
             # Write file to disk
             if ext == ".jpg":
-                cv2.imwrite(filepath, target_frame, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+                written = cv2.imwrite(filepath, target_frame, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
             else:
-                cv2.imwrite(filepath, target_frame, [int(cv2.IMWRITE_PNG_COMPRESSION), 4])
+                written = cv2.imwrite(filepath, target_frame, [int(cv2.IMWRITE_PNG_COMPRESSION), 4])
+
+            if not written or not os.path.exists(filepath):
+                return {"success": False, "created_at": int(time.time() * 1000), "error": f"Failed to write screenshot file to {filepath}"}
 
             size_kb = round(os.path.getsize(filepath) / 1024, 1)
             h, w = target_frame.shape[:2]

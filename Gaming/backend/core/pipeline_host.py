@@ -892,7 +892,8 @@ class GamingAssistantPipeline:
 
         # Reuse the already-active capture backend (avoids DXGI DuplicateOutput contention)
         if frame is None and hasattr(self, "capture") and self.capture:
-            for _ in range(3):
+            attempts = 21 if getattr(self.capture, "backend_name", "") == "window" else 4
+            for _ in range(attempts):
                 try:
                     candidate = self.capture.get_frame()
                     if candidate is not None and np.any(candidate):

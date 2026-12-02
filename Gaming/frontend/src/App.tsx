@@ -140,14 +140,25 @@ const App: React.FC = () => {
     return () => window.removeEventListener('open-benchmark-modal', handleOpenBenchmark);
   }, []);
 
-  // Global toast for completed screenshots
+  // Global toast for completed or failed screenshots
   useEffect(() => {
-    if (state?.latest_screenshot?.success && state.latest_screenshot.file_name) {
-      if (state.latest_screenshot.file_name !== lastSeenScreenshotRef.current) {
-        lastSeenScreenshotRef.current = state.latest_screenshot.file_name;
+    const latest = state?.latest_screenshot;
+    if (!latest) return;
+    if (latest.success && latest.file_name) {
+      if (latest.file_name !== lastSeenScreenshotRef.current) {
+        lastSeenScreenshotRef.current = latest.file_name;
         setGlobalToast({
-          message: `📸 Screenshot saved: ${state.latest_screenshot.file_name} (${state.latest_screenshot.size_kb ?? 0} KB)`,
+          message: `📸 Screenshot saved: ${latest.file_name} (${latest.size_kb ?? 0} KB)`,
           type: 'info'
+        });
+      }
+    } else if (latest.success === false && latest.error) {
+      const errKey = `err:${latest.error}:${latest.created_at ?? ''}`;
+      if (errKey !== lastSeenScreenshotRef.current) {
+        lastSeenScreenshotRef.current = errKey;
+        setGlobalToast({
+          message: `Screenshot failed: ${latest.error}`,
+          type: 'warning'
         });
       }
     }
