@@ -1,8 +1,19 @@
 {
-  "version": "4.1.5",
-  "release_date": "2026-12-01",
+  "version": "4.1.6",
+  "release_date": "2026-12-02",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.1.6",
+      "date": "2026-12-02",
+      "title": "Zero-Hook Input Lag Fix, Clean App Shutdown, Ctrl+Alt+P Hotkey & WinGet CI Guard",
+      "highlights": [
+        "Mouse & Trackpad Lag Fix: Replaced pynput WH_MOUSE_LL / WH_KEYBOARD_LL global hooks on Windows with zero-hook Win32 GetLastInputInfo() in InputManager and hook-free GetAsyncKeyState polling in PipelineHost",
+        "Clean App Shutdown: Added win.on('closed') cleanup in Electron main.ts to destroy hidden HUD and OSR windows and quit cleanly instead of leaving Mission Control running invisibly in the background",
+        "Non-Conflicting Screenshot Hotkey: Changed default Take Screenshot shortcut from Ctrl+Alt+S (reserved by HP System Information) to Ctrl+Alt+P",
+        "WinGet Workflow Guard: Updated deploy_app.yml to trigger on release published events and skip winget-releaser cleanly if MissionControl-Setup.exe is not yet attached"
+      ]
+    },
     {
       "version": "4.1.5",
       "date": "2026-12-01",
