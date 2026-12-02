@@ -1,8 +1,17 @@
 {
-  "version": "4.1.7",
+  "version": "4.1.8",
   "release_date": "2026-12-02",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.1.8",
+      "date": "2026-12-02",
+      "title": "Electron WGC DesktopCapturer Screenshot Fallback",
+      "highlights": [
+        "Electron WGC Fallback: Added capture-desktop-screenshot IPC handler in main.ts using Electron desktopCapturer (Chromium Windows.Graphics.Capture) at full physical display resolution when Python DXGI/GDI fallbacks fail",
+        "Seamless UI Recovery: Updated App.tsx to automatically invoke captureDesktopScreenshot(), save to Pictures\\MissionControl, refresh the Screenshots list, and surface the saved toast whenever Python returns no gameplay frame"
+      ]
+    },
     {
       "version": "4.1.7",
       "date": "2026-12-02",
