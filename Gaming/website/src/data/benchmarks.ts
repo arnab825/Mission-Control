@@ -83,6 +83,92 @@ export interface TestedGameSummary {
  * the first priority. These definitions serve strictly as initial seed data and offline fallbacks.
  */
 export const FALLBACK_BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = {
+  requiem: {
+    id: "requiem",
+    name: "Resident Evil Requiem",
+    publisher: "Capcom",
+    releaseYear: "2026 Edition",
+    genre: "Survival Horror / Tactical Action",
+    api: "DirectX 12 Ultimate",
+    score: 98,
+    status: "VERIFIED BENCHMARK",
+    preset: "High / DLSS 4",
+    overview:
+      "In 2026, FBI analyst Grace Ashcroft and DSO veteran Leon S. Kennedy race to stop a new bioterror threat rising from Raccoon City's tragic legacy. Their investigation leads to the infamous Wrenwood Hotel, where survival hinges on every bullet and every breath.",
+    detailedOverview: {
+      story:
+        "FBI intelligence analyst Grace Ashcroft partners with veteran DSO agent Leon S. Kennedy to investigate a series of gruesome deaths linked to Raccoon City survivors, a conspiracy that leads them to the ominous Wrenwood Hotel in 2026. As old secrets resurface and new bioterror threats evolve, the duo must navigate a collapsing reality where every shadow conceals mutation and every corridor tests their resolve. Their investigation uncovers a sinister plot that forces them to confront the past while fighting to prevent a new catastrophe from engulfing the present.",
+      gameplayLoop:
+        "Players toggle between stealthy survival-horror traversal, managing limited resources and environmental puzzles, and intense tactical action sequences where Leon's combat expertise and Grace's FBI profiling skills turn the tide against bio-organic threats. Each segment rewards careful planning and quick reflexes, as scavenge-and-craft moments seamlessly transition into gunfights and boss encounters, ensuring tension never fully dissipates.",
+      keyMechanics: [
+        {
+          name: "Dual-Profile System",
+          desc: "Seamlessly switch between Leon's combat instincts and Grace's FBI analysis to uncover weaknesses and solve environmental puzzles.",
+        },
+        {
+          name: "Wrenwood Hotel Dynamics",
+          desc: "A living, reactive environment where structural damage, flickering power, and shifting layouts force constant adaptation.",
+        },
+        {
+          name: "Resource Scavenging",
+          desc: "Scavenge limited ammo, medical herbs, and data logs across Raccoon City remnants and the hotel, crafting custom ammo and suppressors on the fly.",
+        },
+        {
+          name: "Biometric Threat Assessment",
+          desc: "Leon and Grace's combined skills identify enemy types and weaknesses in real-time, guiding tactical decisions between stealth and engagement.",
+        },
+      ],
+    },
+    testedSpecs: {
+      gpu: "NVIDIA GeForce RTX Series / GTX Series",
+      resolution: "1080p FHD (1920 x 1080)",
+      avgFps: "218 FPS",
+      vramUsed: "6.8 GB / 8.0 GB",
+      latency: "10.8 ms",
+      gpuLoad: "89%",
+    },
+    presets: {
+      rtx40: "Maxed Settings + DLSS 4 Quality + Multi Frame Generation",
+      rtx30: "High Settings + DLSS 4 Super Resolution + Reflex Low Latency",
+      gtx: "Balanced Settings + FSR 3 / XeSS (6.8 GB VRAM Peak)",
+    },
+    features: [
+      {
+        name: "NVIDIA DLSS 4",
+        desc: "Transformer-Based Super Resolution & Multi Frame Generation for 200+ FPS",
+        active: true,
+      },
+      {
+        name: "Capcom RE Engine",
+        desc: "Next-Gen Photogrammetry, Volumetric Fog & Dual-Perspective Rendering",
+        active: true,
+      },
+      {
+        name: "NVIDIA Reflex",
+        desc: "Ultra-Low Latency Input Pass-Through for Precision Combat & Parries",
+        active: true,
+      },
+      {
+        name: "DirectX 12 Ultimate",
+        desc: "Mesh Shaders, Variable Rate Shading & Dynamic VRAM Allocation (6.8 GB Peak)",
+        active: true,
+      },
+    ],
+    screenshots: [
+      {
+        src: "/games/RE_Requiem_SS1.webp",
+        title: "Clinical Containment Corridor & Leon Telemetry",
+        desc: "Leon S. Kennedy corridor traversal with DLSS 4 captured at 211 FPS (111 FPS 1% Low) under 84% GPU load (77°C, 56W), 99% CPU load (94°C, 60W), 5.1 GB VRAM (6.8 GB peak allocation), 19.3 GB RAM, and 65% Fair health rating.",
+      },
+      {
+        src: "/games/RE_Requiem_SS2.webp",
+        title: "Safe Room Typewriter & Grace Telemetry",
+        desc: "Grace Ashcroft safe room sequence with DLSS 4 captured at 225 FPS (51 FPS 1% Low) under 93% GPU load (80°C, 60W), 89% CPU load (73°C, 54W), 5.5 GB VRAM (6.8 GB peak allocation), 17.9 GB RAM, and 80% Good health rating.",
+      },
+    ],
+    storeRating: "4.9 ★★★★★",
+    dlssVersion: "DLSS 4",
+  },
   re4: {
     id: "re4",
     name: "Resident Evil 4 Remake",
@@ -173,92 +259,6 @@ export const FALLBACK_BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = {
     ],
     storeRating: "4.9 ★★★★★",
     dlssVersion: "FSR 2 / TAA",
-  },
-  requiem: {
-    id: "requiem",
-    name: "Resident Evil Requiem",
-    publisher: "Capcom",
-    releaseYear: "2026 Edition",
-    genre: "Survival Horror / Tactical Action",
-    api: "DirectX 12 Ultimate",
-    score: 98,
-    status: "VERIFIED BENCHMARK",
-    preset: "High / DLSS 4",
-    overview:
-      "In 2026, FBI analyst Grace Ashcroft and DSO veteran Leon S. Kennedy race to stop a new bioterror threat rising from Raccoon City's tragic legacy. Their investigation leads to the infamous Wrenwood Hotel, where survival hinges on every bullet and every breath.",
-    detailedOverview: {
-      story:
-        "FBI intelligence analyst Grace Ashcroft partners with veteran DSO agent Leon S. Kennedy to investigate a series of gruesome deaths linked to Raccoon City survivors, a conspiracy that leads them to the ominous Wrenwood Hotel in 2026. As old secrets resurface and new bioterror threats evolve, the duo must navigate a collapsing reality where every shadow conceals mutation and every corridor tests their resolve. Their investigation uncovers a sinister plot that forces them to confront the past while fighting to prevent a new catastrophe from engulfing the present.",
-      gameplayLoop:
-        "Players toggle between stealthy survival-horror traversal, managing limited resources and environmental puzzles, and intense tactical action sequences where Leon's combat expertise and Grace's FBI profiling skills turn the tide against bio-organic threats. Each segment rewards careful planning and quick reflexes, as scavenge-and-craft moments seamlessly transition into gunfights and boss encounters, ensuring tension never fully dissipates.",
-      keyMechanics: [
-        {
-          name: "Dual-Profile System",
-          desc: "Seamlessly switch between Leon's combat instincts and Grace's FBI analysis to uncover weaknesses and solve environmental puzzles.",
-        },
-        {
-          name: "Wrenwood Hotel Dynamics",
-          desc: "A living, reactive environment where structural damage, flickering power, and shifting layouts force constant adaptation.",
-        },
-        {
-          name: "Resource Scavenging",
-          desc: "Scavenge limited ammo, medical herbs, and data logs across Raccoon City remnants and the hotel, crafting custom ammo and suppressors on the fly.",
-        },
-        {
-          name: "Biometric Threat Assessment",
-          desc: "Leon and Grace's combined skills identify enemy types and weaknesses in real-time, guiding tactical decisions between stealth and engagement.",
-        },
-      ],
-    },
-    testedSpecs: {
-      gpu: "NVIDIA GeForce RTX Series / GTX Series",
-      resolution: "1080p FHD (1920 x 1080)",
-      avgFps: "218 FPS",
-      vramUsed: "5.3 GB / 8.0 GB",
-      latency: "10.8 ms",
-      gpuLoad: "89%",
-    },
-    presets: {
-      rtx40: "Maxed Settings + DLSS 4 Quality + Multi Frame Generation",
-      rtx30: "High Settings + DLSS 4 Super Resolution + Reflex Low Latency",
-      gtx: "Balanced Settings + FSR 3 / XeSS (5.1 GB VRAM Opt)",
-    },
-    features: [
-      {
-        name: "NVIDIA DLSS 4",
-        desc: "Transformer-Based Super Resolution & Multi Frame Generation for 200+ FPS",
-        active: true,
-      },
-      {
-        name: "Capcom RE Engine",
-        desc: "Next-Gen Photogrammetry, Volumetric Fog & Dual-Perspective Rendering",
-        active: true,
-      },
-      {
-        name: "NVIDIA Reflex",
-        desc: "Ultra-Low Latency Input Pass-Through for Precision Combat & Parries",
-        active: true,
-      },
-      {
-        name: "DirectX 12 Ultimate",
-        desc: "Mesh Shaders, Variable Rate Shading & Dynamic VRAM Allocation (5.1–5.5 GB)",
-        active: true,
-      },
-    ],
-    screenshots: [
-      {
-        src: "/games/RE_Requiem_SS1.webp",
-        title: "Clinical Containment Corridor & Leon Telemetry",
-        desc: "Leon S. Kennedy corridor traversal with DLSS 4 captured at 211 FPS (111 FPS 1% Low) under 84% GPU load (77°C, 56W), 99% CPU load (94°C, 60W), 5.1 GB VRAM, 19.3 GB RAM, and 65% Fair health rating.",
-      },
-      {
-        src: "/games/RE_Requiem_SS2.webp",
-        title: "Safe Room Typewriter & Grace Telemetry",
-        desc: "Grace Ashcroft safe room sequence with DLSS 4 captured at 225 FPS (51 FPS 1% Low) under 93% GPU load (80°C, 60W), 89% CPU load (73°C, 54W), 5.5 GB VRAM, 17.9 GB RAM, and 80% Good health rating.",
-      },
-    ],
-    storeRating: "4.9 ★★★★★",
-    dlssVersion: "DLSS 4",
   },
   codmw4: {
     id: "codmw4",
@@ -928,6 +928,24 @@ export const BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = FALLBACK_BEN
 
 export const FALLBACK_TESTED_GAMES_LIST: TestedGameSummary[] = [
   {
+    id: "requiem",
+    name: "Resident Evil Requiem",
+    publisher: "Capcom",
+    genre: "Survival Horror / Tactical Action",
+    preset: "High / DLSS 4",
+    keyTech: ["RE Engine", "DLSS 4", "Frame Gen", "Reflex", "DirectX 12"],
+    status: "VERIFIED BENCHMARK",
+    fps: "218 FPS",
+    vram: "6.8 GB / 8.0 GB",
+    gpuLoad: "89%",
+    latency: "10.8 ms",
+    api: "DirectX 12 Ultimate",
+    coverImage: "/games/RE_Requiem_SS1.webp",
+    gameplayGif: "/games/RE_Requiem_SS1.webp",
+    storeRating: "4.9 ★★★★★",
+    dlssVersion: "DLSS 4",
+  },
+  {
     id: "re4",
     name: "Resident Evil 4 Remake",
     publisher: "Capcom",
@@ -944,24 +962,6 @@ export const FALLBACK_TESTED_GAMES_LIST: TestedGameSummary[] = [
     gameplayGif: "/games/RE4_SS1.webp",
     storeRating: "4.9 ★★★★★",
     dlssVersion: "FSR 2 / TAA",
-  },
-  {
-    id: "requiem",
-    name: "Resident Evil Requiem",
-    publisher: "Capcom",
-    genre: "Survival Horror / Tactical Action",
-    preset: "High / DLSS 4",
-    keyTech: ["RE Engine", "DLSS 4", "Frame Gen", "Reflex", "DirectX 12"],
-    status: "VERIFIED BENCHMARK",
-    fps: "218 FPS",
-    vram: "5.3 GB / 8.0 GB",
-    gpuLoad: "89%",
-    latency: "10.8 ms",
-    api: "DirectX 12 Ultimate",
-    coverImage: "/games/RE_Requiem_SS1.webp",
-    gameplayGif: "/games/RE_Requiem_SS1.webp",
-    storeRating: "4.9 ★★★★★",
-    dlssVersion: "DLSS 4",
   },
   {
     id: "codmw4",
@@ -1221,6 +1221,7 @@ export function getBenchmarkProfileById(id: string): BenchmarkProfile {
     BENCHMARK_PROFILES[id] ||
     (liveProfilesCache ? Object.values(liveProfilesCache)[0] : null) ||
     Object.values(BENCHMARK_PROFILES)[0] ||
+    BENCHMARK_PROFILES.requiem ||
     BENCHMARK_PROFILES.re4 ||
     BENCHMARK_PROFILES.codmw4 ||
     BENCHMARK_PROFILES.firstlight
