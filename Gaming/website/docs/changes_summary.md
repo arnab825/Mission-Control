@@ -10,28 +10,7 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.1.8 (Latest) — Electron WGC Screenshot Fallback & Resident Evil Requiem (DLSS 4) Benchmarks
-
-### 🛠️ Key Highlights
-1. **Resident Evil Requiem Benchmark Profile (Featured #1): Added verified DLSS 4 benchmark telemetry (218 FPS average, 6.8 GB / 8.0 GB VRAM allocation, 89% GPU load, 10.8 ms latency) with dual-protagonist Leon S. Kennedy & Grace Ashcroft captures, replacing Resident Evil 4 Remake as the top featured benchmark**
-2. **Electron WGC DesktopCapturer Screenshot Fallback: Added `capture-desktop-screenshot` IPC handler in `main.ts` using Electron `desktopCapturer` (Chromium `Windows.Graphics.Capture`) at full physical display resolution when Python DXGI/GDI fallbacks fail**
-3. **DXGI & Win32 Hotkey Hardening (v4.1.3–v4.1.7): Replaced global `pynput` hooks with zero-hook `GetLastInputInfo()` and `GetAsyncKeyState` polling for REFramework/DX12 games, added DXGI Desktop Duplication fallback (`bettercam`/`dxcam`), and reused active capture sessions to prevent `DuplicateOutput` contention**
-
-### 📊 Architecture & Data Flow
-```mermaid
-graph TD
-    A[Developer Push / Publish Pipeline] --> B[Version Stamping & AI Changelog Enforcer]
-    B --> C[Mission Control System Core]
-    C --> D[Website Documentation & Real-Time Sync]
-```
-
-### 📦 Distribution Artifacts
-- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
-- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
-
----
-
-## 📦 Version v4.1.2 — Steam Launcher Deduplication & Multi-Drive Discovery Fix
+## 🌟 Version v4.1.2 (Latest) — Steam Launcher Deduplication & Multi-Drive Discovery Fix
 
 ### 🛠️ Key Highlights
 1. **Steam Launcher Deduplication Fix: Scoped deduplication keys in `GameScanner` (`_execute_scan`) by `launcher:` vs. `game:` so sideloaded entries pointing to `steam.exe` (e.g., Heronite) never overwrite the Steam platform launcher**

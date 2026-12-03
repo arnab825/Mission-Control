@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.1.8 (Latest)** | **Electron WGC DesktopCapturer Screenshot Fallback** — Electron WGC Fallback: Added capture-desktop-screenshot IPC handler in main.ts using Electron desktopCapturer (Chromium Windows.Graphics.Capture) at full physical display resolution when Python DXGI/GDI fallbacks fail |
+| **v4.1.9 (Latest)** | **Record Gameplay Controls & In-App Screenshot Viewer** — In-App Screenshot Viewer: Added ScreenshotViewerModal lightbox with fit/100% zoom, previous/next keyboard navigation, download, delete, and folder access, backed by full-resolution get_screenshot_data and cached thumbnail previews |
+| **v4.1.8** | **Electron WGC DesktopCapturer Screenshot Fallback** — Electron WGC Fallback: Added capture-desktop-screenshot IPC handler in main.ts using Electron desktopCapturer (Chromium Windows.Graphics.Capture) at full physical display resolution when Python DXGI/GDI fallbacks fail |
 | **v4.1.7** | **Screenshot Fallback Hardening & Failure Toast Surfacing** — Window-to-DXGI Fallback Fix: Updated PipelineHost.take_screenshot() to allow 21 frame attempts in window mode so PrintWindow-blocked DX12/REFramework games trigger desktop DXGI fallback instead of aborting after 3 tries |
 | **v4.1.6** | **Zero-Hook Input Lag Fix, Clean App Shutdown, Ctrl+Alt+P Hotkey & WinGet CI Guard** — Mouse & Trackpad Lag Fix: Replaced pynput WH_MOUSE_LL / WH_KEYBOARD_LL global hooks on Windows with zero-hook Win32 GetLastInputInfo() in InputManager and hook-free GetAsyncKeyState polling in PipelineHost |
 | **v4.1.5** | **Active Capture Reuse & HUD Screenshot Feedback** — DXGI Contention Fix: Updated PipelineHost.take_screenshot() to reuse the active self.capture.get_frame() session before creating a fallback DXGI session, eliminating DuplicateOutput access conflicts |
