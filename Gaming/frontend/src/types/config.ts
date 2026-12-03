@@ -103,6 +103,7 @@ export interface AppConfig {
     toggle_agentic?: string;
     take_screenshot?: string;
     toggle_benchmark?: string;
+    toggle_recording?: string;
     inc_font?: string;
     dec_font?: string;
   };

@@ -18,7 +18,8 @@ const CRITICAL_KEYS = new Set([
   'chat_history', 'chat_sessions', 'suggested_session_title',
   'launch_status', 'account_deleted',
   'active_user_id', 'account_sync',
-  'is_low_health', 'gaming_news'
+  'is_low_health', 'gaming_news',
+  'active_screenshot_view', 'latest_screenshot', 'screenshots_list', 'recording_state'
 ]);
 
 export const useBridge = (url: string = defaultBridgeUrl) => {

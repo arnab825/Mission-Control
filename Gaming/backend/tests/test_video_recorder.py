@@ -326,3 +326,36 @@ def test_take_screenshot_mss_fallback_when_dxgi_unavailable(temp_recordings_dir,
     assert res["success"]
     assert res["width"] == 80
     assert res["height"] == 60
+
+
+def test_list_screenshots_includes_preview_and_get_screenshot_data(temp_recordings_dir):
+    screenshots_dir = os.path.join(temp_recordings_dir, "shots_view")
+    config = {"recording": {"save_directory": temp_recordings_dir, "screenshots_directory": screenshots_dir}}
+    recorder = VideoRecorder(config=config)
+
+    frame = np.full((120, 200, 3), 180, dtype=np.uint8)
+    shot = recorder.take_screenshot(frame=frame, filename="view_me.png")
+    assert shot["success"]
+
+    listed = recorder.list_screenshots()
+    assert len(listed) == 1
+    assert listed[0]["file_name"] == "view_me.png"
+    assert listed[0].get("preview", "").startswith("data:image/jpeg;base64,")
+
+    data = recorder.get_screenshot_data("view_me.png")
+    assert data["success"]
+    assert data["file_name"] == "view_me.png"
+    assert data["width"] == 200
+    assert data["height"] == 120
+    assert data["data_url"].startswith("data:image/png;base64,")
+
+    # Path traversal / missing file should be rejected safely
+    bad = recorder.get_screenshot_data("../../secret.png")
+    assert not bad["success"]
+
+    valid, parsed, err = validate_bridge_command("get_screenshot_data", {"filename": "view_me.png"})
+    assert valid
+    assert parsed.filename == "view_me.png"
+
+    valid, _, _ = validate_bridge_command("get_screenshot_data", {"filename": "view_me.png", "extra": 1})
+    assert not valid

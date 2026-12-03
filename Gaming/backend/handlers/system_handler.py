@@ -1478,6 +1478,26 @@ def handle_get_screenshots(payload: dict, pipeline, bridge, config) -> None:
     logger.info("Synchronized %d saved screenshots.", len(screenshots))
 
 
+def handle_get_screenshot_data(payload: dict, pipeline, bridge, config) -> None:
+    """Load full-resolution screenshot image data for in-app viewing."""
+    filename = payload.get("filename", "") if payload else ""
+    if not filename:
+        return
+
+    if pipeline and hasattr(pipeline, "get_screenshot_data"):
+        res = pipeline.get_screenshot_data(filename)
+    elif pipeline and hasattr(pipeline, "video_recorder") and pipeline.video_recorder:
+        res = pipeline.video_recorder.get_screenshot_data(filename)
+    else:
+        from capture.video_recorder import VideoRecorder
+        vr = VideoRecorder(config=config)
+        res = vr.get_screenshot_data(filename)
+
+    if bridge:
+        bridge.update_state({"active_screenshot_view": res})
+    logger.info("Loaded screenshot data for %s (success=%s)", filename, res.get("success"))
+
+
 def handle_delete_screenshot(payload: dict, pipeline, bridge, config) -> None:
     """Delete a saved gameplay screenshot."""
     filename = payload.get("filename", "") if payload else ""

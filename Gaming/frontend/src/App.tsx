@@ -1143,6 +1143,11 @@ const App: React.FC = () => {
     benchmarkRecordingRef.current = Boolean(state?.benchmark_recording);
   }, [state?.benchmark_recording]);
 
+  const gameplayRecordingRef = useRef<boolean>(false);
+  useEffect(() => {
+    gameplayRecordingRef.current = Boolean(state?.recording_state?.is_recording);
+  }, [state?.recording_state?.is_recording]);
+
   // Listen for agentic toggle hotkey from main process
   useEffect(() => {
     const api = (window as any).electronAPI;
@@ -1172,6 +1177,15 @@ const App: React.FC = () => {
           const isRec = benchmarkRecordingRef.current;
           sendCommand(isRec ? 'stop_benchmark_session' : 'start_benchmark_session', {});
           setGlobalToast({ message: isRec ? 'Benchmark recording stopped' : 'Benchmark recording started' });
+        })
+      );
+    }
+    if (api?.onToggleRecordingHotkey) {
+      unsubs.push(
+        api.onToggleRecordingHotkey(() => {
+          const isRec = gameplayRecordingRef.current;
+          sendCommand(isRec ? 'stop_recording' : 'start_recording', {});
+          setGlobalToast({ message: isRec ? 'Gameplay recording stopped' : 'Gameplay recording started' });
         })
       );
     }

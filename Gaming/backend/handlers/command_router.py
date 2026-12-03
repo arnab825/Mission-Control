@@ -300,6 +300,8 @@ def dispatch_bridge_command(
         system_handler.handle_take_screenshot(payload, pipeline, bridge, config)
     elif cmd_type == "get_screenshots":
         system_handler.handle_get_screenshots(payload, pipeline, bridge, config)
+    elif cmd_type == "get_screenshot_data":
+        system_handler.handle_get_screenshot_data(payload, pipeline, bridge, config)
     elif cmd_type == "delete_screenshot":
         system_handler.handle_delete_screenshot(payload, pipeline, bridge, config)
     elif cmd_type == "open_screenshots_folder":

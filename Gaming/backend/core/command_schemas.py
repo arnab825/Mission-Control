@@ -211,6 +211,10 @@ class DeleteScreenshotPayload(BaseCommandPayload):
     filename: str = Field(min_length=1, max_length=256)
 
 
+class GetScreenshotDataPayload(BaseCommandPayload):
+    filename: str = Field(min_length=1, max_length=256)
+
+
 class EnableGameModePayload(BaseCommandPayload):
     exclusions: Optional[List[str]] = None
     power_mode: Optional[str] = Field(default="max", max_length=32)
@@ -237,6 +241,7 @@ COMMAND_SCHEMA_MAP = {
     "export_agent_session": UserIdPayload,
     "take_screenshot": TakeScreenshotPayload,
     "get_screenshots": EmptyPayload,
+    "get_screenshot_data": GetScreenshotDataPayload,
     "delete_screenshot": DeleteScreenshotPayload,
     "open_screenshots_folder": EmptyPayload,
     "start_recording": StartRecordingPayload,

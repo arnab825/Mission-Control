@@ -3198,6 +3198,7 @@ let currentHotkey: string = '';
 let currentAgentHotkey: string = '';
 let currentScreenshotHotkey: string = '';
 let currentBenchmarkHotkey: string = '';
+let currentRecordingHotkey: string = '';
 let cachedConfig: any = null;
 let lastActiveGame: string | null = null;
 let lastActiveGamePid: number | null = null;
@@ -3648,6 +3649,12 @@ function updateHUDConfig(config: any) {
     currentBenchmarkHotkey,
     'benchmark',
     'toggle-benchmark-hotkey'
+  );
+  currentRecordingHotkey = syncWindowHotkey(
+    config.hotkeys?.toggle_recording || '<ctrl>+<alt>+r',
+    currentRecordingHotkey,
+    'recording',
+    'toggle-recording-hotkey'
   );
 
   // 2. Update Click-Through settings on the HUD window

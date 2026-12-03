@@ -921,6 +921,12 @@ class GamingAssistantPipeline:
             return self.video_recorder.list_screenshots()
         return []
 
+    def get_screenshot_data(self, filename: str) -> Dict[str, Any]:
+        """Load full-resolution screenshot data for in-app viewing."""
+        if hasattr(self, "video_recorder") and self.video_recorder:
+            return self.video_recorder.get_screenshot_data(filename)
+        return {"success": False, "error": "Video recorder not initialized."}
+
     def delete_screenshot(self, filename: str) -> Dict[str, Any]:
         """Delete a saved gameplay screenshot."""
         if hasattr(self, "video_recorder") and self.video_recorder:
@@ -1084,6 +1090,19 @@ class GamingAssistantPipeline:
                     bridge.update_state({"benchmark_recording": True})
                 logger.info("Hotkey fallback: benchmark session started")
 
+        def on_toggle_recording():
+            now = time.time()
+            if now - getattr(self, "_last_recording_toggle_ts", 0.0) < 0.6:
+                return
+            self._last_recording_toggle_ts = now
+            if hasattr(self, "video_recorder") and self.video_recorder:
+                if self.video_recorder.is_recording:
+                    self.stop_recording()
+                    logger.info("Hotkey fallback: gameplay recording stopped")
+                else:
+                    self.start_recording()
+                    logger.info("Hotkey fallback: gameplay recording started")
+
         def on_inc_font():
             try:
                 self.overlay.update_font_size(1)
@@ -1113,6 +1132,7 @@ class GamingAssistantPipeline:
         bindings[hotkey_cfg.get("toggle_agentic", "<ctrl>+<alt>+a")] = debounced_callback("toggle_agentic", on_toggle_agentic)
         bindings[hotkey_cfg.get("take_screenshot", "<ctrl>+<alt>+p")] = debounced_callback("take_screenshot", on_take_screenshot)
         bindings[hotkey_cfg.get("toggle_benchmark", "<ctrl>+<alt>+b")] = debounced_callback("toggle_benchmark", on_toggle_benchmark)
+        bindings[hotkey_cfg.get("toggle_recording", "<ctrl>+<alt>+r")] = debounced_callback("toggle_recording", on_toggle_recording)
         bindings[hotkey_cfg.get("inc_font", "<ctrl>+<alt>+=")] = debounced_callback("inc_font", on_inc_font)
         bindings[hotkey_cfg.get("dec_font", "<ctrl>+<alt>+-")] = debounced_callback("dec_font", on_dec_font)
 
@@ -1643,12 +1663,14 @@ class GamingAssistantPipeline:
                 continue
             start = time.perf_counter()
             
-            # Throttle capture loop when game is inactive to save CPU/GPU resources
+            # Throttle capture loop when game is inactive to save CPU/GPU resources,
+            # unless gameplay recording is actively running.
             with self._state_lock:
                 is_active = self._game_state.get("is_game_active", False)
-                
-            if is_active:
-                current_hz = self.capture_hz
+            is_recording = bool(hasattr(self, "video_recorder") and self.video_recorder and self.video_recorder.is_recording)
+
+            if is_active or is_recording:
+                current_hz = max(self.capture_hz, self.video_recorder.target_fps) if is_recording and hasattr(self, "video_recorder") and self.video_recorder else self.capture_hz
                 interval = 1.0 / current_hz if current_hz > 0 else 0.0
             else:
                 current_hz = 10.0

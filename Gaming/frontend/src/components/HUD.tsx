@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, X, Lock, Unlock, Camera, Gauge } from 'lucide-react';
+import { Settings, X, Lock, Unlock, Camera, Gauge, Disc, Square } from 'lucide-react';
 import type { TelemetryState } from '../types/telemetry';
 import { useAnalysis } from '../hooks/useAnalysis';
 import { FrameTimeGraph } from './FrameTimeGraph';
@@ -25,6 +25,11 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
   const isBenchmarkRecording = Boolean(state?.benchmark_recording);
   const toggleBenchmark = () => {
     sendCommand?.(isBenchmarkRecording ? 'stop_benchmark_session' : 'start_benchmark_session', {});
+  };
+  const isGameplayRecording = Boolean(state?.recording_state?.is_recording);
+  const recordingDuration = state?.recording_state?.duration_secs || 0;
+  const toggleGameplayRecording = () => {
+    sendCommand?.(isGameplayRecording ? 'stop_recording' : 'start_recording', {});
   };
   const triggerScreenshot = () => {
     setShotFeedback('capturing');
@@ -304,8 +309,28 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                           BENCH
                         </span>
                       )}
+                      {isGameplayRecording && (
+                        <span className="flex items-center gap-1 text-[0.7em] font-black text-red-400 bg-red-500/15 border border-red-500/40 px-1.5 py-0.5 rounded-full font-mono animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                          REC {Math.floor(recordingDuration / 60).toString().padStart(2, '0')}:{Math.floor(recordingDuration % 60).toString().padStart(2, '0')}
+                        </span>
+                      )}
                       {!isLocked && (
                         <>
+                          <button
+                            aria-label="record gameplay"
+                            type="button"
+                            onClick={toggleGameplayRecording}
+                            className={`transition-all cursor-pointer pointer-events-auto ${
+                              isGameplayRecording
+                                ? 'text-red-400 animate-pulse'
+                                : 'text-zinc-400 hover:text-red-400'
+                            }`}
+                            title={isGameplayRecording ? 'Stop Recording (Ctrl+Alt+R)' : 'Record Gameplay (Ctrl+Alt+R)'}
+                            style={{ WebkitAppRegion: 'no-drag' } as any}
+                          >
+                            {isGameplayRecording ? <Square className="w-3.5 h-3.5 fill-current" /> : <Disc className="w-3.5 h-3.5" />}
+                          </button>
                           <button
                             aria-label="screenshot"
                             type="button"
@@ -552,6 +577,15 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                       >
                         <Camera className="w-[1.2em] h-[1.2em]" />
                       </button>
+                      <button
+                        aria-label="record gameplay"
+                        type="button"
+                        onClick={toggleGameplayRecording}
+                        title={isGameplayRecording ? 'Stop Recording (Ctrl+Alt+R)' : 'Record Gameplay (Ctrl+Alt+R)'}
+                        className={`transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center ${isGameplayRecording ? 'text-red-400 animate-pulse' : 'text-slate-400 hover:text-red-400'}`}
+                      >
+                        {isGameplayRecording ? <Square className="w-[1.2em] h-[1.2em] fill-current" /> : <Disc className="w-[1.2em] h-[1.2em]" />}
+                      </button>
                       <button aria-label="benchmark" type="button" onClick={toggleBenchmark} title={isBenchmarkRecording ? 'Stop Benchmark (Ctrl+Alt+B)' : 'Start Benchmark (Ctrl+Alt+B)'} className={`transition-colors cursor-pointer p-1 rounded hover:bg-white/5 flex items-center justify-center ${isBenchmarkRecording ? 'text-amber-400 animate-pulse' : 'text-slate-400 hover:text-amber-400'}`}>
                         <Gauge className="w-[1.2em] h-[1.2em]" />
                       </button>
@@ -671,8 +705,28 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                           BENCH
                         </span>
                       )}
+                      {isGameplayRecording && (
+                        <span className="flex items-center gap-1 text-[0.7em] font-black text-red-400 bg-red-500/15 border border-red-500/40 px-1.5 py-0.5 rounded-full font-mono animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                          REC {Math.floor(recordingDuration / 60).toString().padStart(2, '0')}:{Math.floor(recordingDuration % 60).toString().padStart(2, '0')}
+                        </span>
+                      )}
                       {!isLocked && (
                         <>
+                          <button
+                            aria-label="record gameplay"
+                            type="button"
+                            onClick={toggleGameplayRecording}
+                            className={`transition-all cursor-pointer pointer-events-auto ${
+                              isGameplayRecording
+                                ? 'text-red-400 animate-pulse'
+                                : 'text-zinc-400 hover:text-red-400'
+                            }`}
+                            title={isGameplayRecording ? 'Stop Recording (Ctrl+Alt+R)' : 'Record Gameplay (Ctrl+Alt+R)'}
+                            style={{ WebkitAppRegion: 'no-drag' } as any}
+                          >
+                            {isGameplayRecording ? <Square className="w-3.5 h-3.5 fill-current" /> : <Disc className="w-3.5 h-3.5" />}
+                          </button>
                           <button
                             aria-label="screenshot"
                             type="button"
@@ -690,6 +744,16 @@ const HUD: React.FC<{ state: TelemetryState | null; sendCommand?: (cmd: string, 
                             style={{ WebkitAppRegion: 'no-drag' } as any}
                           >
                             <Camera className="w-4 h-4" />
+                          </button>
+                          <button
+                            aria-label="record gameplay"
+                            type="button"
+                            onClick={toggleGameplayRecording}
+                            className={`transition-colors cursor-pointer pointer-events-auto ${isGameplayRecording ? 'text-red-400 animate-pulse' : 'text-zinc-400 hover:text-red-400'}`}
+                            title={isGameplayRecording ? 'Stop Recording (Ctrl+Alt+R)' : 'Record Gameplay (Ctrl+Alt+R)'}
+                            style={{ WebkitAppRegion: 'no-drag' } as any}
+                          >
+                            {isGameplayRecording ? <Square className="w-4 h-4 fill-current" /> : <Disc className="w-4 h-4" />}
                           </button>
                           <button aria-label="benchmark" type="button" onClick={toggleBenchmark} className={`transition-colors cursor-pointer pointer-events-auto ${isBenchmarkRecording ? 'text-amber-400 animate-pulse' : 'text-zinc-400 hover:text-amber-400'}`} title={isBenchmarkRecording ? 'Stop Benchmark (Ctrl+Alt+B)' : 'Start Benchmark (Ctrl+Alt+B)'} style={{ WebkitAppRegion: 'no-drag' } as any}>
                             <Gauge className="w-4 h-4" />

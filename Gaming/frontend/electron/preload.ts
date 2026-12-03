@@ -121,6 +121,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.off('toggle-benchmark-hotkey', subscription)
     }
   },
+  onToggleRecordingHotkey: (callback: () => void) => {
+    const subscription = () => callback()
+    ipcRenderer.on('toggle-recording-hotkey', subscription)
+    return () => {
+      ipcRenderer.off('toggle-recording-hotkey', subscription)
+    }
+  },
   captureDesktopScreenshot: () => ipcRenderer.invoke('capture-desktop-screenshot'),
   exitAuthToApp: () => ipcRenderer.send('exit-auth-to-app'),
   openAuthPopup: (params: { strategy: string; mode?: 'login' | 'signup' | 'switch' | 'link' }) => ipcRenderer.invoke('open-auth-popup', params),

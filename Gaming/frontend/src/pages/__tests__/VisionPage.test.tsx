@@ -161,4 +161,52 @@ describe('VisionPage Component', () => {
     unmount();
     expect(cleanupMock).toHaveBeenCalledWith('toggle_vision_pipeline', { enabled: false });
   });
+
+  it('dispatches start_recording and opens in-app screenshot viewer modal', () => {
+    const sendCmd = vi.fn();
+    const stateWithMedia = {
+      ...mockStandbyState,
+      screenshots_list: [
+        {
+          file_name: 'boss_win.png',
+          file_path: 'C:/Shots/boss_win.png',
+          size_kb: 420.5,
+          created_at: 1700000000000,
+          preview: 'data:image/jpeg;base64,abc123',
+        },
+      ],
+      active_screenshot_view: {
+        success: true,
+        file_name: 'boss_win.png',
+        width: 1920,
+        height: 1080,
+        size_kb: 420.5,
+        data_url: 'data:image/png;base64,fullres123',
+      },
+    } as unknown as TelemetryState;
+
+    render(<VisionPage state={stateWithMedia} sendCommand={sendCmd} />);
+
+    // Record Gameplay button triggers start_recording
+    const recordBtn = screen.getByRole('button', { name: /record gameplay/i });
+    act(() => {
+      recordBtn.click();
+    });
+    expect(sendCmd).toHaveBeenCalledWith('start_recording');
+
+    // Switch to Screenshots tab and click View
+    const screenshotsTab = screen.getByRole('button', { name: /screenshots \(1\)/i });
+    act(() => {
+      screenshotsTab.click();
+    });
+
+    const viewBtn = screen.getByRole('button', { name: 'View boss_win.png' });
+    act(() => {
+      viewBtn.click();
+    });
+
+    expect(sendCmd).toHaveBeenCalledWith('get_screenshot_data', { filename: 'boss_win.png' });
+    expect(screen.getByRole('dialog', { name: /viewing screenshot boss_win\.png/i })).toBeInTheDocument();
+    expect(screen.getByText('1920 × 1080')).toBeInTheDocument();
+  });
 });

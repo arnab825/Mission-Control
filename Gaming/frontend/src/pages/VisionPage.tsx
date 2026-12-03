@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { TelemetryState } from '../types/telemetry';
 import { useAuth } from '@clerk/clerk-react';
 import { useDistributedStats } from '../hooks/useDistributedStats';
+import { ScreenshotViewerModal } from '../components/ScreenshotViewerModal';
 
 interface VisionPageProps {
   state: TelemetryState | null;
@@ -237,10 +238,16 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
   const [isClipping, setIsClipping] = useState(false);
   const [isCapturingScreenshot, setIsCapturingScreenshot] = useState(false);
   const [mediaTab, setMediaTab] = useState<'videos' | 'screenshots'>('videos');
+  const [viewedScreenshotName, setViewedScreenshotName] = useState<string | null>(null);
   const isRecording = state?.recording_state?.is_recording === true;
   const recordingDuration = state?.recording_state?.duration_secs || 0;
   const recordingsList = state?.recordings_list || [];
   const screenshotsList = state?.screenshots_list || [];
+
+  const handleViewScreenshot = (filename: string) => {
+    setViewedScreenshotName(filename);
+    sendCommand('get_screenshot_data', { filename });
+  };
 
   // Synchronize saved media lists on mount
   useEffect(() => {
@@ -1191,6 +1198,23 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
               </div>
             )}
 
+            {/* Latest Screenshot quick-view banner */}
+            {state?.latest_screenshot?.success && state.latest_screenshot.file_name && (
+              <div className="flex items-center justify-between px-3 py-2 bg-neon-green/10 border border-neon-green/20 rounded-xl text-[10px] text-neon-green font-mono">
+                <span className="flex items-center gap-1.5 truncate">
+                  <Camera className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Screenshot captured: {state.latest_screenshot.file_name}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleViewScreenshot(state.latest_screenshot!.file_name!)}
+                  className="text-white hover:underline text-[9px] uppercase font-bold cursor-pointer shrink-0 ml-2"
+                >
+                  View Screenshot →
+                </button>
+              </div>
+            )}
+
             {/* Tabbed Media Drawer: Clips vs Screenshots */}
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-white/5 pb-2 text-[10px] font-black uppercase tracking-widest px-1">
@@ -1292,17 +1316,22 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[180px] overflow-y-auto custom-scrollbar pr-1">
-                    {screenshotsList.slice(0, 9).map((shot: any, idx: number) => (
+                    {screenshotsList.slice(0, 24).map((shot: any, idx: number) => (
                       <div
-                        key={idx}
-                        className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all flex items-center justify-between gap-2 min-w-0 group"
+                        key={shot.file_name || idx}
+                        className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-neon-green/30 transition-all flex items-center justify-between gap-2 min-w-0 group"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => handleViewScreenshot(shot.file_name)}
+                          className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                          title={`View ${shot.file_name}`}
+                        >
                           {shot.preview ? (
                             <img
                               src={shot.preview}
                               alt={shot.file_name}
-                              className="w-10 h-7 object-cover rounded-md border border-white/10 shrink-0"
+                              className="w-10 h-7 object-cover rounded-md border border-white/10 shrink-0 group-hover:border-neon-green/40 transition-colors"
                             />
                           ) : (
                             <div className="w-10 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
@@ -1310,7 +1339,7 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
                             </div>
                           )}
                           <div className="min-w-0">
-                            <div className="text-[10px] font-bold text-white truncate max-w-[120px] sm:max-w-[140px]" title={shot.file_name}>
+                            <div className="text-[10px] font-bold text-white group-hover:text-neon-green transition-colors truncate max-w-[120px] sm:max-w-[140px]" title={shot.file_name}>
                               {shot.file_name}
                             </div>
                             <div className="text-[9px] text-zinc-500 flex items-center gap-1.5">
@@ -1319,8 +1348,17 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
                               <span>{new Date(shot.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
                           </div>
-                        </div>
+                        </button>
                         <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleViewScreenshot(shot.file_name)}
+                            className="p-1.5 text-zinc-500 hover:text-neon-green hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                            title="View screenshot"
+                            aria-label={`View ${shot.file_name}`}
+                          >
+                            <Eye className="w-3 h-3" />
+                          </button>
                           {shot.preview && (
                             <a
                               href={shot.preview}
@@ -1786,6 +1824,16 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
         </div>
       </div>
 
+      <ScreenshotViewerModal
+        isOpen={Boolean(viewedScreenshotName)}
+        selectedFilename={viewedScreenshotName}
+        screenshots={screenshotsList}
+        activeData={state?.active_screenshot_view}
+        onClose={() => setViewedScreenshotName(null)}
+        onSelect={handleViewScreenshot}
+        onDelete={(filename) => sendCommand('delete_screenshot', { filename })}
+        onOpenFolder={() => sendCommand('open_screenshots_folder')}
+      />
     </div>
   );
 };

@@ -27,7 +27,7 @@ export const HotkeysVoiceSection: React.FC<HotkeysVoiceSectionProps> = ({
       searchQuery={searchQuery}
       title="Hotkeys & Interface"
       icon={Keyboard}
-      searchTerms="hotkeys shortcut interface voice tts speech toggle hud agentic screenshot benchmark"
+      searchTerms="hotkeys shortcut interface voice tts speech toggle hud agentic screenshot benchmark record gameplay"
     >
       <SettingsField label="Toggle HUD" description="Shortcut to show/hide the tactical overlay.">
         <HotkeyRecorder
@@ -72,6 +72,18 @@ export const HotkeysVoiceSection: React.FC<HotkeysVoiceSectionProps> = ({
             setLocalConfig((prev: any) => ({
               ...prev,
               hotkeys: { ...prev.hotkeys, toggle_benchmark: val },
+            }))
+          }
+        />
+      </SettingsField>
+
+      <SettingsField label="Record Gameplay" description="Start or stop hardware-accelerated gameplay video recording.">
+        <HotkeyRecorder
+          value={localConfig.hotkeys?.toggle_recording || '<ctrl>+<alt>+r'}
+          onChange={(val) =>
+            setLocalConfig((prev: any) => ({
+              ...prev,
+              hotkeys: { ...prev.hotkeys, toggle_recording: val },
             }))
           }
         />

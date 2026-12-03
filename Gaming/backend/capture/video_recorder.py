@@ -156,6 +156,7 @@ class VideoRecorder:
         self._frame_size: Optional[Tuple[int, int]] = None  # (width, height)
         self._recorded_frame_count = 0
         self._last_frame: Optional[np.ndarray] = None
+        self._thumb_cache: Dict[Tuple[str, int], str] = {}
 
         # Background recording queue and thread
         self._record_queue: queue.Queue = queue.Queue(maxsize=180)
@@ -588,12 +589,9 @@ class VideoRecorder:
             h, w = target_frame.shape[:2]
 
             # Generate lightweight thumbnail data URL for immediate zero-latency UI preview
-            thumb_w = 320
-            thumb_h = max(1, int(thumb_w * h / max(1, w)))
-            thumb = cv2.resize(target_frame, (thumb_w, thumb_h), interpolation=cv2.INTER_AREA)
-            _, thumb_buf = cv2.imencode(".jpg", thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 75])
-            b64_thumb = base64.b64encode(thumb_buf).decode("utf-8")
-            preview_url = f"data:image/jpeg;base64,{b64_thumb}"
+            preview_url = self._encode_thumbnail(target_frame)
+            if preview_url:
+                self._thumb_cache[(safe_name, int(os.path.getmtime(filepath) * 1000))] = preview_url
 
             logger.info("[VideoRecorder] Saved screenshot: %s (%dx%d, %.1f KB)", safe_name, w, h, size_kb)
             return {
@@ -610,7 +608,24 @@ class VideoRecorder:
             logger.error("[VideoRecorder] Failed to save screenshot: %s", e, exc_info=True)
             return {"success": False, "error": str(e)}
 
-    def list_screenshots(self) -> List[Dict[str, Any]]:
+    @staticmethod
+    def _encode_thumbnail(frame: np.ndarray, thumb_w: int = 320) -> Optional[str]:
+        """Encode an OpenCV BGR frame as a lightweight JPEG data URL thumbnail."""
+        try:
+            h, w = frame.shape[:2]
+            if h <= 0 or w <= 0:
+                return None
+            thumb_h = max(1, int(thumb_w * h / max(1, w)))
+            thumb = cv2.resize(frame, (thumb_w, thumb_h), interpolation=cv2.INTER_AREA)
+            ok, thumb_buf = cv2.imencode(".jpg", thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 75])
+            if not ok:
+                return None
+            b64_thumb = base64.b64encode(thumb_buf).decode("utf-8")
+            return f"data:image/jpeg;base64,{b64_thumb}"
+        except Exception:
+            return None
+
+    def list_screenshots(self, include_previews: bool = True, max_previews: int = 24) -> List[Dict[str, Any]]:
         """List all saved screenshots in the output directory, newest first."""
         items: List[Dict[str, Any]] = []
         if not os.path.exists(self.screenshots_dir):
@@ -633,7 +648,66 @@ class VideoRecorder:
             logger.warning("[VideoRecorder] Failed to list screenshots: %s", e)
 
         items.sort(key=lambda x: x["created_at"], reverse=True)
+
+        if include_previews:
+            for item in items[:max_previews]:
+                cache_key = (item["file_name"], item["created_at"])
+                cached = self._thumb_cache.get(cache_key)
+                if cached is None:
+                    img = cv2.imread(item["file_path"])
+                    if img is not None:
+                        cached = self._encode_thumbnail(img)
+                        if cached:
+                            self._thumb_cache[cache_key] = cached
+                if cached:
+                    item["preview"] = cached
+
         return items
+
+    def get_screenshot_data(self, filename: str) -> Dict[str, Any]:
+        """Read a saved screenshot as a full-resolution data URL for in-app viewing."""
+        if not filename or not isinstance(filename, str):
+            return {"success": False, "error": "Filename is required."}
+
+        safe_name = os.path.basename(filename.strip())
+        ext = os.path.splitext(safe_name)[1].lower()
+        mime_map = {
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+        }
+        mime_type = mime_map.get(ext)
+        if not mime_type:
+            return {"success": False, "error": "Unsupported screenshot format."}
+
+        target = os.path.join(self.screenshots_dir, safe_name)
+        if not os.path.isfile(target):
+            return {"success": False, "file_name": safe_name, "error": "Screenshot file not found."}
+
+        try:
+            with open(target, "rb") as f:
+                raw_bytes = f.read()
+            stat = os.stat(target)
+            b64_data = base64.b64encode(raw_bytes).decode("utf-8")
+            width, height = 0, 0
+            img = cv2.imread(target)
+            if img is not None:
+                height, width = img.shape[:2]
+
+            return {
+                "success": True,
+                "file_name": safe_name,
+                "file_path": target,
+                "size_kb": round(stat.st_size / 1024, 1),
+                "created_at": int(stat.st_mtime * 1000),
+                "width": width,
+                "height": height,
+                "data_url": f"data:{mime_type};base64,{b64_data}",
+            }
+        except Exception as e:
+            logger.error("[VideoRecorder] Failed to read screenshot %s: %s", safe_name, e)
+            return {"success": False, "file_name": safe_name, "error": str(e)}
 
     def delete_screenshot(self, filename: str) -> Dict[str, Any]:
         """Safely delete a screenshot file from the screenshots directory."""

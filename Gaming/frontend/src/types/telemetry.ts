@@ -242,6 +242,17 @@ export interface TelemetryState {
     created_at: number;
     preview?: string;
   }>;
+  active_screenshot_view?: {
+    success: boolean;
+    file_name?: string;
+    file_path?: string;
+    size_kb?: number;
+    created_at?: number;
+    width?: number;
+    height?: number;
+    data_url?: string;
+    error?: string;
+  };
 
   // Vision Pipeline Enhancements
   capture_region?: {
