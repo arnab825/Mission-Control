@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, Download, Trash2, FolderOpen, ZoomIn, ZoomOut, Camera } from 'lucide-react';
 
 export interface ScreenshotItem {
@@ -91,29 +92,29 @@ export const ScreenshotViewerModal: React.FC<ScreenshotViewerModalProps> = ({
     }
   };
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6 font-mono"
+      className="fixed top-10 inset-x-0 bottom-0 z-[150] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4 md:p-6 font-mono"
       role="dialog"
       aria-modal="true"
       aria-label={`Viewing screenshot ${selectedFilename}`}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-6xl max-h-[92vh] bg-zinc-950/95 border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-6xl max-h-full bg-zinc-950/95 border border-white/15 rounded-xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-xl bg-neon-green/10 border border-neon-green/30 text-neon-green shrink-0">
-              <Camera className="w-4 h-4" />
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 sm:px-4 sm:py-3 border-b border-white/10 bg-white/[0.02] shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <div className="p-1.5 sm:p-2 rounded-xl bg-neon-green/10 border border-neon-green/30 text-neon-green shrink-0">
+              <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
-            <div className="min-w-0">
-              <h3 className="text-xs font-black text-white truncate" title={selectedFilename}>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[11px] sm:text-xs font-black text-white truncate" title={selectedFilename}>
                 {selectedFilename}
               </h3>
-              <div className="text-[10px] text-zinc-400 flex items-center gap-2 flex-wrap">
+              <div className="text-[9px] sm:text-[10px] text-zinc-400 flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 {isLoadedMatch && activeData.width && activeData.height ? (
                   <span>{activeData.width} × {activeData.height}</span>
                 ) : null}
@@ -125,8 +126,8 @@ export const ScreenshotViewerModal: React.FC<ScreenshotViewerModalProps> = ({
                 ) : null}
                 {currentMeta?.created_at ? (
                   <>
-                    <span>·</span>
-                    <span>{new Date(currentMeta.created_at).toLocaleString()}</span>
+                    <span className="hidden sm:inline">·</span>
+                    <span className="hidden sm:inline">{new Date(currentMeta.created_at).toLocaleString()}</span>
                   </>
                 ) : null}
                 {isLoadingFullRes && (
@@ -136,64 +137,68 @@ export const ScreenshotViewerModal: React.FC<ScreenshotViewerModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setZoomed((z) => !z)}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
               title={zoomed ? 'Fit to screen' : 'Zoom 100%'}
             >
-              {zoomed ? <ZoomOut className="w-4 h-4" /> : <ZoomIn className="w-4 h-4" />}
+              {zoomed ? <ZoomOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
             </button>
             {imageSrc && (
               <a
                 href={imageSrc}
                 download={selectedFilename}
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-cyan-400 transition-colors cursor-pointer"
+                className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-cyan-400 transition-colors cursor-pointer"
                 title="Download / Export screenshot"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </a>
             )}
             <button
               type="button"
               onClick={onOpenFolder}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
               title="Open screenshots folder"
             >
-              <FolderOpen className="w-4 h-4" />
+              <FolderOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
               onClick={handleDeleteCurrent}
-              className="p-2 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-zinc-300 hover:text-red-400 transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-zinc-300 hover:text-red-400 transition-colors cursor-pointer"
               title="Delete screenshot"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer ml-1"
+              className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer ml-0.5 sm:ml-1"
               title="Close viewer (Esc)"
               aria-label="Close screenshot viewer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>
 
         {/* Image Viewport */}
-        <div className="relative flex-1 min-h-[320px] bg-black/70 flex items-center justify-center overflow-auto p-4">
+        <div
+          className={`relative flex-1 min-h-0 bg-black/70 flex items-center justify-center p-2 sm:p-4 ${
+            zoomed ? 'overflow-auto items-start justify-start' : 'overflow-hidden'
+          }`}
+        >
           {hasPrev && (
             <button
               type="button"
               onClick={() => onSelect(screenshots[currentIndex - 1].file_name)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2.5 rounded-full bg-black/70 hover:bg-black/90 border border-white/15 text-white transition-all cursor-pointer"
+              className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 p-1.5 sm:p-2.5 rounded-full bg-black/70 hover:bg-black/90 border border-white/15 text-white transition-all cursor-pointer"
               title="Previous screenshot (Left Arrow)"
               aria-label="Previous screenshot"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           )}
 
@@ -203,7 +208,7 @@ export const ScreenshotViewerModal: React.FC<ScreenshotViewerModalProps> = ({
               alt={selectedFilename}
               onClick={() => setZoomed((z) => !z)}
               className={`rounded-lg border border-white/10 shadow-2xl transition-all cursor-pointer ${
-                zoomed ? 'max-w-none max-h-none' : 'max-w-full max-h-[74vh] object-contain'
+                zoomed ? 'max-w-none max-h-none' : 'max-w-full max-h-full w-auto h-auto object-contain'
               }`}
             />
           ) : activeData?.success === false ? (
@@ -218,15 +223,17 @@ export const ScreenshotViewerModal: React.FC<ScreenshotViewerModalProps> = ({
             <button
               type="button"
               onClick={() => onSelect(screenshots[currentIndex + 1].file_name)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2.5 rounded-full bg-black/70 hover:bg-black/90 border border-white/15 text-white transition-all cursor-pointer"
+              className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 p-1.5 sm:p-2.5 rounded-full bg-black/70 hover:bg-black/90 border border-white/15 text-white transition-all cursor-pointer"
               title="Next screenshot (Right Arrow)"
               aria-label="Next screenshot"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           )}
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };

@@ -165,6 +165,11 @@ export const FALLBACK_BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = {
         title: "Safe Room Typewriter & Grace Telemetry",
         desc: "Grace Ashcroft safe room sequence with DLSS 4 captured at 225 FPS (51 FPS 1% Low) under 93% GPU load (80°C, 60W), 89% CPU load (73°C, 54W), 5.5 GB VRAM (6.8 GB peak allocation), 17.9 GB RAM, and 80% Good health rating.",
       },
+      {
+        src: "/games/RE_Requiem_SS3.webp",
+        title: "Leon Comms Cutscene & Telemetry",
+        desc: "Leon S. Kennedy comms sequence with DLSS 4 captured at 201 FPS (61 FPS 1% Low) under 90% GPU load (82°C, 60W), 98% CPU load (95°C, 59W), 5.3 GB VRAM (6.8 GB peak allocation), 17.4 GB RAM, and 55% Fair health rating.",
+      },
     ],
     storeRating: "4.9 ★★★★★",
     dlssVersion: "DLSS 4",
