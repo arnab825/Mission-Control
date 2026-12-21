@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-21 — v4.2.0: Epic Games Launcher Detection & Library Scanner Hardening
+
+- Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback
+- Fixed early return in _scan_epic when ProgramData Manifests directory is absent
+- Hardened depth-4/5 Unreal Engine game binary discovery and uninstaller filtering
+
 ### Patch: 2026-12-21 — v4.1.10: Library Scanning Fixes & Distributed Node Integration
 
 - Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts

@@ -10,7 +10,28 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.1.10 (Latest) — Library Scanning Fixes & Distributed Node Integration
+## 🌟 Version v4.2.0 (Latest) — Epic Games Launcher Detection & Library Scanner Hardening
+
+### 🛠️ Key Highlights
+1. **Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback**
+2. **Fixed early return in _scan_epic when ProgramData Manifests directory is absent**
+3. **Hardened depth-4/5 Unreal Engine game binary discovery and uninstaller filtering**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A[Developer Push / Publish Pipeline] --> B[Version Stamping & AI Changelog Enforcer]
+    B --> C[Mission Control System Core]
+    C --> D[Website Documentation & Real-Time Sync]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.1.10 — Library Scanning Fixes & Distributed Node Integration
 
 ### 🛠️ Key Highlights
 1. **Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts**
