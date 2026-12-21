@@ -128,7 +128,7 @@ def _make_ssl_ctx():
         return None
 
 
-def _http_get(params: dict, timeout: float = 8.0) -> Optional[dict]:
+def _http_get(params: dict, timeout: float = 4.0) -> Optional[dict]:
     """Throttled HTTP GET to the PCGW MediaWiki API."""
     global _last_request_time
 

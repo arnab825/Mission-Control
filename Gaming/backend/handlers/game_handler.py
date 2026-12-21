@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 # The lock is owned here so all game-related handlers share the same synchronisation.
 import threading as _threading
 _lib_lock = _threading.Lock()
+_scan_spawn_lock = _threading.Lock()
 _scan_is_background: bool = False
 
 
@@ -237,95 +238,116 @@ def handle_get_cached_games(payload: dict, pipeline, bridge, config, library_ses
             return res
 
         if force_refresh:
-            logger.info("Force-refresh requested for user %s; running definitive scan", user_id_str)
-            bridge.update_state({
-                "game_library": [],
-                "scan_state": {"progress": 0, "status": "Starting scan...", "is_running": True, "is_background": _scan_is_background},
-            })
+            with _scan_spawn_lock:
+                if GameScanner.is_scanning():
+                    logger.info("Force-refresh requested for user %s, but scan already in progress; skipping duplicate", user_id_str)
+                    return
+                logger.info("Force-refresh requested for user %s; running definitive scan", user_id_str)
+                bridge.update_state({
+                    "game_library": [],
+                    "scan_state": {"progress": 0, "status": "Starting scan...", "is_running": True, "is_background": _scan_is_background},
+                })
 
-            def _do_force_refresh_scan():
-                global _scan_is_background
-                try:
-                    sc = GameScanner(config=config, user_id=user_id_str)
-                    def on_progress(pct, label):
-                        bridge.update_state({"scan_state": {"progress": pct, "status": label, "is_running": True, "is_background": _scan_is_background}})
+                def _do_force_refresh_scan():
+                    global _scan_is_background
+                    try:
+                        sc = GameScanner(config=config, user_id=user_id_str)
+                        def on_progress(pct, label):
+                            bridge.update_state({"scan_state": {"progress": pct, "status": label, "is_running": True, "is_background": _scan_is_background}})
 
-                    games = sc.scan_all(progress_callback=on_progress)
-                    logger.info("Force-refresh scan complete: %d titles found for user %s", len(games), user_id_str)
-                    if user_id_str:
+                        games = sc.scan_all(progress_callback=on_progress)
+                        logger.info("Force-refresh scan complete: %d titles found for user %s", len(games), user_id_str)
                         with _lib_lock:
-                            library_session[user_id_str] = games
-                    if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
-                        pipeline.process_watcher.update_game_registry(games)
-                    bridge.update_state({
-                        "game_library": apply_filters(games),
-                        "scan_state": {"progress": 100, "status": "Complete", "is_running": False, "is_background": _scan_is_background},
-                    })
-                    _scan_is_background = False
-                except Exception as e:
-                    logger.error("Force-refresh scan failed for user %s: %s", user_id_str, e, exc_info=True)
-                    bridge.update_state({
-                        "game_library": [],
-                        "scan_state": {"progress": 0, "status": "Error", "is_running": False, "is_background": _scan_is_background},
-                    })
-                    _scan_is_background = False
+                            if user_id_str:
+                                library_session[user_id_str] = games
+                            library_session[f"{user_id_str or 'guest'}_scanned"] = True
+                        if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
+                            pipeline.process_watcher.update_game_registry(games)
+                        bridge.update_state({
+                            "game_library": apply_filters(games),
+                            "scan_state": {"progress": 100, "status": "Complete", "is_running": False, "is_background": _scan_is_background},
+                        })
+                        _scan_is_background = False
+                    except Exception as e:
+                        logger.error("Force-refresh scan failed for user %s: %s", user_id_str, e, exc_info=True)
+                        bridge.update_state({
+                            "game_library": [],
+                            "scan_state": {"progress": 0, "status": "Error", "is_running": False, "is_background": _scan_is_background},
+                        })
+                        _scan_is_background = False
 
-            threading.Thread(target=_do_force_refresh_scan, name="ForceRefreshGameScan", daemon=True).start()
+                threading.Thread(target=_do_force_refresh_scan, name="ForceRefreshGameScan", daemon=True).start()
             return
 
         has_real_games = bool(cached and any(
-            g.get("type") in ("GAME", "game") or g.get("is_emulated")
+            g.get("type") in ("GAME", "game")
+            or g.get("is_emulated")
+            or (g.get("type") not in ("LAUNCHER", "SOFTWARE") and g.get("genre") != "PLATFORM")
             for g in cached
         ))
 
+        scan_key = f"{user_id_str or 'guest'}_scanned"
         if not has_real_games:
-            from system.game_scanner import GameScanner
-            if GameScanner.is_scanning():
-                logger.info("Scan already in progress for user %s; skipping redundant auto-scan spawn", user_id_str)
-                bridge.update_state({
-                    "game_library": apply_filters(cached or []),
-                })
-                return
-
-            logger.info(
-                "No real cached games found (%d launcher fallbacks loaded) — triggering auto-scan for user %s",
-                len(cached) if cached else 0, user_id_str
-            )
-            bridge.update_state({
-                "game_library": apply_filters(cached or []),
-                "scan_state": {"progress": 0, "status": "Discovering games...", "is_running": True, "is_background": _scan_is_background},
-            })
-
-            def _do_auto_scan():
-                global _scan_is_background
-                try:
-                    sc = GameScanner(config=config, user_id=user_id_str)
-
-                    def on_progress(pct, label):
-                        bridge.update_state({"scan_state": {"progress": pct, "status": label, "is_running": True, "is_background": _scan_is_background}})
-
-                    games = sc.scan_all(progress_callback=on_progress)
-                    logger.info("Auto-scan complete: %d titles found for user %s", len(games), user_id_str)
-                    with _lib_lock:
-                        if user_id_str:
-                            library_session[user_id_str] = games
-                        library_session[f"{user_id_str}_scanned"] = True
-                    if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
-                        pipeline.process_watcher.update_game_registry(games)
-                    bridge.update_state({
-                        "game_library": apply_filters(games),
-                        "scan_state": {"progress": 100, "status": "Complete", "is_running": False, "is_background": _scan_is_background},
-                    })
-                    _scan_is_background = False
-                except Exception as e:
-                    logger.error("Auto-scan failed for user %s: %s", user_id_str, e, exc_info=True)
+            with _scan_spawn_lock:
+                if GameScanner.is_scanning():
+                    logger.info("Scan already in progress for user %s; skipping redundant auto-scan spawn", user_id_str)
                     bridge.update_state({
                         "game_library": apply_filters(cached or []),
-                        "scan_state": {"progress": 0, "status": "Ready", "is_running": False, "is_background": _scan_is_background},
                     })
-                    _scan_is_background = False
+                    return
 
-            threading.Thread(target=_do_auto_scan, name="AutoGameScan", daemon=True).start()
+                with _lib_lock:
+                    already_scanned = library_session.get(scan_key, False)
+                    if not already_scanned:
+                        library_session[scan_key] = True
+
+                if already_scanned:
+                    logger.debug("Auto-scan already completed for user %s in this session with 0 real games; skipping re-scan", user_id_str)
+                    bridge.update_state({
+                        "game_library": apply_filters(cached or []),
+                        "scan_state": {"progress": 100, "status": "Ready", "is_running": False, "is_background": _scan_is_background},
+                    })
+                    return
+
+                logger.info(
+                    "No real cached games found (%d launcher fallbacks loaded) — triggering auto-scan for user %s",
+                    len(cached) if cached else 0, user_id_str
+                )
+                bridge.update_state({
+                    "game_library": apply_filters(cached or []),
+                    "scan_state": {"progress": 0, "status": "Discovering games...", "is_running": True, "is_background": _scan_is_background},
+                })
+
+                def _do_auto_scan():
+                    global _scan_is_background
+                    try:
+                        sc = GameScanner(config=config, user_id=user_id_str)
+
+                        def on_progress(pct, label):
+                            bridge.update_state({"scan_state": {"progress": pct, "status": label, "is_running": True, "is_background": _scan_is_background}})
+
+                        games = sc.scan_all(progress_callback=on_progress)
+                        logger.info("Auto-scan complete: %d titles found for user %s", len(games), user_id_str)
+                        with _lib_lock:
+                            if user_id_str:
+                                library_session[user_id_str] = games
+                            library_session[scan_key] = True
+                        if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
+                            pipeline.process_watcher.update_game_registry(games)
+                        bridge.update_state({
+                            "game_library": apply_filters(games),
+                            "scan_state": {"progress": 100, "status": "Complete", "is_running": False, "is_background": _scan_is_background},
+                        })
+                        _scan_is_background = False
+                    except Exception as e:
+                        logger.error("Auto-scan failed for user %s: %s", user_id_str, e, exc_info=True)
+                        bridge.update_state({
+                            "game_library": apply_filters(cached or []),
+                            "scan_state": {"progress": 0, "status": "Ready", "is_running": False, "is_background": _scan_is_background},
+                        })
+                        _scan_is_background = False
+
+                threading.Thread(target=_do_auto_scan, name="AutoGameScan", daemon=True).start()
         else:
             bridge.update_state({
                 "game_library": apply_filters(cached),
@@ -384,59 +406,65 @@ def handle_scan_games(payload: dict, pipeline, bridge, config, library_session: 
     if payload and payload.get("is_background") is not None:
         _scan_is_background = bool(payload.get("is_background"))
 
-    def _do_scan():
-        global _scan_is_background
-        try:
-            from system.game_scanner import GameScanner
+    from system.game_scanner import GameScanner
+    with _scan_spawn_lock:
+        if GameScanner.is_scanning():
+            logger.info("Game scan already in progress; skipping duplicate scan_games request")
+            return
 
-            sc = GameScanner(config=config, user_id=user_id)
-            bridge.update_state({
-                "game_library": [],
-                "scan_state": {"progress": 0, "status": "Starting scan...", "is_running": True, "is_background": _scan_is_background},
-            })
-
-            def on_progress(pct, label):
+        def _do_scan():
+            global _scan_is_background
+            try:
+                sc = GameScanner(config=config, user_id=user_id)
                 bridge.update_state({
-                    "scan_state": {
-                        "progress": pct,
-                        "status": label,
-                        "is_running": True,
-                        "is_background": _scan_is_background,
-                    }
+                    "game_library": [],
+                    "scan_state": {"progress": 0, "status": "Starting scan...", "is_running": True, "is_background": _scan_is_background},
                 })
 
-            games = sc.scan_all(progress_callback=on_progress)
-            logger.info("Game scan complete: %s titles found", len(games))
+                def on_progress(pct, label):
+                    bridge.update_state({
+                        "scan_state": {
+                            "progress": pct,
+                            "status": label,
+                            "is_running": True,
+                            "is_background": _scan_is_background,
+                        }
+                    })
 
-            if user_id:
+                games = sc.scan_all(progress_callback=on_progress)
+                logger.info("Game scan complete: %s titles found", len(games))
+
                 with _lib_lock:
-                    library_session[str(user_id)] = games
-                logger.info("Session cache updated for user %s after full scan", user_id)
+                    if user_id:
+                        library_session[str(user_id)] = games
+                    library_session[f"{str(user_id) if user_id else 'guest'}_scanned"] = True
+                    if user_id:
+                        logger.info("Session cache updated for user %s after full scan", user_id)
 
-            if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
-                pipeline.process_watcher.update_game_registry(games)
+                if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
+                    pipeline.process_watcher.update_game_registry(games)
 
-            bridge.update_state({
-                "game_library": games,
-                "scan_state": {"progress": 100, "status": "Complete", "is_running": False, "is_background": _scan_is_background},
-            })
-            _scan_is_background = False
+                bridge.update_state({
+                    "game_library": games,
+                    "scan_state": {"progress": 100, "status": "Complete", "is_running": False, "is_background": _scan_is_background},
+                })
+                _scan_is_background = False
 
-            # Compact process memory after scan to free memory
-            try:
-                from system.optimizer import Optimizer
-                Optimizer.trim_working_set_memory()
-            except Exception:
-                pass
-        except Exception as e:
-            logger.error("Game scan failed: %s", e, exc_info=True)
-            bridge.update_state({
-                "game_library": [],
-                "scan_state": {"progress": 0, "status": "Error", "is_running": False, "is_background": _scan_is_background},
-            })
-            _scan_is_background = False
+                # Compact process memory after scan to free memory
+                try:
+                    from system.optimizer import Optimizer
+                    Optimizer.trim_working_set_memory()
+                except Exception:
+                    pass
+            except Exception as e:
+                logger.error("Game scan failed: %s", e, exc_info=True)
+                bridge.update_state({
+                    "game_library": [],
+                    "scan_state": {"progress": 0, "status": "Error", "is_running": False, "is_background": _scan_is_background},
+                })
+                _scan_is_background = False
 
-    threading.Thread(target=_do_scan, name="GameScan", daemon=True).start()
+        threading.Thread(target=_do_scan, name="GameScan", daemon=True).start()
 
 
 def handle_launch_game(payload: dict, pipeline, bridge, config, library_session: dict) -> None:

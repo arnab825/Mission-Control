@@ -420,7 +420,16 @@ class GameScanner:
                 
         return curr
 
-    def _collect_game_executables(self, folder: Path, max_depth: int = 4) -> list[Path]:
+    @staticmethod
+    def _is_non_game_exe_name(exe_name: str) -> bool:
+        """Return True for uninstallers, redistributables, and crash reporters that should never be picked as game exes."""
+        n = exe_name.lower()
+        return (
+            n.startswith(("unins", "vc_redist", "vcredist", "dxwebsetup", "crashreport", "crs-handler", "crs-uploader", "crs-video"))
+            or n in {"setup.exe", "install.exe", "quicksfv.exe", "ue4prereqsetup_x64.exe", "ueprereqsetup_x64.exe"}
+        )
+
+    def _collect_game_executables(self, folder: Path, max_depth: int = 5) -> list[Path]:
         """
         Recursively discover all launchable game executables within a directory tree up to max_depth.
         Skips crack folders, installers, crash tools, and known non-game directories.
@@ -451,7 +460,7 @@ class GameScanner:
                         if entry_lower not in skip_folder_names and not entry.name.startswith(("$", ".")):
                             walk(Path(entry.path), depth + 1)
                     elif entry.is_file(follow_symlinks=False):
-                        if entry.name.lower().endswith(".exe"):
+                        if entry.name.lower().endswith(".exe") and not self._is_non_game_exe_name(entry.name):
                             try:
                                 if entry.stat().st_size >= 1024 * 1024:  # 1MB threshold
                                     exes.append(Path(entry.path))
@@ -1007,17 +1016,26 @@ class GameScanner:
             # We limit traversal depth to prevent scanning deep data subfolders (e.g. assets)
             # Increased max_depth to 5 to reach Engine/Binaries/ThirdParty/NVIDIA/ folders
             max_depth = 5
+            dirs_visited = 0
+            max_dirs = 250
+            skip_feature_dirs = {
+                "assets", "content", "media", "sound", "textures", "resources", "data",
+                "movies", "videos", "audio", "music", "localization", "locales",
+                "shaders", "paks", "dlc", "mods", "workshop", "screenshots",
+                "logs", "saves", "cache", "temp", "node_modules", ".git",
+                "redist", "_commonredist", "directx", "vcredist", "support",
+            }
             
             def scan_dir(dir_path, depth):
-                nonlocal dlss_found, fg_found, pt_found, reflex_found, rt_found, physx_found, ansel_found, hdr_files_found, is_frostbite
-                if depth > max_depth:
+                nonlocal dlss_found, fg_found, pt_found, reflex_found, rt_found, physx_found, ansel_found, hdr_files_found, is_frostbite, dirs_visited
+                if depth > max_depth or dirs_visited >= max_dirs:
                     return
+                dirs_visited += 1
                 try:
                     for entry in os.scandir(dir_path):
                         if entry.is_dir(follow_symlinks=False):
                             name_lower = entry.name.lower()
-                            # Skip common asset/resource folders to speed up traversal (removed 'engine')
-                            if name_lower not in ["assets", "content", "media", "sound", "textures", "resources", "data"]:
+                            if name_lower not in skip_feature_dirs:
                                 scan_dir(entry.path, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             name_lower = entry.name.lower()
@@ -1341,7 +1359,7 @@ class GameScanner:
             ("Drive libraries", self._scan_drives),
             ("Custom directories", self._scan_custom_paths),
             ("Emulators & ROMs", self._scan_emulation),
-            ("Deep recursive scan", lambda: self._scan_deep_recursive(max_depth=3)),
+            ("Deep recursive scan", lambda: self._scan_deep_recursive(max_depth=5)),
         ]
 
         total_steps = len(scan_steps) + 1
@@ -1629,13 +1647,15 @@ class GameScanner:
 
         if banner_targets:
             import concurrent.futures
-            # Limit workers to 8 to avoid rate limits
-            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+            # Limit workers to 8 and cap total wait to 15s so slow/rate-limited network never stalls the scan
+            executor = concurrent.futures.ThreadPoolExecutor(max_workers=8)
+            try:
                 future_to_game = {
                     executor.submit(self._search_steam_banner, g["name"]): g
                     for g in banner_targets
                 }
-                for future in concurrent.futures.as_completed(future_to_game):
+                done, not_done = concurrent.futures.wait(future_to_game.keys(), timeout=15.0)
+                for future in done:
                     g = future_to_game[future]
                     try:
                         banner_url = future.result()
@@ -1643,6 +1663,10 @@ class GameScanner:
                             g["local_banner"] = banner_url
                     except Exception as e:
                         logger.error(f"Failed concurrent banner search for {g['name']}: {e}")
+                if not_done:
+                    logger.info("Steam banner search reached 15s cap (%d remaining skipped)", len(not_done))
+            finally:
+                executor.shutdown(wait=False, cancel_futures=True)
 
         # 2. Batch local icon extraction
         icons_to_extract = []
@@ -1755,7 +1779,7 @@ class GameScanner:
                 if not query:
                     continue
                 search_url = f"https://store.steampowered.com/api/storesearch/?term={requests.utils.quote(query)}&l=english&cc=US"
-                resp = requests.get(search_url, headers=headers, timeout=5)
+                resp = requests.get(search_url, headers=headers, timeout=3)
                 if resp.status_code == 200:
                     data = resp.json()
                     items = data.get("items", [])
@@ -2245,10 +2269,16 @@ class GameScanner:
             except Exception as e:
                 logger.debug("PCGW enrichment failed for '%s': %s", game.get("name"), e)
 
-        # Use 4 workers max — PCGW has a 0.5 req/s rate limit enforced in the module
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        # Use 4 workers max — PCGW has a 0.5 req/s rate limit enforced in the module.
+        # Cap total wait to 15s so uncached large libraries don't stall the scan UI.
+        executor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
+        try:
             futures = [executor.submit(_fetch_and_merge, g) for g in game_targets]
-            concurrent.futures.wait(futures)
+            done, not_done = concurrent.futures.wait(futures, timeout=15.0)
+            if not_done:
+                logger.info("PCGamingWiki enrichment reached 15s cap (%d remaining skipped).", len(not_done))
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
 
         logger.info("PCGamingWiki enrichment complete.")
 
@@ -2282,7 +2312,7 @@ class GameScanner:
 
                 if (has_direct_exe or has_direct_game_sub) and root_path.name.lower() not in self.library_root_names:
                     # Single game directory
-                    direct_exes = self._collect_game_executables(root_path, max_depth=3)
+                    direct_exes = self._collect_game_executables(root_path, max_depth=5)
                     if direct_exes:
                         game_root = self._resolve_game_root(root_path)
                         best_exe = self._select_best_exe(direct_exes, game_root.name)
@@ -2301,7 +2331,7 @@ class GameScanner:
                         if game_dir.is_dir():
                             if game_dir.name.startswith(("$", ".")) or game_dir.name.lower() in self.crack_groups or any(junk in game_dir.name.lower() for junk in self.junk_keywords):
                                 continue
-                            sub_exes = self._collect_game_executables(game_dir, max_depth=3)
+                            sub_exes = self._collect_game_executables(game_dir, max_depth=5)
                             if sub_exes:
                                 game_root = self._resolve_game_root(game_dir)
                                 best_exe = self._select_best_exe(sub_exes, game_root.name)
@@ -2358,7 +2388,7 @@ class GameScanner:
                                     for steam_game_dir in common_sub.iterdir():
                                         try:
                                             if steam_game_dir.is_dir() and not steam_game_dir.name.startswith(("$", ".")) and steam_game_dir.name.lower() not in self.library_root_names and not any(junk in steam_game_dir.name.lower() for junk in self.junk_keywords):
-                                                exes = self._collect_game_executables(steam_game_dir, max_depth=3)
+                                                exes = self._collect_game_executables(steam_game_dir, max_depth=5)
                                                 if exes:
                                                     game_root = self._resolve_game_root(steam_game_dir)
                                                     if game_root.name.lower() in self.library_root_names:
@@ -2379,7 +2409,7 @@ class GameScanner:
                             if sub.name.lower() in self.library_root_names:
                                 continue
 
-                            exes = self._collect_game_executables(sub, max_depth=3)
+                            exes = self._collect_game_executables(sub, max_depth=5)
                             if exes:
                                 game_root = self._resolve_game_root(sub)
                                 if game_root.name.lower() in self.library_root_names:
@@ -3884,7 +3914,7 @@ class GameScanner:
                                 if common_dir.exists() and common_dir.is_dir():
                                     for actual_game_dir in common_dir.iterdir():
                                         if actual_game_dir.is_dir() and not actual_game_dir.name.startswith(("$", ".")) and actual_game_dir.name.lower() not in self.library_root_names and not any(junk in actual_game_dir.name.lower() for junk in self.junk_keywords):
-                                            exes = self._collect_game_executables(actual_game_dir, max_depth=3)
+                                            exes = self._collect_game_executables(actual_game_dir, max_depth=5)
                                             if exes:
                                                 game_root = self._resolve_game_root(actual_game_dir)
                                                 if game_root.name.lower() in self.library_root_names:
@@ -3904,7 +3934,7 @@ class GameScanner:
                             if game_dir.name.lower() in self.library_root_names or game_dir.name.lower() in ["common", "steamlibrary"]:
                                 continue
                                 
-                            exes = self._collect_game_executables(game_dir, max_depth=3)
+                            exes = self._collect_game_executables(game_dir, max_depth=5)
                             if exes:
                                 game_root = self._resolve_game_root(game_dir)
                                 if game_root.name.lower() in self.library_root_names:
@@ -4082,6 +4112,8 @@ class GameScanner:
             exes = list(folder.glob("*.exe"))
             valid_exes = []
             for exe in exes:
+                if self._is_non_game_exe_name(exe.name):
+                    continue
                 try:
                     if exe.stat().st_size >= 1024 * 1024:  # 1MB minimum
                         valid_exes.append(exe)

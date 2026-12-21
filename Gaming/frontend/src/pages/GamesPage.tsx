@@ -1133,16 +1133,17 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
     }
 
     const hasAnyRealGames = hasRealGames(s?.game_library) || hasRealGames(games);
+    const isScanActive = Boolean(s?.scan_state?.is_running);
 
-    if (s?.game_library !== undefined && hasAnyRealGames) {
+    if (s?.game_library !== undefined && (hasAnyRealGames || !isScanActive)) {
       setGamesLoaded(true);
       if (gamesRequestTimeoutRef.current) {
         clearTimeout(gamesRequestTimeoutRef.current);
         gamesRequestTimeoutRef.current = null;
       }
-    } else if (!gamesLoaded || !hasAnyRealGames) {
+    } else if (!isScanActive && !gamesLoaded && (isNewAuthState || s?.game_library === undefined)) {
       const now = Date.now();
-      if (now - lastGamesRequestRef.current > 500) {
+      if (now - lastGamesRequestRef.current > 2000) {
         lastGamesRequestRef.current = now;
 
         // Query local backend immediately
@@ -1190,11 +1191,11 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
         gamesRequestTimeoutRef.current = setTimeout(() => {
           gamesRequestTimeoutRef.current = null;
           const currentState = state as any;
-          if (currentState?.game_library === undefined && Date.now() - lastGamesRequestRef.current > 500) {
+          if (currentState?.game_library === undefined && !currentState?.scan_state?.is_running && Date.now() - lastGamesRequestRef.current > 2000) {
             lastGamesRequestRef.current = Date.now();
             sendCommand('get_cached_games', { userId: userId || undefined });
           }
-        }, 1500);
+        }, 2000);
       }
     }
 
@@ -1455,7 +1456,7 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
         </motion.div>
       )}
 
-      {isScanning && !Boolean(state?.scan_state?.is_background) ? (
+      {isScanning && !state?.scan_state?.is_background ? (
         <ScanningDashboard
           scanProgress={scanProgress}
           scanStatus={scanStatus}

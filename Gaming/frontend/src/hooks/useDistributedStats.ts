@@ -49,18 +49,22 @@ export async function fetchWithFailover(path: string, options: RequestInit = {})
   let lastError: any = null;
 
   for (const baseUrl of endpoints) {
+    if (options.signal?.aborted) {
+      throw lastError || new DOMException('Aborted', 'AbortError');
+    }
+
     const cleanBase = baseUrl.replace(/\/+$/, '');
     const fullUrl = `${cleanBase}${cleanPath}`;
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
-      const combinedSignal = options.signal || controller.signal;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(new DOMException('Request timeout', 'TimeoutError')), 8000);
+    const onExternalAbort = () => controller.abort(options.signal?.reason);
+    options.signal?.addEventListener('abort', onExternalAbort, { once: true });
 
+    try {
       const res = await fetch(fullUrl, {
         ...options,
-        signal: combinedSignal,
+        signal: controller.signal,
       });
-      clearTimeout(timeoutId);
 
       // If server responds with OK or standard 4xx client errors (excluding 429 rate limits)
       if (res.status < 500 && res.status !== 429) {
@@ -72,8 +76,14 @@ export async function fetchWithFailover(path: string, options: RequestInit = {})
       console.warn(`[Failover] Endpoint ${cleanBase} returned ${res.status}. Trying next backup server...`);
       lastError = new Error(`Server returned status ${res.status}`);
     } catch (err: any) {
+      if (options.signal?.aborted) {
+        throw err;
+      }
       console.info(`[Failover] Server ${cleanBase} unreachable (${err?.message || err}). Trying next candidate server...`);
       lastError = err;
+    } finally {
+      clearTimeout(timeoutId);
+      options.signal?.removeEventListener('abort', onExternalAbort);
     }
   }
 

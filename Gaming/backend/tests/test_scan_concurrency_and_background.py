@@ -3,7 +3,12 @@ import threading
 import time
 from unittest.mock import MagicMock, patch
 from system.game_scanner import GameScanner
-from handlers.game_handler import handle_set_scan_background, handle_scan_games, _scan_is_background
+from handlers.game_handler import (
+    handle_set_scan_background,
+    handle_scan_games,
+    handle_get_cached_games,
+    _scan_is_background,
+)
 
 
 class TestScanConcurrencyAndBackground(unittest.TestCase):
@@ -71,6 +76,63 @@ class TestScanConcurrencyAndBackground(unittest.TestCase):
         call_arg = bridge_mock.update_state.call_args[0][0]
         self.assertIn("scan_state", call_arg)
         self.assertTrue(call_arg["scan_state"]["is_background"])
+
+    def test_get_cached_games_does_not_loop_auto_scan_when_zero_real_games(self):
+        """Verify repeated get_cached_games calls do not re-trigger auto-scan in an infinite loop."""
+        bridge_mock = MagicMock()
+        pipeline_mock = MagicMock()
+        library_session = {}
+        launchers_only = [
+            {"name": "Steam", "platform": "Steam", "type": "LAUNCHER", "genre": "PLATFORM"},
+        ]
+
+        with patch("handlers.game_handler._ensure_local_node_daemon"):
+            with patch("system.game_scanner.GameScanner.load_cached_games", return_value=launchers_only):
+                with patch("system.game_scanner.GameScanner.scan_all", return_value=launchers_only) as mock_scan:
+                    # First call triggers auto-scan once
+                    handle_get_cached_games(
+                        payload={"userId": "loop_test_user"},
+                        pipeline=pipeline_mock,
+                        bridge=bridge_mock,
+                        config={},
+                        library_session=library_session,
+                    )
+                    # Wait briefly for background thread to finish
+                    deadline = time.time() + 2.0
+                    while mock_scan.call_count == 0 and time.time() < deadline:
+                        time.sleep(0.02)
+                    while GameScanner.is_scanning() and time.time() < deadline:
+                        time.sleep(0.02)
+
+                    self.assertEqual(mock_scan.call_count, 1)
+
+                    # Subsequent calls in the same session must NOT trigger another scan
+                    handle_get_cached_games(
+                        payload={"userId": "loop_test_user"},
+                        pipeline=pipeline_mock,
+                        bridge=bridge_mock,
+                        config={},
+                        library_session=library_session,
+                    )
+                    time.sleep(0.1)
+                    self.assertEqual(mock_scan.call_count, 1)
+
+    def test_handle_scan_games_skips_when_already_scanning(self):
+        """Verify handle_scan_games does not wipe game_library or start a duplicate scan while scanning."""
+        bridge_mock = MagicMock()
+        pipeline_mock = MagicMock()
+        GameScanner._is_scanning_now = True
+        try:
+            handle_scan_games(
+                payload={"userId": "test_user"},
+                pipeline=pipeline_mock,
+                bridge=bridge_mock,
+                config={},
+                library_session={},
+            )
+            bridge_mock.update_state.assert_not_called()
+        finally:
+            GameScanner._is_scanning_now = False
 
 
 if __name__ == "__main__":

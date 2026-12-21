@@ -4,13 +4,12 @@
   "serverUrl": "https://mission-control-server-okj7.onrender.com",
   "azureServerUrl": "https://mission-control-service-g7hfgye5hcamc9f2.centralindia-01.azurewebsites.net",
   "backupServerUrl": "https://mission-control-server-okj7.onrender.com",
-  "token": "kL-L1bEFyMQuWcMqRWqfbtpfzW08P8y4zOjq2TEqlew",
-  "clerkId": "user_3LhPEUelw1meB8v4wabyiSKeo6F",
+  "token": "_Db1-aapGJP6Jc3EdzxS5oU5t7ID0atWI1-YFUs9jEM",
+  "clerkId": "user_3E7zwiWrt7XmjYOwMAbdwmo7psq",
   "authProvider": "",
   "scanPaths": [
     "C:\\Games",
     "C:\\Program Files\\EA Games",
-    "C:\\Program Files\\Epic Games",
     "C:\\Program Files\\Steam\\steamapps\\common",
     "C:\\XboxGames",
     "c:\\program files\\steam\\steamapps\\common"
