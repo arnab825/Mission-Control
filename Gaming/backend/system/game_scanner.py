@@ -2821,51 +2821,73 @@ class GameScanner:
     def _scan_epic(self):
         """Scan for Epic Games."""
         manifest_path = Path(os.environ.get("ProgramData", "C:\\ProgramData")) / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
-        if not manifest_path.exists():
-            return
-
-        for item in manifest_path.glob("*.item"):
-            try:
-                parsed = parse_epic_item(item) if parse_epic_item else None
-                if parsed:
-                    self.games.append({
-                        "name": parsed.get("display_name"),
-                        "platform": "Epic Games",
-                        "id": parsed.get("app_name"),
-                        "install_path": parsed.get("install_location"),
-                        "exe_path": parsed.get("launch_executable"),
-                    })
-                else:
-                    with open(item, "r", encoding="utf-8") as f:
-                        data = json.load(f)
-                    
-                    self.games.append({
-                        "name": data.get("DisplayName"),
-                        "platform": "Epic Games",
-                        "id": data.get("AppName"),
-                        "install_path": data.get("InstallLocation"),
-                        "exe_path": data.get("LaunchExecutable"),
-                    })
-            except Exception as e:
-                logger.error(f"Error parsing Epic manifest {item}: {e}")
+        if manifest_path.exists():
+            for item in manifest_path.glob("*.item"):
+                try:
+                    parsed = parse_epic_item(item) if parse_epic_item else None
+                    if parsed:
+                        self.games.append({
+                            "name": parsed.get("display_name"),
+                            "platform": "Epic Games",
+                            "id": parsed.get("app_name"),
+                            "install_path": parsed.get("install_location"),
+                            "exe_path": parsed.get("launch_executable"),
+                        })
+                    else:
+                        with open(item, "r", encoding="utf-8") as f:
+                            data = json.load(f)
+                        
+                        self.games.append({
+                            "name": data.get("DisplayName"),
+                            "platform": "Epic Games",
+                            "id": data.get("AppName"),
+                            "install_path": data.get("InstallLocation"),
+                            "exe_path": data.get("LaunchExecutable"),
+                        })
+                except Exception as e:
+                    logger.error(f"Error parsing Epic manifest {item}: {e}")
         
         # Add Epic Games Launcher itself if not present
-        if not any(g["name"] == "Epic Games Launcher" for g in self.games):
-            try:
-                key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\EpicGames\Unreal Engine")
-                install_root, _ = winreg.QueryValueEx(key, "INSTALLATIONMSIDIR")
-                winreg.CloseKey(key)
-                if install_root:
-                    launcher_exe = Path(install_root) / "Launcher" / "Portal" / "Binaries" / "Win64" / "EpicGamesLauncher.exe"
-                    if launcher_exe.exists():
-                        self.games.append({
-                            "name": "Epic Games Launcher",
-                            "platform": "Epic Games",
-                            "id": "epic_launcher",
-                            "install_path": str(launcher_exe.parent),
-                            "exe_path": str(launcher_exe)
-                        })
-            except Exception: pass
+        if not any(g.get("name") in ("Epic Games Launcher", "Epic Games") for g in self.games):
+            launcher_exe = None
+            # 1. Check HKCR com.epicgames.launcher protocol handler (covers per-user %LOCALAPPDATA% installs)
+            if sys.platform == "win32":
+                try:
+                    import re
+                    with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r"com.epicgames.launcher\shell\open\command") as key:
+                        raw_cmd, _ = winreg.QueryValueEx(key, "")
+                        if raw_cmd:
+                            m = re.search(r'"?([^"]+EpicGamesLauncher\.exe)"?', str(raw_cmd), re.IGNORECASE)
+                            if m and Path(m.group(1)).exists():
+                                launcher_exe = Path(m.group(1))
+                except Exception:
+                    pass
+
+                # 2. Check HKLM Unreal Engine / EpicGames registry key
+                if not launcher_exe:
+                    try:
+                        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\EpicGames\Unreal Engine") as key:
+                            install_root, _ = winreg.QueryValueEx(key, "INSTALLATIONMSIDIR")
+                            if install_root:
+                                for arch in ("Win64", "Win32"):
+                                    cand = Path(install_root) / "Launcher" / "Portal" / "Binaries" / arch / "EpicGamesLauncher.exe"
+                                    if cand.exists():
+                                        launcher_exe = cand
+                                        break
+                    except Exception:
+                        pass
+
+            if launcher_exe and launcher_exe.exists():
+                self.games.append({
+                    "name": "Epic Games Launcher",
+                    "platform": "Epic Games",
+                    "id": "epic_launcher",
+                    "install_path": str(launcher_exe.parent),
+                    "exe_path": str(launcher_exe),
+                    "type": "LAUNCHER",
+                    "genre": "PLATFORM",
+                    "tags": ["SYSTEM"],
+                })
 
     def _scan_ubisoft(self):
         """Scan for Ubisoft Connect games."""
@@ -3822,7 +3844,11 @@ class GameScanner:
             ("EA Desktop", r"C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\EA Launcher.exe"),
             ("Ubisoft Connect", r"C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe"),
             ("Epic Games", r"C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe"),
+            ("Epic Games", r"C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe"),
             ("Epic Games", r"C:\Program Files\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe"),
+            ("Epic Games", r"C:\Program Files\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe"),
+            ("Epic Games", os.path.expandvars(r"%LOCALAPPDATA%\Epic Games\Launcher\EpicGamesLauncher.exe")),
+            ("Epic Games", os.path.expandvars(r"%LOCALAPPDATA%\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe")),
             ("Battle.net", r"C:\Program Files (x86)\Battle.net\Battle.net.exe"),
             ("GOG Galaxy", r"C:\Program Files (x86)\GOG Galaxy\GalaxyClient.exe"),
             ("Rockstar Games", r"C:\Program Files\Rockstar Games\Launcher\Launcher.exe"),

@@ -1,8 +1,18 @@
 {
-    "version":  "4.1.9",
-    "release_date":  "2026-12-03",
+    "version":  "4.1.10",
+    "release_date":  "2026-12-21",
     "update_check_url":  "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
     "changelog":  [
+                      {
+                          "version":  "4.1.10",
+                          "date":  "2026-12-21",
+                          "title":  "Library Scanning Fixes \u0026 Distributed Node Integration",
+                          "highlights":  [
+                                             "Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts",
+                                             "Improved Unreal Engine depth-4/5 game executable discovery and uninstaller filtering",
+                                             "Added distributed node management, AbortSignal failover fixes, and Cloudflare Workers deployment workflow"
+                                         ]
+                      },
                       {
                           "version":  "4.1.9",
                           "date":  "2026-12-03",
@@ -579,94 +589,6 @@
                                              "Added one-click \u0027Sign Out \u0026 Re-authenticate\u0027 fallback button when session reverification is required",
                                              "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
                                              "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
-                                         ]
-                      },
-                      {
-                          "version":  "3.7.3",
-                          "date":  "2026-09-25",
-                          "title":  "Fixed Account Unlink Flow \u0026 Redesigned Settings Navigation",
-                          "highlights":  [
-                                             "Fixed provider unlink failing with \u0027additional verification\u0027 error by adding session token refresh and auto-retry before destroy()",
-                                             "Replaced all native alert() dialogs with inline styled error banners matching the app design system",
-                                             "Added one-click \u0027Sign Out \u0026 Re-authenticate\u0027 fallback button when session reverification is required",
-                                             "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
-                                             "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
-                                         ]
-                      },
-                      {
-                          "version":  "3.7.2",
-                          "date":  "2026-09-25",
-                          "title":  "Seamless OAuth Handshake \u0026 Account Switcher Flow",
-                          "highlights":  [
-                                             "Resolved OAuth popup infinite spinning and non-reactive redirection in Account Switcher",
-                                             "Added instant fast-path switching for already-linked accounts without spawning popups",
-                                             "Implemented direct external account authorization via openAuthPopupUrl",
-                                             "Added interactive error banner, retry controls, and persistent cancel \u0026 close button to auth popup UI",
-                                             "Enhanced window navigation listeners in Electron to auto-dismiss on auth cancellation or completion"
-                                         ]
-                      },
-                      {
-                          "version":  "3.7.1",
-                          "date":  "2026-09-25",
-                          "title":  "OAuth Popup Handshake Fix \u0026 Secret Sanitization",
-                          "highlights":  [
-                                             "Resolved OAuth popup infinite spinning and non-reactive redirection in Account Switcher",
-                                             "Purged exposed NVIDIA API key and personal node tokens from tracked repository files",
-                                             "Verified standalone Next.js deployment and updated Azure credentials"
-                                         ]
-                      },
-                      {
-                          "version":  "3.7.0",
-                          "date":  "2026-09-25",
-                          "title":  "Security Patch \u0026 Version Update Fix",
-                          "highlights":  [
-                                             "Purged leaked keys",
-                                             "Fixed version update installer semver guard",
-                                             "Fixed NSIS installer build"
-                                         ]
-                      },
-                      {
-                          "version":  "3.7.0",
-                          "date":  "2026-09-25",
-                          "title":  "Security Patch \u0026 Version Update Fix",
-                          "highlights":  [
-                                             "Purged leaked NVIDIA API key from entire git history using git filter-repo",
-                                             "settings.yaml removed from all 1011 commits",
-                                             "Fixed inverted semver guard in autoUpdater â€” isNewerSemver args were swapped causing same-version installer to re-run without upgrading",
-                                             "Fixed post-install first boot not emitting installed event â€” app now notifies UI of successful upgrade on next launch",
-                                             "Added installed status handler in UpdatesPage to refresh version badge and show success toast after upgrade",
-                                             "Fixed NSIS two-pass build failure â€” removed CenterInstallerWindow functions incompatible with BUILD_UNINSTALLER pass",
-                                             "Fixed missing StartApp function â€” replaced MUI_FINISHPAGE_RUN_FUNCTION with direct executable path to avoid dead-code warning"
-                                         ]
-                      },
-                      {
-                          "version":  "3.6.9",
-                          "date":  "2026-09-25",
-                          "title":  "Fixed NSIS installer build failure",
-                          "highlights":  [
-                                             "Fixed NSIS installer build failure",
-                                             "installer window centering removed to fix fatal NSIS warning 6010 in two-pass build"
-                                         ]
-                      },
-                      {
-                          "version":  "3.6.9",
-                          "date":  "2026-09-25",
-                          "title":  "Fixed Version Not Updating After Install",
-                          "highlights":  [
-                                             "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
-                                             "Fixed post-install first boot not emitting version change to UI â€” app now fires installed event on startup",
-                                             "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade",
-                                             "Fixed NSIS build failure caused by unreferenced un.CenterInstallerWindow warning treated as error"
-                                         ]
-                      },
-                      {
-                          "version":  "3.6.8",
-                          "date":  "2026-09-25",
-                          "title":  "Fixed Version Not Updating After Install",
-                          "highlights":  [
-                                             "Fixed inverted semver guard that allowed same-version or older installers to run without upgrading",
-                                             "Fixed post-install first boot not emitting version change to UI â€” app now fires installed event on startup",
-                                             "Added installed status handler in UpdatesPage to refresh version badge and show success toast on upgrade"
                                          ]
                       }
                   ]
