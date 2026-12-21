@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-21 — v4.1.10: Library Scanning Fixes & Distributed Node Integration
+
+- Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts
+- Improved Unreal Engine depth-4/5 game executable discovery and uninstaller filtering
+- Added distributed node management, AbortSignal failover fixes, and Cloudflare Workers deployment workflow
+
 ### Patch: 2026-11-29 — v4.1.2: F
 
 - F

@@ -10,7 +10,28 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.1.2 (Latest) — Steam Launcher Deduplication & Multi-Drive Discovery Fix
+## 🌟 Version v4.1.10 (Latest) — Library Scanning Fixes & Distributed Node Integration
+
+### 🛠️ Key Highlights
+1. **Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts**
+2. **Improved Unreal Engine depth-4/5 game executable discovery and uninstaller filtering**
+3. **Added distributed node management, AbortSignal failover fixes, and Cloudflare Workers deployment workflow**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A[Developer Push / Publish Pipeline] --> B[Version Stamping & AI Changelog Enforcer]
+    B --> C[Mission Control System Core]
+    C --> D[Website Documentation & Real-Time Sync]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.1.2 — Steam Launcher Deduplication & Multi-Drive Discovery Fix
 
 ### 🛠️ Key Highlights
 1. **Steam Launcher Deduplication Fix: Scoped deduplication keys in `GameScanner` (`_execute_scan`) by `launcher:` vs. `game:` so sideloaded entries pointing to `steam.exe` (e.g., Heronite) never overwrite the Steam platform launcher**
