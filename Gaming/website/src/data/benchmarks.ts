@@ -1016,7 +1016,7 @@ export const FALLBACK_BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = {
       },
     ],
     storeRating: "4.6 ★★★★☆",
-    dlssVersion: "DLSS 3.7 (2x FG)",
+    dlssVersion: "DLSS 3.5",
   },
 };
 
@@ -1219,7 +1219,7 @@ export const FALLBACK_TESTED_GAMES_LIST: TestedGameSummary[] = [
     coverImage: "/games/UntilDawn_SS3.webp",
     gameplayGif: "/games/UntilDawn_SS1.webp",
     storeRating: "4.6 ★★★★☆",
-    dlssVersion: "DLSS 3.7 (2x FG)",
+    dlssVersion: "DLSS 3.5",
   },
 ];
 
