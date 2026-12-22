@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.2.0 (Latest)** | **Epic Games Launcher Detection & Library Scanner Hardening** — Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback. |
+| **v4.2.1 (Latest)** | **Offline Library Access, Until Dawn Benchmark & Homepage Performance** — Added SafeClerkProvider and offline auth fallback so the app and game library work without internet. |
+| **v4.2.0** | **Epic Games Launcher Detection & Library Scanner Hardening** — Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback. |
 | **v4.1.10** | **Library Scanning Fixes & Distributed Node Integration** — Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts. |
 | **v4.1.9** | **Record Gameplay Controls & In-App Screenshot Viewer** — In-App Screenshot Viewer: Added ScreenshotViewerModal lightbox with fit/100% zoom, previous/next keyboard navigation, download, delete, and folder access, backed by full-resolution get_screenshot_data and cached thumbnail previews |
 | **v4.1.8** | **Electron WGC DesktopCapturer Screenshot Fallback** — Electron WGC Fallback: Added capture-desktop-screenshot IPC handler in main.ts using Electron desktopCapturer (Chromium Windows.Graphics.Capture) at full physical display resolution when Python DXGI/GDI fallbacks fail |
@@ -241,5 +242,5 @@ graph TD
 
 ---
 
-*Last Updated: 21/12/2026*
+*Last Updated: 22/12/2026*
 

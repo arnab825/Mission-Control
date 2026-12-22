@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-22 — v4.2.1: Offline Library Access, Until Dawn Benchmark & Homepage Performance
+
+- Added SafeClerkProvider and offline auth fallback so the app and game library work without internet
+- Added Until Dawn UE5 benchmark profile with WebP captures and capped homepage AAA titles grid to 6
+- Updated ARCHITECTURE_AND_FIXES.md documentation for v4.1.10-v4.2.0
+
 ### Patch: 2026-12-21 — v4.2.0: Epic Games Launcher Detection & Library Scanner Hardening
 
 - Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback

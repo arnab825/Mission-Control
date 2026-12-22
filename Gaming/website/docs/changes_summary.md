@@ -10,7 +10,28 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.0 (Latest) — Epic Games Launcher Detection & Library Scanner Hardening
+## 🌟 Version v4.2.1 (Latest) — Offline Library Access, Until Dawn Benchmark & Homepage Performance
+
+### 🛠️ Key Highlights
+1. **Added SafeClerkProvider and offline auth fallback so the app and game library work without internet**
+2. **Added Until Dawn UE5 benchmark profile with WebP captures and capped homepage AAA titles grid to 6**
+3. **Updated ARCHITECTURE_AND_FIXES.md documentation for v4.1.10-v4.2.0**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A[Developer Push / Publish Pipeline] --> B[Version Stamping & AI Changelog Enforcer]
+    B --> C[Mission Control System Core]
+    C --> D[Website Documentation & Real-Time Sync]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.0 — Epic Games Launcher Detection & Library Scanner Hardening
 
 ### 🛠️ Key Highlights
 1. **Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback**

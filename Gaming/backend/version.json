@@ -1,8 +1,18 @@
 {
-  "version": "4.2.0",
-  "release_date": "2026-12-21",
+  "version": "4.2.1",
+  "release_date": "2026-12-22",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.2.1",
+      "date": "2026-12-22",
+      "title": "Offline Library Access, Until Dawn Benchmark & Homepage Performance",
+      "highlights": [
+        "Added SafeClerkProvider and offline auth fallback so the app and game library work without internet",
+        "Added Until Dawn UE5 benchmark profile with WebP captures and capped homepage AAA titles grid to 6",
+        "Updated ARCHITECTURE_AND_FIXES.md documentation for v4.1.10-v4.2.0"
+      ]
+    },
     {
       "version": "4.2.0",
       "date": "2026-12-21",
@@ -576,17 +586,6 @@
         "Enhanced Session Reverification: Added one-click 'Sign Out & Re-authenticate' and 'Switch Account' action buttons when Clerk requires step-up verification",
         "Fixed UI Lockup: Resolved issue where connecting buttons remained frozen in 'CONNECTING...' state during authentication failures",
         "Settings Navigation Polish: Unified tactical command deck with illuminated module headers and responsive quick-switch controls"
-      ]
-    },
-    {
-      "version": "3.7.5",
-      "date": "2026-09-25",
-      "title": "Fixed Provider Link Security Dialog & Re-auth Flow",
-      "highlights": [
-        "Replaced blocking native OS alert popups with inline tactical banners across all provider link and unlink operations",
-        "Added pre-flight token refresh and auto-retry to handleLinkProvider",
-        "Added one-click Sign Out & Re-authenticate and Switch Account action buttons",
-        "Increased distributed node registration timeout for cloud server cold starts"
       ]
     }
   ]
