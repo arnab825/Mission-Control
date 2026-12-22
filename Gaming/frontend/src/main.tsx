@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { ClerkProvider, useClerk } from '@clerk/clerk-react'
+import { SafeClerkProvider, useClerk } from './lib/safeClerk'
 import App from './App.tsx'
 import './index.css'
 import { missionControlClerkTheme } from './styles/clerkTheme'
@@ -595,7 +595,7 @@ if (!PUBLISHABLE_KEY) {
 } else {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <ClerkProvider
+      <SafeClerkProvider
         publishableKey={PUBLISHABLE_KEY}
         appearance={missionControlClerkTheme}
         signInUrl="/"
@@ -606,7 +606,7 @@ if (!PUBLISHABLE_KEY) {
         <ThemeProvider>
           <MainRouter />
         </ThemeProvider>
-      </ClerkProvider>
+      </SafeClerkProvider>
     </React.StrictMode>,
   )
 }

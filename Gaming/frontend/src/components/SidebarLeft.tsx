@@ -14,7 +14,7 @@ import {
   ArrowLeftRight,
   Gauge
 } from 'lucide-react';
-import { useUser, useClerk } from '@clerk/clerk-react';
+import { useUser, useClerk } from '../lib/safeClerk';
 import { AccountSwitcherModal } from './AccountSwitcherModal';
 import { isDiscordAvatarUrl, isGoogleAvatarUrl } from '../utils/avatarUtils';
 

@@ -12,7 +12,7 @@ import {
   X,
   Palette,
 } from 'lucide-react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '../lib/safeClerk';
 import { GpuPipelineSection } from '../components/settings/GpuPipelineSection';
 import { PrivacySecuritySection } from '../components/settings/PrivacySecuritySection';
 import { AiBrainSection } from '../components/settings/AiBrainSection';

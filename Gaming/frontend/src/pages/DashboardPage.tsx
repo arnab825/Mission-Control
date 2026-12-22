@@ -13,7 +13,7 @@ import SafeResponsiveContainer from '../components/SafeResponsiveContainer';
 import type { TelemetryState } from '../types/telemetry';
 import { useHotkey } from '../hooks/useHotkey';
 import { formatFrequency, formatTemp } from '../lib/formatters';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '../lib/safeClerk';
 
 interface StatCardProps {
   label: string;

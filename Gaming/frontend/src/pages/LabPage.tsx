@@ -5,7 +5,7 @@ import {
   Download, Copy, Check, Play, Square, Trash2, AlertTriangle, Sparkles, X 
 } from "lucide-react";
 import type { TelemetryState, BenchmarkSummary } from "../types/telemetry";
-import { useAuth } from "@clerk/clerk-react";
+import { useAuth } from '../lib/safeClerk';
 
 const colorMap: Record<string, string> = {
   blue: "bg-blue-500",

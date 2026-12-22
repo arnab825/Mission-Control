@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useUser, useClerk, useSignIn } from '@clerk/clerk-react';
+import { useUser, useClerk, useSignIn } from '../lib/safeClerk';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,

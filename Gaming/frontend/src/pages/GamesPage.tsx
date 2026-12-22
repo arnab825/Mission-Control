@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '../lib/safeClerk';
 import Fuse from 'fuse.js';
 import AuthPage from './AuthPage';
 import NodeManagerModal from '../components/NodeManagerModal';

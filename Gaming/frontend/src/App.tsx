@@ -33,7 +33,7 @@ import { ThemeQuickMenu } from './components/ThemeQuickMenu';
 import { useTheme } from './context/ThemeContext';
 import type { CategoryId } from './pages/SettingsPage';
 import { ChevronDown, ToggleRight, ToggleLeft, Menu, Sparkles } from 'lucide-react';
-import { useAuth, useSignIn, useSignUp, useClerk, useUser } from '@clerk/clerk-react';
+import { useAuth, useSignIn, useSignUp, useClerk, useUser } from './lib/safeClerk';
 import { MotionConfig } from 'framer-motion';
 import { HUDWindowView } from './components/views/HUDWindowView';
 import { BrowserAuthPortalView } from './components/views/BrowserAuthPortalView';

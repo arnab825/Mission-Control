@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSignIn, useSignUp } from '@clerk/clerk-react';
+import { useSignIn, useSignUp } from '../lib/safeClerk';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Mail, User, ArrowRight, Zap, Loader2, ShieldAlert, X, ArrowLeft, Globe } from 'lucide-react';
 

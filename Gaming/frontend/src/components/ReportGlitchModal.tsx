@@ -7,7 +7,7 @@ import {
   User, Sparkles, Bot, Wand2, Lightbulb, PenTool,
   ChevronDown, Check, Zap, Activity
 } from 'lucide-react';
-import { useUser } from '@clerk/clerk-react';
+import { useUser } from '../lib/safeClerk';
 
 import type { TelemetryState } from '../types/telemetry';
 

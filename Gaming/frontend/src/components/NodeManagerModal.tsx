@@ -14,7 +14,7 @@ import {
   Clock, Network, FolderSearch, FolderPlus, Pencil, Check, HardDrive,
   Activity, Copy, ShieldCheck, Gamepad2, ChevronDown, ChevronUp, Radio
 } from 'lucide-react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '../lib/safeClerk';
 
 import { fetchWithFailover, getActiveLibraryServerUrl } from '../hooks/useDistributedStats';
 

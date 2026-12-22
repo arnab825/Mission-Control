@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import type { TelemetryState } from '../types/telemetry';
 import NeuralHistory, { getRelativeTimeString } from '../components/NeuralHistory';
-import { useUser } from '@clerk/clerk-react';
+import { useUser } from '../lib/safeClerk';
 import { useDistributedStats } from '../hooks/useDistributedStats';
 
 export const formatMessageTime = (timestamp?: number | string): string => {

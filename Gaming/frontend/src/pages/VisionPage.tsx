@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Eye, Play, Square, Activity, Radar, AlertTriangle, CheckCircle, Clock, ArrowRight, Download, Server, HardDrive, Gamepad2, Trash2, Video, Disc, FolderOpen, Film, Scissors, Camera, Gauge, Layers, Crosshair, Crop, Filter, Flame, Scan, Copy, Send, RotateCcw, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { TelemetryState } from '../types/telemetry';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '../lib/safeClerk';
 import { useDistributedStats } from '../hooks/useDistributedStats';
 import { ScreenshotViewerModal } from '../components/ScreenshotViewerModal';
 
