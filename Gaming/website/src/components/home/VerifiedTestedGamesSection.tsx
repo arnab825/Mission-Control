@@ -36,9 +36,9 @@ export function VerifiedTestedGamesSection({ testedGames }: VerifiedTestedGamesS
         </p>
       </div>
 
-      {/* Display Verified Tested Games */}
+      {/* Display Verified Tested Games (capped at 6 on homepage for fast rendering; full catalog on /games-tested) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
-        {testedGames.map((game) => (
+        {testedGames.slice(0, 6).map((game) => (
           <div
             key={game.id}
             className="rounded-3xl border border-white/15 bg-[#0b0c10] hover:border-neon-green/60 flex flex-col justify-between group relative overflow-hidden shadow-[0_10px_35px_rgba(0,0,0,0.6)] hover:shadow-[0_0_30px_rgba(118,185,0,0.25)] transition-all duration-300"
