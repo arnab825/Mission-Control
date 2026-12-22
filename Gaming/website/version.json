@@ -1,8 +1,18 @@
 {
-    "version":  "4.1.10",
+    "version":  "4.2.0",
     "release_date":  "2026-12-21",
     "update_check_url":  "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
     "changelog":  [
+                      {
+                          "version":  "4.2.0",
+                          "date":  "2026-12-21",
+                          "title":  "Epic Games Launcher Detection \u0026 Library Scanner Hardening",
+                          "highlights":  [
+                                             "Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback",
+                                             "Fixed early return in _scan_epic when ProgramData Manifests directory is absent",
+                                             "Hardened depth-4/5 Unreal Engine game binary discovery and uninstaller filtering"
+                                         ]
+                      },
                       {
                           "version":  "4.1.10",
                           "date":  "2026-12-21",
@@ -577,18 +587,6 @@
                                              "Added pre-flight token refresh and auto-retry to handleLinkProvider",
                                              "Added one-click Sign Out \u0026 Re-authenticate and Switch Account action buttons",
                                              "Increased distributed node registration timeout for cloud server cold starts"
-                                         ]
-                      },
-                      {
-                          "version":  "3.7.4",
-                          "date":  "2026-09-25",
-                          "title":  "Fixed Account Unlink Flow \u0026 Redesigned Settings Navigation",
-                          "highlights":  [
-                                             "Fixed provider unlink failing with \u0027additional verification\u0027 error by adding session token refresh and auto-retry before destroy()",
-                                             "Replaced all native alert() dialogs with inline styled error banners matching the app design system",
-                                             "Added one-click \u0027Sign Out \u0026 Re-authenticate\u0027 fallback button when session reverification is required",
-                                             "Redesigned Settings search bar and category tabs into unified tactical command deck with responsive 6-module grid",
-                                             "Upgraded SettingsSection headers with illuminated icon badges and gradient dividers"
                                          ]
                       }
                   ]

@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.1.10 (Latest)** | **Library Scanning Fixes & Distributed Node Integration** — Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts. |
+| **v4.2.0 (Latest)** | **Epic Games Launcher Detection & Library Scanner Hardening** — Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback. |
+| **v4.1.10** | **Library Scanning Fixes & Distributed Node Integration** — Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts. |
 | **v4.1.9** | **Record Gameplay Controls & In-App Screenshot Viewer** — In-App Screenshot Viewer: Added ScreenshotViewerModal lightbox with fit/100% zoom, previous/next keyboard navigation, download, delete, and folder access, backed by full-resolution get_screenshot_data and cached thumbnail previews |
 | **v4.1.8** | **Electron WGC DesktopCapturer Screenshot Fallback** — Electron WGC Fallback: Added capture-desktop-screenshot IPC handler in main.ts using Electron desktopCapturer (Chromium Windows.Graphics.Capture) at full physical display resolution when Python DXGI/GDI fallbacks fail |
 | **v4.1.7** | **Screenshot Fallback Hardening & Failure Toast Surfacing** — Window-to-DXGI Fallback Fix: Updated PipelineHost.take_screenshot() to allow 21 frame attempts in window mode so PrintWindow-blocked DX12/REFramework games trigger desktop DXGI fallback instead of aborting after 3 tries |

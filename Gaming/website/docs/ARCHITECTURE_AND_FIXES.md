@@ -203,6 +203,29 @@ flowchart TD
 
 ---
 
+### Fix 17: Library Scan Loop Elimination, Bounded Enrichment & Unreal Engine Depth Discovery (v4.1.10)
+- **Files:** `Gaming/frontend/src/pages/GamesPage.tsx`, `Gaming/backend/handlers/game_handler.py`, `Gaming/backend/system/game_scanner.py`, `Gaming/backend/system/pcgw_integration.py`, `Gaming/frontend/src/hooks/useDistributedStats.ts`
+- **Problem:**
+  - `GamesPage.tsx` polled `get_cached_games` every 500ms whenever `!hasAnyRealGames`, re-triggering `_do_auto_scan` in `game_handler.py` in an infinite loop when scans were running or returned 0 real games.
+  - PCGamingWiki and Steam banner `ThreadPoolExecutor` pools lacked overall wait caps, stalling scans at 96%–97%.
+  - `max_depth=3` missed Unreal Engine binaries nested at depth 4–5 (e.g. `Windows/<Project>/Binaries/Win64/*-Win64-Shipping.exe`) and picked `unins000.exe`.
+  - `fetchWithFailover` continued iterating candidate endpoints after the caller's `AbortSignal` aborted.
+- **Resolution:**
+  - Stopped frontend polling while `scan_state.is_running` is active and added `_scan_spawn_lock` + session-level `*_scanned` tracking in `game_handler.py`.
+  - Capped PCGamingWiki and Steam banner enrichment pools at 15s (`shutdown(wait=False, cancel_futures=True)`), capped `_detect_features` at 250 directories per game, increased scan `max_depth` to 5, and added `_is_non_game_exe_name` filtering for uninstallers, redistributables, and crash reporters.
+  - Updated `fetchWithFailover` to exit immediately when `options.signal?.aborted` is true and forward external aborts into per-attempt controllers.
+
+---
+
+### Fix 18: Epic Games Launcher Per-User `%LOCALAPPDATA%` & `HKCR` Discovery (v4.2.0)
+- **File:** `Gaming/backend/system/game_scanner.py`
+- **Problem:** `_scan_epic()` returned early when `C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests` did not exist, and neither `_scan_epic()` nor `_scan_launchers_fallback()` checked `%LOCALAPPDATA%\Epic Games\Launcher\EpicGamesLauncher.exe` or `HKEY_CLASSES_ROOT\com.epicgames.launcher\shell\open\command`.
+- **Resolution:**
+  - Wrapped the manifest scan in `if manifest_path.exists():` so launcher discovery always runs.
+  - Added `HKCR\com.epicgames.launcher\shell\open\command` registry lookup, `Win32`/`Win64` registry binary checks, and `%LOCALAPPDATA%` fallback paths.
+
+---
+
 ## 3. Real-Time Production Database Statistics
 
 | Metric | Initial State | Current Live Production State |

@@ -927,6 +927,97 @@ export const FALLBACK_BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = {
     storeRating: "4.9 ★★★★★",
     dlssVersion: "DLSS 4.5",
   },
+  untildawn: {
+    id: "untildawn",
+    name: "Until Dawn",
+    publisher: "Sony Interactive Entertainment / Ballistic Moon",
+    releaseYear: "2024 Remake (UE5)",
+    genre: "Interactive Survival Horror",
+    api: "DirectX 12",
+    score: 86,
+    status: "VERIFIED BENCHMARK",
+    preset: "Ultra / DLSS Quality + 2x FG",
+    overview:
+      "Rebuilt from the ground up in Unreal Engine 5, Until Dawn follows eight friends trapped on Blackwood Mountain where every split-second choice shapes who survives until dawn.",
+    detailedOverview: {
+      story:
+        "One year after the mysterious disappearance of Hannah and Beth Washington on Blackwood Mountain, eight friends reunite at the isolated Washington Lodge for a winter getaway that quickly spirals into a nightmare. Stalked by a masked maniac and haunted by dark secrets buried beneath the mountain, the group splits across snowbound cabins, mines, and an abandoned sanatorium. Every clue uncovered and every life-or-death decision reshapes the night, leaving players to determine who makes it to sunrise.",
+      gameplayLoop:
+        "Players alternate control among the eight characters, exploring atmospheric Unreal Engine 5 environments in third-person to uncover totems and mystery clues that piece together the mountain's history. Exploration seamlessly gives way to high-stakes quick-time events, Don't Move sequences, and branching moral dilemmas tracked by the Butterfly Effect system, where minor actions cascade into permanent character fates.",
+      keyMechanics: [
+        {
+          name: "Butterfly Effect Choices",
+          desc: "Every dialogue option, discovered clue, and split-second decision permanently alters character relationships and survival outcomes.",
+        },
+        {
+          name: "Premonition Totems",
+          desc: "Collectible guidance, loss, danger, fortune, and death totems reveal brief visions of possible futures to inform risky decisions.",
+        },
+        {
+          name: "QTE & Don't Move Sequences",
+          desc: "High-tension reflex prompts and stillness checks determine whether characters evade threats or trigger fatal encounters.",
+        },
+        {
+          name: "Unreal Engine 5 Lighting & Ray Tracing",
+          desc: "Lumen global illumination, volumetric fog, and detailed character shaders push both CPU traversal and GPU rendering under Ultra settings.",
+        },
+      ],
+    },
+    testedSpecs: {
+      gpu: "NVIDIA GeForce RTX 4060 Laptop GPU (8GB)",
+      resolution: "1920x1080 (DLSS Quality + 2x Frame Gen)",
+      avgFps: "40 FPS",
+      vramUsed: "4.4 GB / 8.0 GB",
+      latency: "19.8 ms",
+      gpuLoad: "64%",
+    },
+    presets: {
+      rtx40: "High / DLSS Quality + 2x Frame Gen (60+ FPS)",
+      rtx30: "Medium-High / DLSS Balanced (55–65 FPS)",
+      gtx: "Low-Medium / FSR 2 Performance (40–50 FPS)",
+    },
+    features: [
+      {
+        name: "DLSS Quality Super Resolution",
+        desc: "Reconstructs crisp 1080p detail under Unreal Engine 5 Ultra lighting.",
+        active: true,
+      },
+      {
+        name: "DLSS Frame Generation (2x)",
+        desc: "Inserts AI-generated frames to smooth heavy UE5 sanatorium and interior scenes.",
+        active: true,
+      },
+      {
+        name: "Unreal Engine 5 Lumen & Ray Tracing",
+        desc: "Real-time global illumination and shadow fidelity at Ultra quality.",
+        active: true,
+      },
+      {
+        name: "NVIDIA Reflex Low Latency",
+        desc: "Keeps QTE and Don't Move input responsiveness tight with Frame Gen enabled.",
+        active: true,
+      },
+    ],
+    screenshots: [
+      {
+        src: "/games/UntilDawn_SS1.webp",
+        title: "Blackwood Sanatorium Chest Interaction (Ultra / DLSS Quality + 2x FG)",
+        desc: "Captured at 34 FPS (1% Low: 1 FPS) with 78% GPU load (75°C, 55W), 92% CPU load (90°C, 55W), 4.3 GB VRAM, and 18.7 GB system RAM.",
+      },
+      {
+        src: "/games/UntilDawn_SS2.webp",
+        title: "Clue Inspection — Cigar Box (Ultra / DLSS Quality + 2x FG)",
+        desc: "Close-up clue inspection captured at 44 FPS (1% Low: 2 FPS) with 68% GPU load (75°C, 55W), 89% CPU load (90°C, 54W), 4.4 GB VRAM, and 18.9 GB system RAM.",
+      },
+      {
+        src: "/games/UntilDawn_SS3.webp",
+        title: "Sanatorium Chapel Hall Traversal (Ultra / DLSS Quality + 2x FG)",
+        desc: "Volumetric interior traversal captured at 41 FPS (1% Low: 2 FPS) with 46% GPU load (72°C, 46W), 93% CPU load (90°C, 56W), 4.4 GB VRAM, and 19.6 GB system RAM.",
+      },
+    ],
+    storeRating: "4.6 ★★★★☆",
+    dlssVersion: "DLSS 3.7 (2x FG)",
+  },
 };
 
 export const BENCHMARK_PROFILES: Record<string, BenchmarkProfile> = FALLBACK_BENCHMARK_PROFILES;
@@ -1111,6 +1202,24 @@ export const FALLBACK_TESTED_GAMES_LIST: TestedGameSummary[] = [
     gameplayGif: "/games/TomClancyThe Division_SS1.webp",
     storeRating: "4.6 ★★★★☆",
     dlssVersion: "TAA",
+  },
+  {
+    id: "untildawn",
+    name: "Until Dawn",
+    publisher: "Sony Interactive Entertainment / Ballistic Moon",
+    genre: "Interactive Survival Horror",
+    preset: "Ultra / DLSS Quality + 2x FG",
+    keyTech: ["UE5", "DLSS Quality", "Frame Gen 2x", "Reflex", "DirectX 12"],
+    status: "VERIFIED BENCHMARK",
+    fps: "40 FPS",
+    vram: "4.4 GB / 8.0 GB",
+    gpuLoad: "64%",
+    latency: "19.8 ms",
+    api: "DirectX 12",
+    coverImage: "/games/UntilDawn_SS3.webp",
+    gameplayGif: "/games/UntilDawn_SS1.webp",
+    storeRating: "4.6 ★★★★☆",
+    dlssVersion: "DLSS 3.7 (2x FG)",
   },
 ];
 
