@@ -17,7 +17,7 @@ import {
   handleApiError,
   validateRequestBody,
 } from "@/lib/api-validation";
-import connectDB from "@/lib/mongodb";
+import connectDB, { getLastDbErrorKind } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +31,7 @@ export async function GET(request: Request) {
         configured: false,
         needsSetup: Boolean(conn),
         dbUnavailable: !conn,
+        dbErrorKind: conn ? null : getLastDbErrorKind(),
       });
     }
 

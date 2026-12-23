@@ -40,6 +40,7 @@ export default function AdminClient() {
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [passwordModalError, setPasswordModalError] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
+  const [dbErrorKind, setDbErrorKind] = useState<string | null>(null);
 
   const [benchmarks, setBenchmarks] = useState<AdminBenchmark[]>([]);
   const [stats, setStats] = useState({ total: 0, visible: 0, hidden: 0 });
@@ -85,6 +86,7 @@ export default function AdminClient() {
         const res = await fetch("/api/auth/admin", { cache: "no-store" });
         const data = await res.json();
         if (data.dbUnavailable) {
+          setDbErrorKind(data.dbErrorKind || null);
           setAuthState("unconfigured");
         } else if (data.needsSetup) {
           setAuthState("setup");
@@ -306,19 +308,20 @@ export default function AdminClient() {
   }
 
   if (authState === "unconfigured") {
+    const dbHint =
+      dbErrorKind === "auth_failed"
+        ? "MongoDB rejected the username/password in MONGODB_URI (authentication failed). Update the Atlas database user password in both .env and your deployment secrets."
+        : dbErrorKind === "missing_uri"
+          ? "MONGODB_URI is not set in this environment."
+          : dbErrorKind === "timeout"
+            ? "Connection to MongoDB timed out. Check Atlas Network Access (allow 0.0.0.0/0) and cluster status."
+            : "Could not reach MongoDB. Check MONGODB_URI and Atlas Network Access.";
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-md items-center justify-center px-4">
         <div className="w-full rounded-2xl border border-amber-500/30 bg-graphite p-6 text-center">
           <AlertCircle className="mx-auto mb-3 h-8 w-8 text-amber-400" />
           <h1 className="text-lg font-bold text-white">Database Unavailable</h1>
-          <p className="mt-2 text-sm text-zinc-400">
-            Connect <code className="rounded bg-black/50 px-1.5 py-0.5 text-neon-green">MONGODB_URI</code>{" "}
-            so you can create your admin password and manage benchmarks, or set{" "}
-            <code className="rounded bg-black/50 px-1.5 py-0.5 text-zinc-300">
-              ADMIN_PASSWORD
-            </code>{" "}
-            in your environment variables.
-          </p>
+          <p className="mt-2 text-sm text-zinc-400">{dbHint}</p>
         </div>
       </div>
     );
