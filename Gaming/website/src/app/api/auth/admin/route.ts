@@ -1,0 +1,165 @@
+import { NextResponse } from "next/server";
+import {
+  clearAdminCookie,
+  createAdminSessionToken,
+  getAdminCookieFromRequest,
+  getAdminCredentials,
+  saveAdminPasswordToDB,
+  setAdminCookie,
+  verifyAdminSessionToken,
+  verifyPasswordAgainstCredentials,
+} from "@/lib/admin-auth";
+import {
+  AdminChangePasswordSchema,
+  AdminLoginSchema,
+  AdminSetupSchema,
+  checkAccountRateLimit,
+  handleApiError,
+  validateRequestBody,
+} from "@/lib/api-validation";
+import connectDB from "@/lib/mongodb";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  try {
+    const creds = await getAdminCredentials();
+    if (!creds) {
+      const conn = await connectDB();
+      return NextResponse.json({
+        authenticated: false,
+        configured: false,
+        needsSetup: Boolean(conn),
+        dbUnavailable: !conn,
+      });
+    }
+
+    const token = getAdminCookieFromRequest(request);
+    const authenticated = await verifyAdminSessionToken(token, creds);
+    return NextResponse.json({
+      authenticated,
+      configured: true,
+      needsSetup: false,
+      source: creds.source,
+    });
+  } catch (error) {
+    return handleApiError("GET /api/auth/admin", error, 500, "Failed to verify session.");
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const rateLimit = checkAccountRateLimit("admin_login", {
+      windowMs: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MS || 60000),
+      maxRequests: Number(process.env.RATE_LIMIT_AUTH_MAX || 8),
+    });
+    if (!rateLimit.allowed && rateLimit.response) {
+      return rateLimit.response;
+    }
+
+    const creds = await getAdminCredentials();
+    if (!creds) {
+      return NextResponse.json(
+        { error: "No admin password is set yet. Please create one first." },
+        { status: 400 }
+      );
+    }
+
+    const rawBody = await request.json();
+    const validation = validateRequestBody(AdminLoginSchema, rawBody);
+    if (!validation.success) {
+      return validation.response;
+    }
+
+    const valid = await verifyPasswordAgainstCredentials(validation.data.password, creds);
+    if (!valid) {
+      return NextResponse.json({ error: "Invalid admin password." }, { status: 401 });
+    }
+
+    const token = await createAdminSessionToken(creds);
+    const response = NextResponse.json({ authenticated: true, source: creds.source });
+    setAdminCookie(response, token);
+    return response;
+  } catch (error) {
+    return handleApiError("POST /api/auth/admin", error, 500, "Failed to sign in.");
+  }
+}
+
+/**
+ * PUT handles:
+ * 1. First-time admin password setup (only when no password is configured yet)
+ * 2. Changing the admin password (only when signed in + current password matches)
+ */
+export async function PUT(request: Request) {
+  try {
+    const rateLimit = checkAccountRateLimit("admin_password_update", {
+      windowMs: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MS || 60000),
+      maxRequests: Number(process.env.RATE_LIMIT_AUTH_MAX || 8),
+    });
+    if (!rateLimit.allowed && rateLimit.response) {
+      return rateLimit.response;
+    }
+
+    const rawBody = await request.json();
+    const existingCreds = await getAdminCredentials();
+
+    // Case 1: First-time setup (no password set in DB or env)
+    if (!existingCreds) {
+      const validation = validateRequestBody(AdminSetupSchema, rawBody);
+      if (!validation.success) {
+        return validation.response;
+      }
+
+      const newCreds = await saveAdminPasswordToDB(validation.data.password);
+      const token = await createAdminSessionToken(newCreds);
+      const response = NextResponse.json({
+        authenticated: true,
+        configured: true,
+        source: "db",
+      });
+      setAdminCookie(response, token);
+      return response;
+    }
+
+    // Case 2: Password already exists — must be authenticated and provide current password
+    const token = getAdminCookieFromRequest(request);
+    const authenticated = await verifyAdminSessionToken(token, existingCreds);
+    if (!authenticated) {
+      return NextResponse.json(
+        { error: "Unauthorized. Sign in before changing the admin password." },
+        { status: 401 }
+      );
+    }
+
+    const validation = validateRequestBody(AdminChangePasswordSchema, rawBody);
+    if (!validation.success) {
+      return validation.response;
+    }
+
+    const currentMatches = await verifyPasswordAgainstCredentials(
+      validation.data.currentPassword,
+      existingCreds
+    );
+    if (!currentMatches) {
+      return NextResponse.json({ error: "Current password is incorrect." }, { status: 401 });
+    }
+
+    const newCreds = await saveAdminPasswordToDB(validation.data.newPassword);
+    const newToken = await createAdminSessionToken(newCreds);
+    const response = NextResponse.json({
+      authenticated: true,
+      updated: true,
+      source: "db",
+    });
+    setAdminCookie(response, newToken);
+    return response;
+  } catch (error) {
+    return handleApiError("PUT /api/auth/admin", error, 500, "Failed to update admin password.");
+  }
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ authenticated: false });
+  clearAdminCookie(response);
+  return response;
+}

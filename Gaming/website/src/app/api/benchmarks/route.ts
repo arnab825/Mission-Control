@@ -6,12 +6,15 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
+    const fresh = searchParams.get("fresh") === "1";
 
-    const edgeCacheHeaders = {
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-      "CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-      "Vercel-CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-    };
+    const edgeCacheHeaders: Record<string, string> = fresh
+      ? { "Cache-Control": "no-store" }
+      : {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        "CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        "Vercel-CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+      };
 
     if (id) {
       const cleanId = id.trim().slice(0, 100);

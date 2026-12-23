@@ -429,3 +429,125 @@ export const NodeSyncSchema = z
     installations: z.array(NodeSyncInstallationSchema).max(5000),
   })
   .passthrough();
+
+// ── Admin Auth & Benchmark Management Schemas ────────────────────────────────
+export const AdminLoginSchema = z
+  .object({
+    password: z.string().min(1, "Password is required").max(256, "Password too long"),
+  })
+  .strict();
+
+export const AdminSetupSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(256, "Password too long"),
+    confirmPassword: z.string().min(1, "Please confirm your password").max(256),
+  })
+  .strict()
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export const AdminChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required").max(256),
+    newPassword: z
+      .string()
+      .min(8, "New password must be at least 8 characters")
+      .max(256, "Password too long"),
+    confirmPassword: z.string().min(1, "Please confirm your new password").max(256),
+  })
+  .strict()
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export const BenchmarkGenerateOverviewSchema = z
+  .object({
+    name: z.string().trim().min(1, "Game name is required").max(150),
+    publisher: z.string().trim().max(150).optional().default(""),
+    genre: z.string().trim().max(100).optional().default(""),
+    releaseYear: z.string().trim().max(40).optional().default(""),
+  })
+  .strict();
+
+const BenchmarkMechanicSchema = z
+  .object({
+    name: z.string().trim().min(1, "Mechanic name is required").max(100),
+    desc: z.string().trim().min(1, "Mechanic description is required").max(500),
+  })
+  .strict();
+
+const BenchmarkFeatureSchema = z
+  .object({
+    name: z.string().trim().min(1, "Feature name is required").max(100),
+    desc: z.string().trim().min(1, "Feature description is required").max(500),
+    active: z.boolean().default(true),
+  })
+  .strict();
+
+const BenchmarkScreenshotSchema = z
+  .object({
+    src: z.string().trim().min(1, "Screenshot URL or path is required").max(2000),
+    title: z.string().trim().min(1, "Screenshot title is required").max(120),
+    desc: z.string().trim().max(500).default(""),
+  })
+  .strict();
+
+export const BenchmarkUpsertSchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .min(2, "Slug ID must be at least 2 characters")
+      .max(80, "Slug ID too long")
+      .regex(/^[a-z0-9-]+$/, "Slug ID may only contain lowercase letters, numbers, and hyphens"),
+    name: z.string().trim().min(1, "Game name is required").max(150),
+    publisher: z.string().trim().min(1, "Publisher is required").max(150),
+    releaseYear: z.string().trim().max(50).default("2025"),
+    genre: z.string().trim().min(1, "Genre is required").max(100),
+    api: z.string().trim().min(1, "Graphics API is required").max(80),
+    score: z.coerce.number().min(0).max(100).default(90),
+    status: z.string().trim().max(60).default("VERIFIED BENCHMARK"),
+    preset: z.string().trim().max(120).default("Ultra / DLSS Quality"),
+    overview: z.string().trim().min(1, "Overview is required").max(1000),
+    coverImage: z.string().trim().max(2000).optional().default(""),
+    gameplayGif: z.string().trim().max(2000).optional().default(""),
+    dlssVersion: z.string().trim().max(60).optional().default("DLSS 4"),
+    aiVisionStatus: z.string().trim().max(120).optional().default(""),
+    storeRating: z.string().trim().max(60).optional().default(""),
+    keyTech: z.array(z.string().trim().min(1).max(60)).max(12).optional().default([]),
+    hidden: z.boolean().optional().default(false),
+    detailedOverview: z
+      .object({
+        story: z.string().trim().max(2500).default(""),
+        gameplayLoop: z.string().trim().max(2500).default(""),
+        keyMechanics: z.array(BenchmarkMechanicSchema).max(12).default([]),
+      })
+      .strict()
+      .default({ story: "", gameplayLoop: "", keyMechanics: [] }),
+    testedSpecs: z
+      .object({
+        gpu: z.string().trim().max(120).default("RTX 5050 Laptop GPU"),
+        resolution: z.string().trim().max(80).default("1080p (1920x1080)"),
+        avgFps: z.string().trim().max(40).default("60 FPS"),
+        vramUsed: z.string().trim().max(60).default("5.5 GB / 8.0 GB"),
+        latency: z.string().trim().max(40).default("12.0 ms"),
+        gpuLoad: z.string().trim().max(40).default("95%"),
+      })
+      .strict(),
+    presets: z
+      .object({
+        rtx40: z.string().trim().max(200).default("Ultra Ray Tracing + DLSS Quality"),
+        rtx30: z.string().trim().max(200).default("High Settings + DLSS Quality"),
+        gtx: z.string().trim().max(200).default("Medium Settings + FSR / Native 1080p"),
+      })
+      .strict(),
+    features: z.array(BenchmarkFeatureSchema).max(20).default([]),
+    screenshots: z.array(BenchmarkScreenshotSchema).max(20).default([]),
+  })
+  .strict();

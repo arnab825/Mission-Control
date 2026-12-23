@@ -61,6 +61,9 @@ export interface IBenchmark extends Document {
   // Key Tech Tags for summary display
   keyTech?: string[];
 
+  // Admin visibility toggle (keeps deleted seed entries from resurrecting)
+  hidden?: boolean;
+
   // Dynamic Community Rating Aggregates
   averageRating: number;
   totalRatings: number;
@@ -132,6 +135,7 @@ const BenchmarkSchema = new Schema<IBenchmark>(
     ],
 
     keyTech: { type: [String], default: [] },
+    hidden: { type: Boolean, default: false },
 
     averageRating: { type: Number, default: 4.9 },
     totalRatings: { type: Number, default: 0 },

@@ -55,18 +55,13 @@ export interface RatingStats {
 export async function ensureBenchmarksSeeded(): Promise<void> {
   if (isDbFailed()) return;
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) return;
 
     // Check existing benchmarks in database to ensure we do not overwrite database-first records
     const seedOps = Object.values(BENCHMARK_PROFILES).map((profile) => {
       const summary = TESTED_GAMES_LIST.find((g) => g.id === profile.id);
-      const {
-        dlssVersion,
-        preset,
-        presets,
-        features,
-        ...insertOnlyProfile
-      } = profile;
+      const { ...insertOnlyProfile } = profile;
 
       return BenchmarkModel.findOneAndUpdate(
         { id: profile.id },
@@ -76,17 +71,11 @@ export async function ensureBenchmarksSeeded(): Promise<void> {
             coverImage: summary?.coverImage || `/games/${profile.id}.webp`,
             gameplayGif: summary?.gameplayGif || summary?.coverImage,
             keyTech: summary?.keyTech || ["DirectX 12", "Reflex", "DLSS"],
+            hidden: false,
             averageRating: profile.score ? profile.score / 20 : 5.0,
             totalRatings: 0,
             recommendationRate: 100,
             avgReportedFps: parseInt(profile.testedSpecs?.avgFps || "60") || 60,
-          },
-          $set: {
-            dlssVersion: profile.dlssVersion,
-            preset: profile.preset,
-            presets: profile.presets,
-            features: profile.features,
-            ...(summary?.keyTech ? { keyTech: summary.keyTech } : {}),
           },
         },
         { upsert: true, returnDocument: "after" }
@@ -124,7 +113,13 @@ export async function getBenchmarksFromDB(): Promise<{
   }
 
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) {
+      return {
+        profiles: BENCHMARK_PROFILES,
+        testedGames: TESTED_GAMES_LIST,
+      };
+    }
     await ensureBenchmarksSeeded();
 
     const [dbProfiles, ratingsSummary] = await Promise.all([
@@ -157,8 +152,13 @@ export async function getBenchmarksFromDB(): Promise<{
     if (dbProfiles && dbProfiles.length > 0) {
       const profiles: Record<string, BenchmarkProfile> = {};
       const testedGames: TestedGameSummary[] = [];
+      const hiddenIds = new Set<string>();
 
       dbProfiles.forEach((doc: any) => {
+        if (doc.hidden) {
+          hiddenIds.add(doc.id);
+          return;
+        }
         const liveRating = ratingMap[doc.id] || {
           avg: doc.averageRating || 4.8,
           count: doc.totalRatings || 10,
@@ -213,7 +213,7 @@ export async function getBenchmarksFromDB(): Promise<{
 
       // Ensure any newly added fallback benchmark profiles are merged if not yet in MongoDB
       Object.values(BENCHMARK_PROFILES).forEach((fallbackProfile) => {
-        if (!profiles[fallbackProfile.id]) {
+        if (!profiles[fallbackProfile.id] && !hiddenIds.has(fallbackProfile.id)) {
           profiles[fallbackProfile.id] = fallbackProfile;
           const summary = TESTED_GAMES_LIST.find((g) => g.id === fallbackProfile.id) || {
             id: fallbackProfile.id,
@@ -266,7 +266,10 @@ export async function getBenchmarkByIdFromDB(id: string): Promise<BenchmarkProfi
   }
 
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) {
+      return getBenchmarkProfileById(id);
+    }
     const doc = await BenchmarkModel.findOne({ id }).lean();
     if (doc) {
       const stats = await getRatingSummary(id);
@@ -308,7 +311,8 @@ export async function getGameRatings(
   limit: number = 50
 ): Promise<GameRatingItem[]> {
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) return [];
     await ensureBenchmarksSeeded();
 
     const query: any = {};
@@ -345,8 +349,16 @@ export async function getGameRatings(
  * Computes rating summary statistics for a game or across all games.
  */
 export async function getRatingSummary(gameId?: string): Promise<RatingStats> {
+  const emptyStats: RatingStats = {
+    averageRating: 0,
+    totalRatings: 0,
+    recommendationRate: 100,
+    avgReportedFps: 0,
+    distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+  };
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) return emptyStats;
     const query: any = {};
     if (gameId && gameId !== "all") {
       query.gameId = gameId;
@@ -423,7 +435,8 @@ export async function createGameRating(ratingData: {
   recommend: boolean;
 }): Promise<GameRatingItem | null> {
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) return null;
 
     const doc = await GameRatingModel.create({
       ...ratingData,
@@ -473,7 +486,10 @@ export async function voteGameRating(
   voterId: string = "anonymous"
 ): Promise<{ success: boolean; upvotes: number }> {
   try {
-    await connectDB();
+    const conn = await connectDB();
+    if (!conn) {
+      return { success: false, upvotes: 0 };
+    }
 
     const existing = await GameRatingModel.findById(ratingId);
     if (!existing) {
