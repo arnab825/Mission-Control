@@ -466,6 +466,27 @@ export const AdminChangePasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const AdminResetRequestSchema = z
+  .object({
+    email: z.string().trim().email("Enter a valid email address").max(254),
+  })
+  .strict();
+
+export const AdminResetConfirmSchema = z
+  .object({
+    token: z.string().trim().min(32, "Invalid reset token").max(128),
+    newPassword: z
+      .string()
+      .min(8, "New password must be at least 8 characters")
+      .max(256, "Password too long"),
+    confirmPassword: z.string().min(1, "Please confirm your new password").max(256),
+  })
+  .strict()
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 export const BenchmarkGenerateOverviewSchema = z
   .object({
     name: z.string().trim().min(1, "Game name is required").max(150),

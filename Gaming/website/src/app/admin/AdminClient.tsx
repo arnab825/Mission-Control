@@ -23,6 +23,9 @@ import {
   X,
   Layers,
   Globe,
+  LayoutGrid,
+  List,
+  Rows3,
 } from "lucide-react";
 import BenchmarkEditorModal from "@/components/admin/BenchmarkEditorModal";
 import { AdminBenchmark, createEmptyBenchmark } from "@/components/admin/types";
@@ -65,10 +68,13 @@ function GoogleIcon() {
 
 export default function AdminClient() {
   const [authState, setAuthState] = useState<
-    "checking" | "setup" | "login" | "unconfigured" | "ready"
+    "checking" | "setup" | "login" | "forgot" | "reset" | "unconfigured" | "ready"
   >("checking");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetToken, setResetToken] = useState("");
+  const [resetNotice, setResetNotice] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
@@ -86,6 +92,8 @@ export default function AdminClient() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState<"all" | "visible" | "hidden">("all");
+  const [viewMode, setViewMode] = useState<"table" | "cards" | "compact">("table");
+  const [sortBy, setSortBy] = useState<"updated" | "score" | "fps" | "name">("updated");
   const [editing, setEditing] = useState<{ item: AdminBenchmark; isNew: boolean } | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -120,8 +128,26 @@ export default function AdminClient() {
   }, []);
 
   useEffect(() => {
+    try {
+      const savedView = window.localStorage.getItem("mc_admin_view_mode");
+      if (savedView === "table" || savedView === "cards" || savedView === "compact") {
+        setViewMode(savedView);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     const params = new URLSearchParams(window.location.search);
     const oauthError = params.get("oauth_error");
+    const urlResetToken = params.get("reset_token");
+
+    if (urlResetToken) {
+      setResetToken(urlResetToken);
+      setAuthState("reset");
+      window.history.replaceState({}, "", "/admin");
+      return;
+    }
+
     if (oauthError) {
       setLoginError(OAUTH_ERROR_MESSAGES[oauthError] || "Google sign-in failed.");
       window.history.replaceState({}, "", "/admin");
@@ -177,6 +203,73 @@ export default function AdminClient() {
     await fetch("/api/auth/admin", { method: "DELETE" });
     setBenchmarks([]);
     setAuthState("login");
+  };
+
+  const handleRequestReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    setResetNotice("");
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/auth/admin/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data?.error || "Failed to send reset link.");
+        return;
+      }
+      setResetNotice(
+        data?.message || "If that email is registered as an admin, a reset link has been sent."
+      );
+      setResetEmail("");
+    } catch {
+      setLoginError("Network error. Please try again.");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleConfirmReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    if (password.length < 8) {
+      setLoginError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setLoginError("Passwords do not match.");
+      return;
+    }
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/auth/admin/reset", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: resetToken,
+          newPassword: password,
+          confirmPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data?.error || "Failed to reset password.");
+        return;
+      }
+      setPassword("");
+      setConfirmPassword("");
+      setResetToken("");
+      setAuthState("ready");
+      showToast("ok", "Password reset successfully. You are now signed in.");
+      await loadBenchmarks();
+    } catch {
+      setLoginError("Network error. Please try again.");
+    } finally {
+      setLoggingIn(false);
+    }
   };
 
   const handleSetupPassword = async (e: React.FormEvent) => {
@@ -331,19 +424,39 @@ export default function AdminClient() {
     setEditing({ item: copy, isNew: true });
   };
 
-  const filtered = benchmarks.filter((b) => {
-    if (visibilityFilter === "visible" && b.hidden) return false;
-    if (visibilityFilter === "hidden" && !b.hidden) return false;
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      b.name.toLowerCase().includes(q) ||
-      b.id.toLowerCase().includes(q) ||
-      b.publisher.toLowerCase().includes(q) ||
-      b.genre.toLowerCase().includes(q) ||
-      b.api.toLowerCase().includes(q)
-    );
-  });
+  const handleViewChange = (mode: "table" | "cards" | "compact") => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem("mc_admin_view_mode", mode);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const filtered = benchmarks
+    .filter((b) => {
+      if (visibilityFilter === "visible" && b.hidden) return false;
+      if (visibilityFilter === "hidden" && !b.hidden) return false;
+      const q = search.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        b.name.toLowerCase().includes(q) ||
+        b.id.toLowerCase().includes(q) ||
+        b.publisher.toLowerCase().includes(q) ||
+        b.genre.toLowerCase().includes(q) ||
+        b.api.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === "score") return (b.score ?? 0) - (a.score ?? 0);
+      if (sortBy === "fps") {
+        const fpsA = parseInt(a.testedSpecs?.avgFps || "0", 10) || 0;
+        const fpsB = parseInt(b.testedSpecs?.avgFps || "0", 10) || 0;
+        return fpsB - fpsA;
+      }
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+    });
 
   const inputClass =
     "w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-neon-green/60 focus:bg-black/60 focus:outline-none focus:ring-2 focus:ring-neon-green/15";
@@ -378,27 +491,103 @@ export default function AdminClient() {
     );
   }
 
-  if (authState === "setup" || authState === "login") {
+  if (authState === "forgot") {
+    return (
+      <div className="mx-auto flex min-h-[82vh] max-w-[420px] items-center justify-center px-4 pt-24 pb-16">
+        <div className="w-full rounded-2xl border border-white/10 bg-[#0e0f12]/90 p-8 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+          <div className="mb-7 text-center">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-neon-green/25 bg-neon-green/10">
+              <KeyRound className="h-5 w-5 text-neon-green" />
+            </div>
+            <h1 className="text-xl font-semibold tracking-tight text-white">Reset Password</h1>
+            <p className="mt-1.5 text-sm text-zinc-400">
+              Enter your admin email to receive a 15-minute reset link.
+            </p>
+          </div>
+
+          {loginError && (
+            <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-red-300">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{loginError}</span>
+            </div>
+          )}
+
+          {resetNotice && (
+            <div className="mb-5 flex items-start gap-2 rounded-xl border border-neon-green/25 bg-neon-green/10 px-3.5 py-2.5 text-xs leading-relaxed text-neon-green">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{resetNotice}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleRequestReset} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">Admin Email</label>
+              <input
+                type="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                required
+                autoFocus
+                placeholder="you@example.com"
+                className={inputClass}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-green px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-neon-yellow disabled:opacity-60"
+            >
+              {loggingIn && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loggingIn ? "Sending..." : "Send Reset Link"}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLoginError("");
+              setResetNotice("");
+              setAuthState("login");
+            }}
+            className="mt-5 w-full text-center text-xs font-medium text-zinc-400 transition hover:text-white"
+          >
+            ← Back to Sign In
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (authState === "setup" || authState === "login" || authState === "reset") {
     const isSetup = authState === "setup";
+    const isReset = authState === "reset";
+    const isNewPwMode = isSetup || isReset;
     return (
       <div className="mx-auto flex min-h-[82vh] max-w-[420px] items-center justify-center px-4 pt-24 pb-16">
         <div className="w-full rounded-2xl border border-white/10 bg-[#0e0f12]/90 p-8 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl">
           {/* Card Header */}
           <div className="mb-7 text-center">
             <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-neon-green/25 bg-neon-green/10">
-              {isSetup ? (
+              {isNewPwMode ? (
                 <KeyRound className="h-5 w-5 text-neon-green" />
               ) : (
                 <Lock className="h-5 w-5 text-neon-green" />
               )}
             </div>
             <h1 className="text-xl font-semibold tracking-tight text-white">
-              {isSetup ? "Create Admin Password" : "Admin Sign In"}
+              {isReset
+                ? "Set New Password"
+                : isSetup
+                  ? "Create Admin Password"
+                  : "Admin Sign In"}
             </h1>
             <p className="mt-1.5 text-sm text-zinc-400">
-              {isSetup
-                ? "Set a password to manage Mission Control benchmarks."
-                : "Sign in to manage benchmarks and website data."}
+              {isReset
+                ? "Choose a new password for your admin account."
+                : isSetup
+                  ? "Set a password to manage Mission Control benchmarks."
+                  : "Sign in to manage benchmarks and website data."}
             </p>
           </div>
 
@@ -410,20 +599,40 @@ export default function AdminClient() {
           )}
 
           {/* Password Form */}
-          <form onSubmit={isSetup ? handleSetupPassword : handleLogin} className="space-y-4">
+          <form
+            onSubmit={
+              isReset ? handleConfirmReset : isSetup ? handleSetupPassword : handleLogin
+            }
+            className="space-y-4"
+          >
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
-                {isSetup ? "New Password" : "Password"}
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-medium text-zinc-300">
+                  {isNewPwMode ? "New Password" : "Password"}
+                </label>
+                {!isNewPwMode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginError("");
+                      setResetNotice("");
+                      setAuthState("forgot");
+                    }}
+                    className="text-xs font-medium text-zinc-400 transition hover:text-neon-green"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  minLength={isSetup ? 8 : 1}
+                  minLength={isNewPwMode ? 8 : 1}
                   autoFocus
-                  placeholder={isSetup ? "At least 8 characters" : "Enter your password"}
+                  placeholder={isNewPwMode ? "At least 8 characters" : "Enter your password"}
                   className={`${inputClass} pr-10`}
                 />
                 <button
@@ -437,7 +646,7 @@ export default function AdminClient() {
               </div>
             </div>
 
-            {isSetup && (
+            {isNewPwMode && (
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Confirm Password
@@ -465,32 +674,38 @@ export default function AdminClient() {
                 <ShieldCheck className="h-4 w-4" />
               )}
               {loggingIn
-                ? isSetup
+                ? isNewPwMode
                   ? "Saving..."
                   : "Signing in..."
-                : isSetup
-                  ? "Set Password & Continue"
-                  : "Sign In"}
+                : isReset
+                  ? "Reset Password & Sign In"
+                  : isSetup
+                    ? "Set Password & Continue"
+                    : "Sign In"}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-white/10" />
-            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-              or
-            </span>
-            <div className="h-px flex-1 bg-white/10" />
-          </div>
+          {!isReset && (
+            <>
+              {/* Divider */}
+              <div className="my-5 flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/10" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                  or
+                </span>
+                <div className="h-px flex-1 bg-white/10" />
+              </div>
 
-          {/* Google OAuth Button */}
-          <a
-            href="/api/auth/admin/google"
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/[0.08]"
-          >
-            <GoogleIcon />
-            Sign in with Google
-          </a>
+              {/* Google OAuth Button */}
+              <a
+                href="/api/auth/admin/google"
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/[0.08]"
+              >
+                <GoogleIcon />
+                Sign in with Google
+              </a>
+            </>
+          )}
         </div>
       </div>
     );
@@ -604,9 +819,9 @@ export default function AdminClient() {
         </div>
       </div>
 
-      {/* Search & Filter */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-sm">
+      {/* Search, Filter, Sort & View Switcher */}
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex-1 lg:max-w-sm">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             value={search}
@@ -615,40 +830,271 @@ export default function AdminClient() {
             className="w-full rounded-xl border border-white/10 bg-[#0e0f12]/90 py-2 pr-3.5 pl-10 text-sm text-white placeholder:text-zinc-500 transition focus:border-neon-green/60 focus:outline-none"
           />
         </div>
-        <div className="inline-flex gap-1 rounded-xl border border-white/10 bg-[#0e0f12]/90 p-1">
-          {(["all", "visible", "hidden"] as const).map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              onClick={() => setVisibilityFilter(filter)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize transition ${
-                visibilityFilter === filter
-                  ? "bg-white/10 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as "updated" | "score" | "fps" | "name")}
+            aria-label="Sort benchmarks"
+            className="rounded-xl border border-white/10 bg-[#0e0f12]/90 px-3 py-2 text-xs font-medium text-zinc-200 focus:border-neon-green/60 focus:outline-none"
+          >
+            <option value="updated">Sort: Recently Updated</option>
+            <option value="score">Sort: Highest Score</option>
+            <option value="fps">Sort: Highest FPS</option>
+            <option value="name">Sort: Name (A–Z)</option>
+          </select>
+
+          <div className="inline-flex gap-1 rounded-xl border border-white/10 bg-[#0e0f12]/90 p-1">
+            {(["all", "visible", "hidden"] as const).map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                onClick={() => setVisibilityFilter(filter)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition ${
+                  visibilityFilter === filter
+                    ? "bg-white/10 text-white"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="inline-flex gap-1 rounded-xl border border-white/10 bg-[#0e0f12]/90 p-1"
+            role="group"
+            aria-label="View mode"
+          >
+            {(
+              [
+                { id: "table", label: "Table", icon: List },
+                { id: "cards", label: "Cards", icon: LayoutGrid },
+                { id: "compact", label: "Compact", icon: Rows3 },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleViewChange(id)}
+                title={`${label} view`}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                  viewMode === id
+                    ? "bg-neon-green/15 text-neon-green"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-xl">
-        {loading && benchmarks.length === 0 ? (
-          <div className="flex items-center justify-center py-20 text-sm text-zinc-400">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-neon-green" />
-            Loading benchmarks...
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <Gamepad2 className="mb-2 h-8 w-8 text-zinc-600" />
-            <p className="text-sm font-medium text-zinc-300">No benchmarks found</p>
-            <p className="mt-1 text-xs text-zinc-500">
-              Try clearing your filter or add a new benchmark.
-            </p>
-          </div>
-        ) : (
+      {/* Benchmarks View */}
+      {loading && benchmarks.length === 0 ? (
+        <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#0e0f12]/90 py-20 text-sm text-zinc-400">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-neon-green" />
+          Loading benchmarks...
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#0e0f12]/90 py-20 text-center">
+          <Gamepad2 className="mb-2 h-8 w-8 text-zinc-600" />
+          <p className="text-sm font-medium text-zinc-300">No benchmarks found</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Try clearing your filter or add a new benchmark.
+          </p>
+        </div>
+      ) : viewMode === "cards" ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className={`group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-lg transition hover:border-white/20 ${
+                item.hidden ? "opacity-65" : ""
+              }`}
+            >
+              <div className="relative h-40 w-full overflow-hidden bg-black/50">
+                {item.coverImage ? (
+                  <img
+                    src={item.coverImage}
+                    alt={item.name}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-zinc-600">
+                    <Gamepad2 className="h-8 w-8" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f12] via-transparent to-black/30" />
+                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md ${
+                      item.hidden
+                        ? "border border-white/15 bg-black/60 text-zinc-300"
+                        : "border border-neon-green/35 bg-black/60 text-neon-green"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        item.hidden ? "bg-zinc-400" : "bg-neon-green"
+                      }`}
+                    />
+                    {item.hidden ? "Hidden" : "Live"}
+                  </span>
+                </div>
+                <span className="absolute top-3 right-3 rounded-lg border border-white/15 bg-black/70 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-md">
+                  {item.score}
+                </span>
+              </div>
+
+              <div className="flex flex-1 flex-col p-4">
+                <p className="truncate text-base font-semibold text-white">{item.name}</p>
+                <p className="mt-0.5 truncate text-xs text-zinc-500">
+                  {item.publisher} · {item.api}
+                </p>
+                <p className="mt-2 truncate text-xs text-zinc-400">{item.genre}</p>
+
+                <div className="mt-3.5 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.06] bg-black/30 p-2.5 text-center">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-500">FPS</p>
+                    <p className="mt-0.5 text-xs font-semibold text-neon-green">
+                      {item.testedSpecs?.avgFps || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-500">VRAM</p>
+                    <p className="mt-0.5 truncate text-xs font-medium text-zinc-200">
+                      {(item.testedSpecs?.vramUsed || "—").split("/")[0].trim()}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-500">Latency</p>
+                    <p className="mt-0.5 text-xs font-medium text-zinc-200">
+                      {item.testedSpecs?.latency || "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ item, isNew: false })}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-neon-green/15 hover:text-neon-green"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicate(item)}
+                      className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                      title="Duplicate"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => handleToggleHidden(item)}
+                      className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-neon-green disabled:opacity-50"
+                      title={item.hidden ? "Show on site" : "Hide from site"}
+                    >
+                      {item.hidden ? (
+                        <Eye className="h-3.5 w-3.5" />
+                      ) : (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => handleDelete(item)}
+                      className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                      title={item.isSeeded ? "Hide built-in benchmark" : "Delete"}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : viewMode === "compact" ? (
+        <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs transition hover:bg-white/[0.025] ${
+                item.hidden ? "opacity-60" : ""
+              }`}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${
+                    item.hidden ? "bg-zinc-500" : "bg-neon-green"
+                  }`}
+                  title={item.hidden ? "Hidden" : "Live"}
+                />
+                <span className="truncate font-medium text-white">{item.name}</span>
+                <span className="hidden truncate text-zinc-500 md:inline">{item.id}</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="hidden w-28 truncate text-zinc-400 sm:inline">{item.api}</span>
+                <span className="w-16 text-right font-medium text-neon-green">
+                  {item.testedSpecs?.avgFps || "—"}
+                </span>
+                <span className="w-9 rounded-md border border-white/10 bg-white/[0.04] py-0.5 text-center font-semibold text-white">
+                  {item.score}
+                </span>
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ item, isNew: false })}
+                    className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
+                    title="Edit"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDuplicate(item)}
+                    className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
+                    title="Duplicate"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => handleToggleHidden(item)}
+                    className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-neon-green disabled:opacity-50"
+                    title={item.hidden ? "Show on site" : "Hide from site"}
+                  >
+                    {item.hidden ? (
+                      <Eye className="h-3.5 w-3.5" />
+                    ) : (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => handleDelete(item)}
+                    className="rounded-md p-1.5 text-zinc-400 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                    title={item.isSeeded ? "Hide built-in benchmark" : "Delete"}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-white/10 bg-black/20 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
@@ -772,8 +1218,8 @@ export default function AdminClient() {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {editing && (
         <BenchmarkEditorModal
