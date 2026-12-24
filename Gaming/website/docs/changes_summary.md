@@ -10,7 +10,28 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.1 (Latest) — Offline Library Access, Until Dawn Benchmark & Homepage Performance
+## 🌟 Version v4.2.2 (Latest) — Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API
+
+### 🛠️ Key Highlights
+1. **Implemented full Wine & Proton compatibility manager with runner discovery (GE-Proton, Proton Experimental, Proton 9, Wine-GE, System Wine), isolated WINEPREFIX sandboxes, DXVK/VKD3D-Proton flags, launch log diagnostics, and WineProtonModal UI**
+2. **Wired switch_wine_runner agentic tool and WebSocket handlers (get_wine_state, configure_wine_runner, configure_wine_game, create_wine_prefix, launch_wine_game, diagnose_wine_log)**
+3. **Added website Admin Dashboard UI, benchmark management, authentication reset API routes, MongoDB integration, and support chat API route**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A[Developer Push / Publish Pipeline] --> B[Version Stamping & AI Changelog Enforcer]
+    B --> C[Mission Control System Core]
+    C --> D[Website Documentation & Real-Time Sync]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.1 — Offline Library Access, Until Dawn Benchmark & Homepage Performance
 
 ### 🛠️ Key Highlights
 1. **Added SafeClerkProvider and offline auth fallback so the app and game library work without internet**

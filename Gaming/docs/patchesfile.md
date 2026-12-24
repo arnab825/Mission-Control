@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-24 — v4.2.2: Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API
+
+- Implemented full Wine & Proton compatibility manager with runner discovery (GE-Proton, Proton Experimental, Proton 9, Wine-GE, System Wine), isolated WINEPREFIX sandboxes, DXVK/VKD3D-Proton flags, launch log diagnostics, and WineProtonModal UI
+- Wired switch_wine_runner agentic tool and WebSocket handlers (get_wine_state, configure_wine_runner, configure_wine_game, create_wine_prefix, launch_wine_game, diagnose_wine_log)
+- Added website Admin Dashboard UI, benchmark management, authentication reset API routes, MongoDB integration, and support chat API route
+
 ### Patch: 2026-12-22 — v4.2.1: Offline Library Access, Until Dawn Benchmark & Homepage Performance
 
 - Added SafeClerkProvider and offline auth fallback so the app and game library work without internet
