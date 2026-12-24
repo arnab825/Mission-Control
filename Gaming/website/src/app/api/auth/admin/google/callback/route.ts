@@ -3,7 +3,6 @@ import {
   createAdminSessionToken,
   getAdminCredentials,
   safeEqual,
-  saveAdminProfileToDB,
   setAdminCookie,
 } from "@/lib/admin-auth";
 
@@ -125,16 +124,8 @@ export async function GET(request: Request) {
       method: "google" as const,
     };
 
-    try {
-      await saveAdminProfileToDB({
-        name: googleProfile.name,
-        email: googleProfile.email,
-        avatarUrl: googleProfile.avatarUrl,
-      });
-    } catch {
-      // Non-fatal: still sign the user in with the Google session profile
-    }
-
+    // Store Google user profile strictly in their own signed session cookie
+    // so separate Google admins never overwrite or leak each other's credentials.
     const sessionToken = await createAdminSessionToken(creds, googleProfile);
     const response = NextResponse.redirect(`${origin}/admin`);
     response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });

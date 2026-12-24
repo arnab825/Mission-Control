@@ -50,13 +50,23 @@ export async function GET(request: Request) {
     const session = await getAdminSession(token, creds);
     let profile = null;
     if (session.valid) {
-      const stored = await getStoredAdminProfile(session.profile?.method || "password");
-      profile = {
-        name: session.profile?.method === "google" ? session.profile.name : stored.name,
-        email: session.profile?.email || stored.email,
-        avatarUrl: session.profile?.avatarUrl || stored.avatarUrl,
-        method: session.profile?.method || "password",
-      };
+      if (session.profile?.method === "google") {
+        // Keep Google sessions strictly isolated to their own signed profile claims.
+        profile = {
+          name: session.profile.name,
+          email: session.profile.email,
+          avatarUrl: session.profile.avatarUrl,
+          method: "google" as const,
+        };
+      } else {
+        const stored = await getStoredAdminProfile("password");
+        profile = {
+          name: stored.name,
+          email: stored.email,
+          avatarUrl: stored.avatarUrl,
+          method: "password" as const,
+        };
+      }
     }
     return NextResponse.json({
       authenticated: session.valid,
@@ -201,8 +211,16 @@ export async function PATCH(request: Request) {
 
     const existingToken = getAdminCookieFromRequest(request);
     const session = await getAdminSession(existingToken, creds);
-    const saved = await saveAdminProfileToDB(validation.data);
-    const profile = { ...saved, method: session.profile?.method || "password" };
+    const method = session.profile?.method || "password";
+    const profile =
+      method === "google"
+        ? {
+            name: validation.data.name.trim(),
+            email: validation.data.email.trim().toLowerCase(),
+            avatarUrl: validation.data.avatarUrl.trim() || undefined,
+            method: "google" as const,
+          }
+        : { ...(await saveAdminProfileToDB(validation.data)), method: "password" as const };
 
     const token = await createAdminSessionToken(creds, profile);
     const response = NextResponse.json({ profile });
