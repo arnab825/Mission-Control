@@ -23,6 +23,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    const googleEnabled = Boolean(
+      process.env.GOOGLE_CLIENT_ID?.trim() &&
+        process.env.GOOGLE_CLIENT_SECRET?.trim() &&
+        process.env.ADMIN_ALLOWED_EMAILS?.trim()
+    );
     const creds = await getAdminCredentials();
     if (!creds) {
       const conn = await connectDB();
@@ -32,6 +37,7 @@ export async function GET(request: Request) {
         needsSetup: Boolean(conn),
         dbUnavailable: !conn,
         dbErrorKind: conn ? null : getLastDbErrorKind(),
+        googleEnabled,
       });
     }
 
@@ -42,6 +48,7 @@ export async function GET(request: Request) {
       configured: true,
       needsSetup: false,
       source: creds.source,
+      googleEnabled,
     });
   } catch (error) {
     return handleApiError("GET /api/auth/admin", error, 500, "Failed to verify session.");

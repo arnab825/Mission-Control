@@ -21,16 +21,58 @@ import {
   AlertCircle,
   KeyRound,
   X,
+  Layers,
+  Globe,
 } from "lucide-react";
 import BenchmarkEditorModal from "@/components/admin/BenchmarkEditorModal";
 import { AdminBenchmark, createEmptyBenchmark } from "@/components/admin/types";
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  not_configured:
+    "Google sign-in is not configured yet. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and ADMIN_ALLOWED_EMAILS in your server environment variables.",
+  no_allowlist:
+    "Set ADMIN_ALLOWED_EMAILS (comma-separated) in your environment variables before using Google sign-in.",
+  not_authorized: "That Google account is not in ADMIN_ALLOWED_EMAILS.",
+  unverified_email: "Your Google account email is not verified.",
+  cancelled: "Google sign-in was cancelled.",
+  invalid_state: "Google sign-in session expired. Please try again.",
+  setup_required: "Create your admin password first, then link/use Google sign-in.",
+  token_exchange_failed: "Could not complete Google authentication. Please try again.",
+  userinfo_failed: "Could not read your Google profile. Please try again.",
+  server_error: "Something went wrong during Google sign-in. Please try again.",
+};
+
+function GoogleIcon() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
 
 export default function AdminClient() {
   const [authState, setAuthState] = useState<
     "checking" | "setup" | "login" | "unconfigured" | "ready"
   >("checking");
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -81,10 +123,18 @@ export default function AdminClient() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("oauth_error");
+    if (oauthError) {
+      setLoginError(OAUTH_ERROR_MESSAGES[oauthError] || "Google sign-in failed.");
+      window.history.replaceState({}, "", "/admin");
+    }
+
     (async () => {
       try {
         const res = await fetch("/api/auth/admin", { cache: "no-store" });
         const data = await res.json();
+        setGoogleEnabled(Boolean(data.googleEnabled));
         if (data.dbUnavailable) {
           setDbErrorKind(data.dbErrorKind || null);
           setAuthState("unconfigured");
@@ -299,9 +349,12 @@ export default function AdminClient() {
     );
   });
 
+  const inputClass =
+    "w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-neon-green/60 focus:bg-black/60 focus:outline-none focus:ring-2 focus:ring-neon-green/15";
+
   if (authState === "checking") {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center">
+      <div className="flex min-h-[75vh] items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-neon-green" />
       </div>
     );
@@ -317,128 +370,144 @@ export default function AdminClient() {
             ? "Connection to MongoDB timed out. Check Atlas Network Access (allow 0.0.0.0/0) and cluster status."
             : "Could not reach MongoDB. Check MONGODB_URI and Atlas Network Access.";
     return (
-      <div className="mx-auto flex min-h-[70vh] max-w-md items-center justify-center px-4">
-        <div className="w-full rounded-2xl border border-amber-500/30 bg-graphite p-6 text-center">
-          <AlertCircle className="mx-auto mb-3 h-8 w-8 text-amber-400" />
-          <h1 className="text-lg font-bold text-white">Database Unavailable</h1>
-          <p className="mt-2 text-sm text-zinc-400">{dbHint}</p>
+      <div className="mx-auto flex min-h-[75vh] max-w-md items-center justify-center px-4 pt-20 pb-12">
+        <div className="w-full rounded-2xl border border-amber-500/25 bg-graphite/90 p-7 text-center shadow-2xl backdrop-blur-md">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/10">
+            <AlertCircle className="h-6 w-6 text-amber-400" />
+          </div>
+          <h1 className="text-lg font-semibold text-white">Database Unavailable</h1>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-400">{dbHint}</p>
         </div>
       </div>
     );
   }
 
-  if (authState === "setup") {
+  if (authState === "setup" || authState === "login") {
+    const isSetup = authState === "setup";
     return (
-      <div className="mx-auto flex min-h-[75vh] max-w-md items-center justify-center px-4">
-        <form
-          onSubmit={handleSetupPassword}
-          className="w-full rounded-2xl border border-white/10 bg-graphite p-7 shadow-2xl"
-        >
-          <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-neon-green/30 bg-neon-green/10">
-              <KeyRound className="h-5 w-5 text-neon-green" />
+      <div className="mx-auto flex min-h-[82vh] max-w-[420px] items-center justify-center px-4 pt-24 pb-16">
+        <div className="w-full rounded-2xl border border-white/10 bg-[#0e0f12]/90 p-8 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+          {/* Card Header */}
+          <div className="mb-7 text-center">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-neon-green/25 bg-neon-green/10">
+              {isSetup ? (
+                <KeyRound className="h-5 w-5 text-neon-green" />
+              ) : (
+                <Lock className="h-5 w-5 text-neon-green" />
+              )}
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-white">Create Admin Password</h1>
-              <p className="text-xs text-zinc-400">First-time setup · stored securely hashed</p>
-            </div>
+            <h1 className="text-xl font-semibold tracking-tight text-white">
+              {isSetup ? "Create Admin Password" : "Admin Sign In"}
+            </h1>
+            <p className="mt-1.5 text-sm text-zinc-400">
+              {isSetup
+                ? "Set a password to manage Mission Control benchmarks."
+                : "Sign in to manage benchmarks and website data."}
+            </p>
           </div>
 
           {loginError && (
-            <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-              {loginError}
+            <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-red-300">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{loginError}</span>
             </div>
           )}
 
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            New Admin Password
-          </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={8}
-            autoFocus
-            placeholder="Minimum 8 characters"
-            className="mb-3.5 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
-          />
+          {/* Password Form */}
+          <form onSubmit={isSetup ? handleSetupPassword : handleLogin} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                {isSetup ? "New Password" : "Password"}
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={isSetup ? 8 : 1}
+                  autoFocus
+                  placeholder={isSetup ? "At least 8 characters" : "Enter your password"}
+                  className={`${inputClass} pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 transition hover:text-zinc-300"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Confirm Password
-          </label>
-          <input
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            minLength={8}
-            placeholder="Re-enter your password"
-            className="mb-4 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
-          />
-
-          <button
-            type="submit"
-            disabled={loggingIn}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neon-green px-4 py-2.5 text-sm font-bold text-black transition hover:bg-neon-yellow disabled:opacity-60"
-          >
-            {loggingIn ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <ShieldCheck className="h-4 w-4" />
+            {isSetup && (
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  Confirm Password
+                </label>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  placeholder="Re-enter your password"
+                  className={inputClass}
+                />
+              </div>
             )}
-            {loggingIn ? "Saving..." : "Set Password & Continue"}
-          </button>
-        </form>
-      </div>
-    );
-  }
 
-  if (authState === "login") {
-    return (
-      <div className="mx-auto flex min-h-[75vh] max-w-md items-center justify-center px-4">
-        <form
-          onSubmit={handleLogin}
-          className="w-full rounded-2xl border border-white/10 bg-graphite p-7 shadow-2xl"
-        >
-          <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-neon-green/30 bg-neon-green/10">
-              <Lock className="h-5 w-5 text-neon-green" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white">Admin Dashboard</h1>
-              <p className="text-xs text-zinc-400">Mission Control Benchmarks CMS</p>
-            </div>
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-green px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-neon-yellow disabled:opacity-60"
+            >
+              {loggingIn ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-4 w-4" />
+              )}
+              {loggingIn
+                ? isSetup
+                  ? "Saving..."
+                  : "Signing in..."
+                : isSetup
+                  ? "Set Password & Continue"
+                  : "Sign In"}
+            </button>
+          </form>
+
+          {/* Divider */}
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-white/10" />
+            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+              or
+            </span>
+            <div className="h-px flex-1 bg-white/10" />
           </div>
 
-          {loginError && (
-            <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-              {loginError}
-            </div>
-          )}
-
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Admin Password
-          </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoFocus
-            placeholder="Enter ADMIN_PASSWORD"
-            className="mb-4 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
-          />
-
-          <button
-            type="submit"
-            disabled={loggingIn}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neon-green px-4 py-2.5 text-sm font-bold text-black transition hover:bg-neon-yellow disabled:opacity-60"
+          {/* Google OAuth Button */}
+          <a
+            href="/api/auth/admin/google"
+            className={`flex w-full items-center justify-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
+              googleEnabled
+                ? "border-white/15 bg-white/[0.04] text-white hover:border-white/25 hover:bg-white/[0.08]"
+                : "border-white/10 bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:text-zinc-300"
+            }`}
           >
-            {loggingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-            {loggingIn ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
+            <GoogleIcon />
+            Sign in with Google
+          </a>
+
+          {!googleEnabled && (
+            <p className="mt-2.5 text-center text-[11px] text-zinc-500">
+              Requires <code className="text-zinc-400">GOOGLE_CLIENT_ID</code>,{" "}
+              <code className="text-zinc-400">GOOGLE_CLIENT_SECRET</code>, and{" "}
+              <code className="text-zinc-400">ADMIN_ALLOWED_EMAILS</code>.
+            </p>
+          )}
+        </div>
       </div>
     );
   }
@@ -446,12 +515,14 @@ export default function AdminClient() {
   return (
     <div className="mx-auto min-h-screen max-w-7xl px-4 pt-28 pb-16 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-5 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-neon-green/30 bg-neon-green/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-neon-green">
-            <ShieldCheck className="h-3 w-3" /> Admin Console
-          </div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">Benchmarks Manager</h1>
+          <p className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest text-neon-green">
+            <ShieldCheck className="h-3.5 w-3.5" /> Admin Console
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            Benchmarks Manager
+          </h1>
           <p className="mt-1 text-sm text-zinc-400">
             Create, edit, upload media, and generate AI overviews for tested games.
           </p>
@@ -461,24 +532,17 @@ export default function AdminClient() {
           <Link
             href="/games-tested"
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
           >
-            <ExternalLink className="h-3.5 w-3.5" /> View Live
+            <ExternalLink className="h-3.5 w-3.5" /> Live Site
           </Link>
           <button
             type="button"
             onClick={loadBenchmarks}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
-          </button>
-          <button
-            type="button"
-            onClick={() => setEditing({ item: createEmptyBenchmark(), isNew: true })}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-neon-green px-3.5 py-2 text-xs font-bold text-black transition hover:bg-neon-yellow"
-          >
-            <Plus className="h-3.5 w-3.5" /> New Benchmark
           </button>
           <button
             type="button"
@@ -486,16 +550,23 @@ export default function AdminClient() {
               setPasswordModalError("");
               setShowPasswordModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
           >
             <KeyRound className="h-3.5 w-3.5" /> Password
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:border-red-500/40 hover:text-red-300"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:border-red-500/30 hover:text-red-300"
           >
             <LogOut className="h-3.5 w-3.5" /> Sign Out
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing({ item: createEmptyBenchmark(), isNew: true })}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-neon-green px-4 py-2 text-xs font-semibold text-black transition hover:bg-neon-yellow"
+          >
+            <Plus className="h-3.5 w-3.5" /> New Benchmark
           </button>
         </div>
       </div>
@@ -503,10 +574,10 @@ export default function AdminClient() {
       {/* Toast */}
       {toast && (
         <div
-          className={`mb-5 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium ${
+          className={`mb-6 flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium ${
             toast.type === "ok"
-              ? "border-neon-green/30 bg-neon-green/10 text-neon-green"
-              : "border-red-500/30 bg-red-500/10 text-red-300"
+              ? "border-neon-green/25 bg-neon-green/10 text-neon-green"
+              : "border-red-500/25 bg-red-500/10 text-red-300"
           }`}
         >
           {toast.type === "ok" ? (
@@ -519,42 +590,57 @@ export default function AdminClient() {
       )}
 
       {/* Stats */}
-      <div className="mb-6 grid grid-cols-3 gap-3 sm:max-w-lg">
-        <div className="rounded-xl border border-white/10 bg-graphite p-3.5">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">Total</p>
-          <p className="mt-1 text-2xl font-bold text-white">{stats.total}</p>
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:max-w-xl">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#0e0f12]/90 p-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 text-zinc-300">
+            <Layers className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Total</p>
+            <p className="text-xl font-semibold text-white">{stats.total}</p>
+          </div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-graphite p-3.5">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">Visible</p>
-          <p className="mt-1 text-2xl font-bold text-neon-green">{stats.visible}</p>
+        <div className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#0e0f12]/90 p-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neon-green/10 text-neon-green">
+            <Globe className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Live</p>
+            <p className="text-xl font-semibold text-neon-green">{stats.visible}</p>
+          </div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-graphite p-3.5">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">Hidden</p>
-          <p className="mt-1 text-2xl font-bold text-zinc-400">{stats.hidden}</p>
+        <div className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#0e0f12]/90 p-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 text-zinc-400">
+            <EyeOff className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Hidden</p>
+            <p className="text-xl font-semibold text-zinc-300">{stats.hidden}</p>
+          </div>
         </div>
       </div>
 
       {/* Search & Filter */}
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search games, publisher, genre, API..."
-            className="w-full rounded-lg border border-white/10 bg-graphite py-2 pr-3 pl-9 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-[#0e0f12]/90 py-2 pr-3.5 pl-10 text-sm text-white placeholder:text-zinc-500 transition focus:border-neon-green/60 focus:outline-none"
           />
         </div>
-        <div className="flex gap-1.5 rounded-lg border border-white/10 bg-graphite p-1">
+        <div className="inline-flex gap-1 rounded-xl border border-white/10 bg-[#0e0f12]/90 p-1">
           {(["all", "visible", "hidden"] as const).map((filter) => (
             <button
               key={filter}
               type="button"
               onClick={() => setVisibilityFilter(filter)}
-              className={`rounded-md px-3 py-1 text-xs font-medium capitalize transition ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize transition ${
                 visibilityFilter === filter
-                  ? "bg-neon-green/15 text-neon-green"
-                  : "text-zinc-400 hover:text-white"
+                  ? "bg-white/10 text-white"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               {filter}
@@ -564,10 +650,10 @@ export default function AdminClient() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-graphite">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-xl">
         {loading && benchmarks.length === 0 ? (
-          <div className="flex items-center justify-center py-20 text-zinc-400">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-neon-green" />
+          <div className="flex items-center justify-center py-20 text-sm text-zinc-400">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-neon-green" />
             Loading benchmarks...
           </div>
         ) : filtered.length === 0 ? (
@@ -581,27 +667,27 @@ export default function AdminClient() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 bg-black/30 text-[11px] uppercase tracking-wider text-zinc-400">
+              <thead className="border-b border-white/10 bg-black/20 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 <tr>
-                  <th className="px-4 py-3">Game</th>
-                  <th className="px-4 py-3">API / Genre</th>
-                  <th className="px-4 py-3">Telemetry</th>
-                  <th className="px-4 py-3">Score</th>
-                  <th className="px-4 py-3">Visibility</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">Game</th>
+                  <th className="px-5 py-3.5">API / Genre</th>
+                  <th className="px-5 py-3.5">Telemetry</th>
+                  <th className="px-5 py-3.5">Score</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-white/[0.06]">
                 {filtered.map((item) => (
                   <tr
                     key={item.id}
-                    className={`transition hover:bg-white/[0.02] ${
+                    className={`transition hover:bg-white/[0.025] ${
                       item.hidden ? "opacity-60" : ""
                     }`}
                   >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-11 w-16 shrink-0 overflow-hidden rounded-md border border-white/10 bg-black/40">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3.5">
+                        <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/40">
                           {item.coverImage ? (
                             <img
                               src={item.coverImage}
@@ -615,18 +701,18 @@ export default function AdminClient() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-white">{item.name}</p>
+                          <p className="truncate font-medium text-white">{item.name}</p>
                           <p className="truncate text-xs text-zinc-500">
                             {item.id} · {item.publisher}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <p className="text-xs font-medium text-zinc-200">{item.api}</p>
                       <p className="text-xs text-zinc-500">{item.genre}</p>
                     </td>
-                    <td className="px-4 py-3 text-xs">
+                    <td className="px-5 py-3.5 text-xs">
                       <p className="font-medium text-neon-green">
                         {item.testedSpecs?.avgFps || "—"}
                       </p>
@@ -634,23 +720,28 @@ export default function AdminClient() {
                         {item.testedSpecs?.vramUsed || "—"} · {item.testedSpecs?.latency || "—"}
                       </p>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex rounded-md border border-white/10 bg-black/40 px-2 py-0.5 text-xs font-bold text-white">
+                    <td className="px-5 py-3.5">
+                      <span className="inline-flex rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold text-white">
                         {item.score}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                           item.hidden
-                            ? "border border-zinc-600/40 bg-zinc-800/50 text-zinc-400"
-                            : "border border-neon-green/30 bg-neon-green/10 text-neon-green"
+                            ? "border border-white/10 bg-white/[0.04] text-zinc-400"
+                            : "border border-neon-green/25 bg-neon-green/10 text-neon-green"
                         }`}
                       >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            item.hidden ? "bg-zinc-500" : "bg-neon-green"
+                          }`}
+                        />
                         {item.hidden ? "Hidden" : "Live"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
@@ -720,12 +811,12 @@ export default function AdminClient() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <form
             onSubmit={handleChangePassword}
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-graphite p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0e0f12] p-6 shadow-2xl"
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <KeyRound className="h-5 w-5 text-neon-green" />
-                <h2 className="text-base font-bold text-white">Change Admin Password</h2>
+                <h2 className="text-base font-semibold text-white">Change Admin Password</h2>
               </div>
               <button
                 type="button"
@@ -738,14 +829,14 @@ export default function AdminClient() {
             </div>
 
             {passwordModalError && (
-              <div className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              <div className="mb-4 rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
                 {passwordModalError}
               </div>
             )}
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Current Password
                 </label>
                 <input
@@ -753,11 +844,11 @@ export default function AdminClient() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   New Password
                 </label>
                 <input
@@ -766,12 +857,12 @@ export default function AdminClient() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                   minLength={8}
-                  placeholder="Minimum 8 characters"
-                  className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
+                  placeholder="At least 8 characters"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
                   Confirm New Password
                 </label>
                 <input
@@ -780,23 +871,23 @@ export default function AdminClient() {
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   required
                   minLength={8}
-                  className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-neon-green/60 focus:outline-none"
+                  className={inputClass}
                 />
               </div>
             </div>
 
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-6 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowPasswordModal(false)}
-                className="rounded-lg border border-white/10 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5"
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={changingPassword}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-neon-green px-4 py-2 text-xs font-bold text-black hover:bg-neon-yellow disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-neon-green px-4 py-2 text-xs font-semibold text-black hover:bg-neon-yellow disabled:opacity-60"
               >
                 {changingPassword && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {changingPassword ? "Updating..." : "Update Password"}

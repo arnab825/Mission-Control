@@ -59,7 +59,7 @@
     "prettier": "^3.9.9",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "wrangler": "^3.107.3"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "postcss": "^8.5.23"
