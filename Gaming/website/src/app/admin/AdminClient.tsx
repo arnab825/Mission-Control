@@ -28,15 +28,13 @@ import BenchmarkEditorModal from "@/components/admin/BenchmarkEditorModal";
 import { AdminBenchmark, createEmptyBenchmark } from "@/components/admin/types";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  not_configured:
-    "Google sign-in is not configured yet. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and ADMIN_ALLOWED_EMAILS in your server environment variables.",
-  no_allowlist:
-    "Set ADMIN_ALLOWED_EMAILS (comma-separated) in your environment variables before using Google sign-in.",
-  not_authorized: "That Google account is not in ADMIN_ALLOWED_EMAILS.",
+  not_configured: "Google sign-in is currently unavailable. Please sign in with your password.",
+  no_allowlist: "Google sign-in is currently unavailable. Please sign in with your password.",
+  not_authorized: "That Google account is not authorized to access this dashboard.",
   unverified_email: "Your Google account email is not verified.",
   cancelled: "Google sign-in was cancelled.",
   invalid_state: "Google sign-in session expired. Please try again.",
-  setup_required: "Create your admin password first, then link/use Google sign-in.",
+  setup_required: "Please create your admin password first.",
   token_exchange_failed: "Could not complete Google authentication. Please try again.",
   userinfo_failed: "Could not read your Google profile. Please try again.",
   server_error: "Something went wrong during Google sign-in. Please try again.",
@@ -69,7 +67,6 @@ export default function AdminClient() {
   const [authState, setAuthState] = useState<
     "checking" | "setup" | "login" | "unconfigured" | "ready"
   >("checking");
-  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -134,7 +131,6 @@ export default function AdminClient() {
       try {
         const res = await fetch("/api/auth/admin", { cache: "no-store" });
         const data = await res.json();
-        setGoogleEnabled(Boolean(data.googleEnabled));
         if (data.dbUnavailable) {
           setDbErrorKind(data.dbErrorKind || null);
           setAuthState("unconfigured");
@@ -490,23 +486,11 @@ export default function AdminClient() {
           {/* Google OAuth Button */}
           <a
             href="/api/auth/admin/google"
-            className={`flex w-full items-center justify-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
-              googleEnabled
-                ? "border-white/15 bg-white/[0.04] text-white hover:border-white/25 hover:bg-white/[0.08]"
-                : "border-white/10 bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:text-zinc-300"
-            }`}
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/[0.08]"
           >
             <GoogleIcon />
             Sign in with Google
           </a>
-
-          {!googleEnabled && (
-            <p className="mt-2.5 text-center text-[11px] text-zinc-500">
-              Requires <code className="text-zinc-400">GOOGLE_CLIENT_ID</code>,{" "}
-              <code className="text-zinc-400">GOOGLE_CLIENT_SECRET</code>, and{" "}
-              <code className="text-zinc-400">ADMIN_ALLOWED_EMAILS</code>.
-            </p>
-          )}
         </div>
       </div>
     );

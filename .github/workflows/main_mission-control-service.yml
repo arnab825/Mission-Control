@@ -113,18 +113,33 @@ jobs:
       - name: Configure App Settings and Startup
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ADMIN_ALLOWED_EMAILS: ${{ secrets.ADMIN_ALLOWED_EMAILS }}
+          ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET }}
         run: |
+          SETTINGS=(
+            "HOSTNAME=0.0.0.0"
+            "NODE_ENV=production"
+            "PORT=8080"
+            "WEBSITES_PORT=8080"
+            "SCM_DO_BUILD_DURING_DEPLOYMENT=false"
+            "WEBSITE_RUN_FROM_PACKAGE=1"
+          )
+
+          # Only pass secrets when non-empty so empty GitHub Secrets never wipe Azure Portal settings.
+          [ -n "$MONGODB_URI" ] && SETTINGS+=("MONGODB_URI=$MONGODB_URI")
+          [ -n "$NVIDIA_API_KEY" ] && SETTINGS+=("NVIDIA_API_KEY=$NVIDIA_API_KEY")
+          [ -n "$GOOGLE_CLIENT_ID" ] && SETTINGS+=("GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID")
+          [ -n "$GOOGLE_CLIENT_SECRET" ] && SETTINGS+=("GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET")
+          [ -n "$ADMIN_ALLOWED_EMAILS" ] && SETTINGS+=("ADMIN_ALLOWED_EMAILS=$ADMIN_ALLOWED_EMAILS")
+          [ -n "$ADMIN_SESSION_SECRET" ] && SETTINGS+=("ADMIN_SESSION_SECRET=$ADMIN_SESSION_SECRET")
+
           az webapp config appsettings set \
             --resource-group "mission-control-rg" \
             --name mission-control-service \
-            --settings \
-              HOSTNAME=0.0.0.0 \
-              NODE_ENV=production \
-              PORT=8080 \
-              WEBSITES_PORT=8080 \
-              SCM_DO_BUILD_DURING_DEPLOYMENT=false \
-              WEBSITE_RUN_FROM_PACKAGE=1 \
-              MONGODB_URI="$MONGODB_URI" \
+            --settings "${SETTINGS[@]}" \
             --output none
 
           az webapp config set \
