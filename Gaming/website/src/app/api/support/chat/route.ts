@@ -170,7 +170,10 @@ export async function GET(request: Request) {
     }
 
     try {
-      await connectDB();
+      const conn = await connectDB();
+      if (!conn) {
+        return NextResponse.json({ success: true, sessions: [], fallback: true });
+      }
       const sessions = await SupportSession.find({ userEmail: email.trim().toLowerCase() })
         .sort({ updatedAt: -1 })
         .lean();
@@ -194,7 +197,10 @@ export async function DELETE(request: Request) {
     const email = searchParams.get("email");
 
     try {
-      await connectDB();
+      const conn = await connectDB();
+      if (!conn) {
+        return NextResponse.json({ success: true, message: "Session cleared locally", fallback: true });
+      }
 
       if (sessionId) {
         await SupportSession.deleteOne({ sessionId });

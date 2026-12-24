@@ -129,9 +129,9 @@ function getEndpointTier(
     return "authenticated";
   }
 
-  // Sensitive & authentication routes (strictest limits + exponential backoff)
+  // Sensitive & authentication routes (strictest limits + exponential backoff for mutations)
   const isAuthRoute =
-    pathname.startsWith("/api/auth") ||
+    (pathname.startsWith("/api/auth") && request.method !== "GET") ||
     pathname === "/api/login" ||
     pathname === "/api/signup" ||
     pathname === "/api/password-reset" ||
@@ -190,8 +190,13 @@ export function proxy(request: NextRequest) {
         request.headers.get("x-real-ip") ||
         "127.0.0.1";
 
-      // 2a. IP-based Rate Limit Check
-      const ipResult = checkRateLimit(ipRateLimitMap, `${tier}:${ip}`, tierConfig);
+      const isLocalDev =
+        process.env.NODE_ENV === "development" && (ip === "127.0.0.1" || ip === "::1");
+
+      // 2a. IP-based Rate Limit Check (skip loopback lockout during local development)
+      const ipResult = isLocalDev
+        ? { allowed: true }
+        : checkRateLimit(ipRateLimitMap, `${tier}:${ip}`, tierConfig);
       if (!ipResult.allowed) {
         return new NextResponse(
           JSON.stringify({

@@ -48,7 +48,6 @@ const nextConfig: NextConfig = {
     root: rootDir,
   },
   experimental: {
-    agentUpgrade: "security",
     optimizePackageImports: ["lucide-react", "framer-motion", "@tanstack/react-query"],
   },
   images: {

@@ -115,6 +115,12 @@ export default function Navbar() {
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       const isK = e.key === "k" || e.key === "K" || e.code === "KeyK";
+      const isA = e.key === "a" || e.key === "A" || e.code === "KeyA";
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && isA) {
+        e.preventDefault();
+        router.push("/admin");
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && isK) {
         e.preventDefault();
         if (pathname === "/docs") {
@@ -229,7 +235,16 @@ export default function Navbar() {
 
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between relative">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 group z-10">
+          <Link
+            href="/"
+            onClick={(e) => {
+              if (e.altKey || e.shiftKey) {
+                e.preventDefault();
+                router.push("/admin");
+              }
+            }}
+            className="flex items-center gap-2 sm:gap-3 group z-10"
+          >
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl border border-neon-green/40 flex items-center justify-center bg-linear-to-br from-neon-green/20 via-neon-green/10 to-transparent group-hover:border-neon-green group-hover:shadow-[0_0_25px_rgba(118,185,0,0.6)] shadow-[0_0_12px_rgba(118,185,0,0.25)] transition-all duration-300 overflow-hidden p-1.5 shrink-0 relative">
               {!logoError ? (
                 <img

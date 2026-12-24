@@ -1,13 +1,30 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Send, CheckCircle2, Loader2, AlertCircle, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Send, CheckCircle2, Loader2, AlertCircle, Sparkles, Shield } from "lucide-react";
 import { motion } from "framer-motion";
 import LegalModal, { LegalModalTab } from "@/components/modals/LegalModal";
 
 export default function Footer() {
+  const router = useRouter();
   const [activeModal, setActiveModal] = useState<LegalModalTab | null>(null);
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleStealthAccess = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      router.push("/admin");
+      return;
+    }
+    tapTimerRef.current = setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 1200);
+  };
   const [email, setEmail] = useState("");
   const [subscribedEmail, setSubscribedEmail] = useState("");
   const [subStatus, setSubStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -296,9 +313,18 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-white/5 text-center text-gray-500 text-xs tracking-wide">
-          &copy; {new Date().getFullYear()} MISSION CONTROL ARCHITECTURE. ALL RIGHTS RESERVED. ZERO
-          CLOUD DEPENDENCY.
+        <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-center gap-2 text-center text-gray-500 text-xs tracking-wide select-none">
+          <span
+            onClick={handleStealthAccess}
+            className="inline-flex items-center justify-center text-gray-600 hover:text-gray-500 transition-colors cursor-default"
+            aria-hidden="true"
+          >
+            <Shield className="w-3.5 h-3.5" />
+          </span>
+          <span>
+            &copy; {new Date().getFullYear()} MISSION CONTROL ARCHITECTURE. ALL RIGHTS RESERVED. ZERO
+            CLOUD DEPENDENCY.
+          </span>
         </div>
       </motion.footer>
 
