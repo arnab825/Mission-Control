@@ -96,7 +96,12 @@ export async function GET(request: Request) {
       return redirectWithError(origin, "userinfo_failed");
     }
 
-    const user = (await userRes.json()) as { email?: string; email_verified?: boolean };
+    const user = (await userRes.json()) as {
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+      picture?: string;
+    };
     const email = (user.email || "").trim().toLowerCase();
 
     if (!email || !user.email_verified) {
@@ -112,7 +117,12 @@ export async function GET(request: Request) {
       return redirectWithError(origin, "setup_required");
     }
 
-    const sessionToken = await createAdminSessionToken(creds);
+    const sessionToken = await createAdminSessionToken(creds, {
+      name: (user.name || email.split("@")[0] || "Admin").trim(),
+      email,
+      avatarUrl: user.picture || undefined,
+      method: "google",
+    });
     const response = NextResponse.redirect(`${origin}/admin`);
     response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });
     setAdminCookie(response, sessionToken);

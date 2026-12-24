@@ -6,6 +6,13 @@ export const ADMIN_COOKIE_NAME = "mc_admin_session";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const PBKDF2_ITERATIONS = 100000;
 
+export interface AdminProfile {
+  name: string;
+  email?: string;
+  avatarUrl?: string;
+  method: "password" | "google";
+}
+
 export interface AdminCredentials {
   source: "db" | "env";
   signingSecret: string;
@@ -206,7 +213,10 @@ async function hmacSign(payload: string, secret: string): Promise<string> {
   return toBase64Url(new Uint8Array(sig));
 }
 
-export async function createAdminSessionToken(creds?: AdminCredentials): Promise<string> {
+export async function createAdminSessionToken(
+  creds?: AdminCredentials,
+  profile?: AdminProfile
+): Promise<string> {
   const resolved = creds || (await getAdminCredentials());
   if (!resolved) {
     throw new Error("Admin authentication is not configured.");
@@ -220,40 +230,57 @@ export async function createAdminSessionToken(creds?: AdminCredentials): Promise
     iat: now,
     exp: now + SESSION_TTL_MS,
     nonce: toBase64Url(nonceBytes),
+    profile: profile || { name: "Administrator", method: "password" },
   };
   const payload = toBase64Url(new TextEncoder().encode(JSON.stringify(payloadObj)));
   const signature = await hmacSign(payload, resolved.signingSecret);
   return `${payload}.${signature}`;
 }
 
+export async function getAdminSession(
+  token: string | undefined,
+  creds?: AdminCredentials | null
+): Promise<{ valid: boolean; profile?: AdminProfile }> {
+  if (!token) return { valid: false };
+  const resolved = creds === undefined ? await getAdminCredentials() : creds;
+  if (!resolved) return { valid: false };
+
+  const parts = token.split(".");
+  if (parts.length !== 2) return { valid: false };
+
+  const [payload, signature] = parts;
+  if (!payload || !signature) return { valid: false };
+
+  const expectedSig = await hmacSign(payload, resolved.signingSecret);
+  if (!safeEqual(signature, expectedSig)) return { valid: false };
+
+  const decodedBytes = fromBase64Url(payload);
+  if (!decodedBytes) return { valid: false };
+
+  try {
+    const data = JSON.parse(new TextDecoder().decode(decodedBytes));
+    if (data?.role !== "admin") return { valid: false };
+    if (typeof data?.exp !== "number" || Date.now() > data.exp) return { valid: false };
+    const profile: AdminProfile | undefined = data?.profile
+      ? {
+          name: String(data.profile.name || "Administrator"),
+          email: data.profile.email ? String(data.profile.email) : undefined,
+          avatarUrl: data.profile.avatarUrl ? String(data.profile.avatarUrl) : undefined,
+          method: data.profile.method === "google" ? "google" : "password",
+        }
+      : { name: "Administrator", method: "password" };
+    return { valid: true, profile };
+  } catch {
+    return { valid: false };
+  }
+}
+
 export async function verifyAdminSessionToken(
   token: string | undefined,
   creds?: AdminCredentials | null
 ): Promise<boolean> {
-  if (!token) return false;
-  const resolved = creds === undefined ? await getAdminCredentials() : creds;
-  if (!resolved) return false;
-
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-
-  const [payload, signature] = parts;
-  if (!payload || !signature) return false;
-
-  const expectedSig = await hmacSign(payload, resolved.signingSecret);
-  if (!safeEqual(signature, expectedSig)) return false;
-
-  const decodedBytes = fromBase64Url(payload);
-  if (!decodedBytes) return false;
-
-  try {
-    const data = JSON.parse(new TextDecoder().decode(decodedBytes));
-    if (data?.role !== "admin") return false;
-    if (typeof data?.exp !== "number" || Date.now() > data.exp) return false;
-    return true;
-  } catch {
-    return false;
-  }
+  const session = await getAdminSession(token, creds);
+  return session.valid;
 }
 
 export function getAdminCookieFromRequest(request: Request): string | undefined {

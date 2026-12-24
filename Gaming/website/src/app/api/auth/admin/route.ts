@@ -4,6 +4,7 @@ import {
   createAdminSessionToken,
   getAdminCookieFromRequest,
   getAdminCredentials,
+  getAdminSession,
   saveAdminPasswordToDB,
   setAdminCookie,
   verifyAdminSessionToken,
@@ -42,13 +43,14 @@ export async function GET(request: Request) {
     }
 
     const token = getAdminCookieFromRequest(request);
-    const authenticated = await verifyAdminSessionToken(token, creds);
+    const session = await getAdminSession(token, creds);
     return NextResponse.json({
-      authenticated,
+      authenticated: session.valid,
       configured: true,
       needsSetup: false,
       source: creds.source,
       googleEnabled,
+      profile: session.valid ? session.profile : null,
     });
   } catch (error) {
     return handleApiError("GET /api/auth/admin", error, 500, "Failed to verify session.");

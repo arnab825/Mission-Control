@@ -26,6 +26,7 @@ import {
   LayoutGrid,
   List,
   Rows3,
+  ChevronDown,
 } from "lucide-react";
 import BenchmarkEditorModal from "@/components/admin/BenchmarkEditorModal";
 import { AdminBenchmark, createEmptyBenchmark } from "@/components/admin/types";
@@ -80,6 +81,13 @@ export default function AdminClient() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [adminProfile, setAdminProfile] = useState<{
+    name: string;
+    email?: string;
+    avatarUrl?: string;
+    method: "password" | "google";
+  } | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -163,6 +171,7 @@ export default function AdminClient() {
         } else if (data.needsSetup) {
           setAuthState("setup");
         } else if (data.authenticated) {
+          setAdminProfile(data.profile || { name: "Administrator", method: "password" });
           setAuthState("ready");
           await loadBenchmarks();
         } else {
@@ -190,6 +199,7 @@ export default function AdminClient() {
         return;
       }
       setPassword("");
+      setAdminProfile({ name: "Administrator", method: "password" });
       setAuthState("ready");
       await loadBenchmarks();
     } catch {
@@ -202,6 +212,8 @@ export default function AdminClient() {
   const handleLogout = async () => {
     await fetch("/api/auth/admin", { method: "DELETE" });
     setBenchmarks([]);
+    setAdminProfile(null);
+    setShowProfileMenu(false);
     setAuthState("login");
   };
 
@@ -728,13 +740,6 @@ export default function AdminClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/games-tested"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
-          >
-            <ExternalLink className="h-3.5 w-3.5" /> Live Site
-          </Link>
           <button
             type="button"
             onClick={loadBenchmarks}
@@ -745,28 +750,89 @@ export default function AdminClient() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setPasswordModalError("");
-              setShowPasswordModal(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
-          >
-            <KeyRound className="h-3.5 w-3.5" /> Password
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:border-red-500/30 hover:text-red-300"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Sign Out
-          </button>
-          <button
-            type="button"
             onClick={() => setEditing({ item: createEmptyBenchmark(), isNew: true })}
             className="inline-flex items-center gap-1.5 rounded-xl bg-neon-green px-4 py-2 text-xs font-semibold text-black transition hover:bg-neon-yellow"
           >
             <Plus className="h-3.5 w-3.5" /> New Benchmark
           </button>
+
+          {/* Admin Profile Menu */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowProfileMenu((v) => !v)}
+              className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#0e0f12]/90 py-1.5 pr-2.5 pl-1.5 text-left transition hover:border-white/20"
+            >
+              {adminProfile?.avatarUrl ? (
+                <img
+                  src={adminProfile.avatarUrl}
+                  alt={adminProfile.name}
+                  className="h-7 w-7 rounded-lg object-cover ring-1 ring-white/15"
+                />
+              ) : (
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-neon-green/30 bg-neon-green/15 text-xs font-bold text-neon-green">
+                  {(adminProfile?.name || "A").charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="hidden max-w-[140px] sm:block">
+                <p className="truncate text-xs font-semibold leading-tight text-white">
+                  {adminProfile?.name || "Administrator"}
+                </p>
+                <p className="truncate text-[10px] leading-tight text-zinc-400">
+                  {adminProfile?.email ||
+                    (adminProfile?.method === "google" ? "Google OAuth" : "Admin Session")}
+                </p>
+              </div>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-zinc-400 transition ${showProfileMenu ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {showProfileMenu && (
+              <div className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-white/10 bg-[#0e0f12] shadow-2xl">
+                <div className="border-b border-white/[0.08] px-3.5 py-2.5">
+                  <p className="truncate text-xs font-semibold text-white">
+                    {adminProfile?.name || "Administrator"}
+                  </p>
+                  <p className="truncate text-[11px] text-zinc-400">
+                    {adminProfile?.email || "Signed in with password"}
+                  </p>
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-neon-green/25 bg-neon-green/10 px-2 py-0.5 text-[10px] font-medium text-neon-green">
+                    <ShieldCheck className="h-2.5 w-2.5" />
+                    {adminProfile?.method === "google" ? "Google Account" : "Password Auth"}
+                  </span>
+                </div>
+                <div className="p-1.5">
+                  <Link
+                    href="/games-tested"
+                    target="_blank"
+                    onClick={() => setShowProfileMenu(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> View Live Site
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      setPasswordModalError("");
+                      setShowPasswordModal(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" /> Change Password
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-red-300 transition hover:bg-red-500/10"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
