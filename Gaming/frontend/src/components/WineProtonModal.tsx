@@ -1,0 +1,603 @@
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
+import {
+  X,
+  Wine,
+  Play,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  FolderPlus,
+  Settings2,
+  Stethoscope,
+  ExternalLink,
+  Save,
+  Info,
+} from 'lucide-react';
+import type {
+  WineDiagnosticReport,
+  WineGameConfig,
+  WineLaunchStatus,
+  WineProtonState,
+} from '../types/telemetry';
+
+interface WineProtonModalProps {
+  onClose: () => void;
+  wineState?: WineProtonState;
+  launchStatus?: WineLaunchStatus;
+  diagnosticReport?: WineDiagnosticReport;
+  errorMessage?: string | null;
+  libraryGames?: Array<{ title?: string; name?: string; exe_path?: string; path?: string }>;
+  sendCommand: (type: string, payload?: any) => void;
+}
+
+type TabType = 'runners' | 'prefixes' | 'diagnostics';
+
+const DEFAULT_FORM = {
+  game_title: '',
+  runner_id: 'ge-proton',
+  exe_path: '',
+  dxvk_enabled: true,
+  vkd3d_enabled: true,
+  dxvk_async: true,
+  esync: true,
+  fsync: true,
+  nvapi: false,
+  dll_overrides: '',
+  launch_args: '',
+};
+
+export const WineProtonModal: React.FC<WineProtonModalProps> = ({
+  onClose,
+  wineState,
+  launchStatus,
+  diagnosticReport,
+  errorMessage,
+  libraryGames = [],
+  sendCommand,
+}) => {
+  const [activeTab, setActiveTab] = useState<TabType>('runners');
+  const [runnerPathInputs, setRunnerPathInputs] = useState<Record<string, string>>({});
+  const [form, setForm] = useState(DEFAULT_FORM);
+  const [diagTitle, setDiagTitle] = useState('');
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    sendCommand('get_wine_state');
+  }, [sendCommand]);
+
+  const runners = wineState?.runners || [];
+  const gameConfigs = wineState?.game_configs || [];
+  const isLinux = wineState?.is_linux ?? false;
+
+  const loadConfigIntoForm = (cfg: WineGameConfig) => {
+    setForm({
+      game_title: cfg.game_title,
+      runner_id: cfg.runner_id,
+      exe_path: cfg.exe_path || '',
+      dxvk_enabled: cfg.dxvk_enabled,
+      vkd3d_enabled: cfg.vkd3d_enabled,
+      dxvk_async: cfg.dxvk_async,
+      esync: cfg.esync,
+      fsync: cfg.fsync,
+      nvapi: cfg.nvapi,
+      dll_overrides: cfg.dll_overrides || '',
+      launch_args: cfg.launch_args || '',
+    });
+    setDiagTitle(cfg.game_title);
+    setActiveTab('prefixes');
+  };
+
+  const handleSaveRunnerPath = (runnerId: string) => {
+    const path = (runnerPathInputs[runnerId] ?? '').trim();
+    sendCommand('configure_wine_runner', { runner_id: runnerId, exe_path: path });
+    setSavedNotice(`Saved custom path for ${runnerId}.`);
+    setTimeout(() => setSavedNotice(null), 2500);
+  };
+
+  const handleSaveGameConfig = () => {
+    if (!form.game_title.trim()) return;
+    sendCommand('configure_wine_game', { ...form, game_title: form.game_title.trim() });
+    setSavedNotice(`Saved compatibility profile for ${form.game_title.trim()}.`);
+    setTimeout(() => setSavedNotice(null), 2500);
+  };
+
+  const handleCreatePrefix = () => {
+    if (!form.game_title.trim()) return;
+    sendCommand('create_wine_prefix', { game_title: form.game_title.trim() });
+    setSavedNotice(`Created isolated prefix for ${form.game_title.trim()}.`);
+    setTimeout(() => setSavedNotice(null), 2500);
+  };
+
+  const handleLaunchGame = () => {
+    if (!form.game_title.trim()) return;
+    sendCommand('configure_wine_game', { ...form, game_title: form.game_title.trim() });
+    sendCommand('launch_wine_game', {
+      game_title: form.game_title.trim(),
+      exe_path: form.exe_path.trim() || undefined,
+    });
+  };
+
+  const handleDiagnose = (title?: string) => {
+    const target = (title ?? diagTitle ?? form.game_title).trim();
+    if (!target) return;
+    setDiagTitle(target);
+    sendCommand('diagnose_wine_log', { game_title: target });
+    setActiveTab('diagnostics');
+  };
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 12 }}
+        transition={{ duration: 0.18 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-[#0c0e14] border border-rose-500/25 rounded-2xl shadow-[0_0_50px_rgba(244,63,94,0.12)] overflow-hidden"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-white/[0.02]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
+              <Wine className="w-5 h-5 text-rose-400" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-wide">
+                  Wine &amp; Proton Launcher
+                </h2>
+                <span className="px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                  {wineState?.installed_count ?? 0} / {wineState?.total_supported ?? 5} Ready
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400">
+                Manage GE-Proton, Proton Experimental, Wine-GE runners, isolated WINEPREFIX sandboxes, and DXVK/VKD3D overrides.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => sendCommand('get_wine_state')}
+              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              title="Refresh runners"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              title="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Platform notice on Windows / non-Linux */}
+        {wineState && !isLinux && (
+          <div className="mx-5 mt-4 flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+            <div>
+              <span className="font-bold">Windows Host Detected:</span> Native Windows games launch directly here. You can still pre-configure runners, isolated prefixes, DXVK/VKD3D flags, and inspect launch diagnostics for Linux / Steam Deck deployment.
+            </div>
+          </div>
+        )}
+
+        {/* Notifications */}
+        {(savedNotice || errorMessage) && (
+          <div className="mx-5 mt-3 space-y-2">
+            {savedNotice && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {savedNotice}
+              </div>
+            )}
+            {errorMessage && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/25 text-red-300 text-xs font-medium">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                {errorMessage}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tabs */}
+        <div className="flex items-center gap-2 px-5 pt-4 border-b border-white/10">
+          <button
+            type="button"
+            onClick={() => setActiveTab('runners')}
+            className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'runners'
+                ? 'border-rose-400 text-rose-300'
+                : 'border-transparent text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            <Wine className="w-3.5 h-3.5" />
+            Runners ({runners.length || 5})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('prefixes')}
+            className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'prefixes'
+                ? 'border-rose-400 text-rose-300'
+                : 'border-transparent text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            <Settings2 className="w-3.5 h-3.5" />
+            Prefixes &amp; Overrides ({gameConfigs.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('diagnostics')}
+            className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'diagnostics'
+                ? 'border-rose-400 text-rose-300'
+                : 'border-transparent text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            <Stethoscope className="w-3.5 h-3.5" />
+            Diagnostics
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          {activeTab === 'runners' && (
+            <div className="space-y-3">
+              {runners.map((runner) => (
+                <div
+                  key={runner.id}
+                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-white">{runner.name}</span>
+                        <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase rounded bg-white/5 text-zinc-300 border border-white/10">
+                          {runner.kind}
+                        </span>
+                        {runner.is_installed ? (
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Installed
+                          </span>
+                        ) : (
+                          <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zinc-500/15 text-zinc-400 border border-zinc-500/30">
+                            Not Detected
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-400 mt-1">{runner.description}</p>
+                      {runner.exe_path && (
+                        <p className="text-[11px] font-mono text-zinc-500 mt-1 break-all">
+                          {runner.exe_path}
+                        </p>
+                      )}
+                    </div>
+                    {runner.website && (
+                      <a
+                        href={runner.website}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200 transition-colors"
+                      >
+                        Docs <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={runnerPathInputs[runner.id] ?? runner.custom_exe_path ?? ''}
+                      onChange={(e) =>
+                        setRunnerPathInputs((prev) => ({ ...prev, [runner.id]: e.target.value }))
+                      }
+                      placeholder={`Custom path to ${runner.name} binary or folder`}
+                      className="flex-1 px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleSaveRunnerPath(runner.id)}
+                      className="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                    >
+                      Save Path
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'prefixes' && (
+            <div className="space-y-4">
+              {/* Saved configs list */}
+              {gameConfigs.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-[11px] font-black uppercase tracking-wider text-zinc-400">
+                    Configured Game Prefixes
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {gameConfigs.map((cfg) => (
+                      <button
+                        key={cfg.slug}
+                        type="button"
+                        onClick={() => loadConfigIntoForm(cfg)}
+                        className="text-left p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-white truncate">{cfg.game_title}</span>
+                          <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                            {cfg.runner_id}
+                          </span>
+                        </div>
+                        <p className="text-[10px] font-mono text-zinc-500 truncate mt-1">{cfg.prefix_path}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Editor */}
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-wider text-white">
+                  Configure Game Compatibility Profile
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                      Game Title
+                    </label>
+                    <input
+                      list="wine-library-games"
+                      type="text"
+                      value={form.game_title}
+                      onChange={(e) => setForm((f) => ({ ...f, game_title: e.target.value }))}
+                      placeholder="e.g. Elden Ring"
+                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50"
+                    />
+                    <datalist id="wine-library-games">
+                      {libraryGames.map((g, i) => {
+                        const title = g.title || g.name || '';
+                        return title ? <option key={`${title}-${i}`} value={title} /> : null;
+                      })}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                      Runner
+                    </label>
+                    <select
+                      value={form.runner_id}
+                      onChange={(e) => setForm((f) => ({ ...f, runner_id: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-rose-500/50"
+                    >
+                      {(runners.length ? runners : [
+                        { id: 'ge-proton', name: 'GE-Proton' },
+                        { id: 'proton-exp', name: 'Proton Experimental' },
+                        { id: 'proton-9', name: 'Proton 9' },
+                        { id: 'wine-ge', name: 'Wine-GE' },
+                        { id: 'system-wine', name: 'System Wine' },
+                      ]).map((r) => (
+                        <option key={r.id} value={r.id} className="bg-[#0c0e14]">
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                    Windows Executable Path
+                  </label>
+                  <input
+                    type="text"
+                    value={form.exe_path}
+                    onChange={(e) => setForm((f) => ({ ...f, exe_path: e.target.value }))}
+                    placeholder="/games/EldenRing/Game/eldenring.exe"
+                    className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
+                  />
+                </div>
+
+                {/* Toggles */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                  {[
+                    { key: 'dxvk_enabled', label: 'DXVK (D3D9–11)' },
+                    { key: 'vkd3d_enabled', label: 'VKD3D (D3D12)' },
+                    { key: 'dxvk_async', label: 'DXVK Async' },
+                    { key: 'esync', label: 'ESYNC' },
+                    { key: 'fsync', label: 'FSYNC' },
+                    { key: 'nvapi', label: 'NVAPI / DLSS' },
+                  ].map((item) => {
+                    const checked = form[item.key as keyof typeof form] as boolean;
+                    return (
+                      <label
+                        key={item.key}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-black/30 border border-white/10 text-xs text-zinc-200 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) =>
+                            setForm((f) => ({ ...f, [item.key]: e.target.checked }))
+                          }
+                          className="accent-rose-500"
+                        />
+                        <span>{item.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                      WINEDLLOVERRIDES
+                    </label>
+                    <input
+                      type="text"
+                      value={form.dll_overrides}
+                      onChange={(e) => setForm((f) => ({ ...f, dll_overrides: e.target.value }))}
+                      placeholder="dinput8=n,b;winmm=n,b"
+                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                      Launch Arguments
+                    </label>
+                    <input
+                      type="text"
+                      value={form.launch_args}
+                      onChange={(e) => setForm((f) => ({ ...f, launch_args: e.target.value }))}
+                      placeholder="-fullscreen -skipintro"
+                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveGameConfig}
+                    disabled={!form.game_title.trim()}
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-40 border border-white/15 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    Save Profile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCreatePrefix}
+                    disabled={!form.game_title.trim()}
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 disabled:opacity-40 border border-indigo-500/30 text-indigo-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    <FolderPlus className="w-3.5 h-3.5" />
+                    Init Prefix
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLaunchGame}
+                    disabled={!form.game_title.trim()}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 disabled:opacity-40 border border-rose-500/40 text-rose-100 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Launch via Runner
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDiagnose(form.game_title)}
+                    disabled={!form.game_title.trim()}
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    <Stethoscope className="w-3.5 h-3.5" />
+                    Scan Log
+                  </button>
+                </div>
+
+                {launchStatus && (
+                  <div
+                    className={`mt-2 p-3 rounded-lg border text-xs ${
+                      launchStatus.success
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                        : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                    }`}
+                  >
+                    <p className="font-semibold">
+                      {launchStatus.success
+                        ? 'Game launched via Wine/Proton runner.'
+                        : launchStatus.error || 'Launch did not start.'}
+                    </p>
+                    {launchStatus.command && (
+                      <p className="font-mono text-[11px] opacity-80 mt-1 break-all">
+                        {launchStatus.command.join(' ')}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'diagnostics' && (
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={diagTitle}
+                  onChange={(e) => setDiagTitle(e.target.value)}
+                  placeholder="Enter game title to scan its prefix launch.log"
+                  className="flex-1 px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDiagnose(diagTitle)}
+                  disabled={!diagTitle.trim()}
+                  className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 disabled:opacity-40 border border-rose-500/30 text-rose-100 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                >
+                  <Stethoscope className="w-3.5 h-3.5" />
+                  Scan Launch Log
+                </button>
+              </div>
+
+              {diagnosticReport ? (
+                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-white">{diagnosticReport.game_title}</span>
+                    <span className="text-[11px] text-zinc-400">{diagnosticReport.message}</span>
+                  </div>
+                  <p className="text-[10px] font-mono text-zinc-500 break-all">{diagnosticReport.log_path}</p>
+
+                  {diagnosticReport.findings.length > 0 && (
+                    <div className="space-y-2">
+                      {diagnosticReport.findings.map((finding, idx) => (
+                        <div
+                          key={`${finding.category}-${idx}`}
+                          className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 space-y-1"
+                        >
+                          <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                            <span>{finding.category}</span>
+                            <span className="font-mono text-[10px] text-amber-300/80">
+                              ({finding.match})
+                            </span>
+                          </div>
+                          <p className="text-xs text-zinc-300">{finding.recommendation}</p>
+                          {finding.winetricks_hint && (
+                            <p className="text-[11px] font-mono text-rose-300">
+                              winetricks {finding.winetricks_hint}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-8 text-center rounded-xl bg-white/[0.02] border border-white/10 text-xs text-zinc-400">
+                  Run a log scan for any configured game prefix to detect missing .NET, VC++, DirectX, Vulkan, or Media Foundation runtimes.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>,
+    document.body
+  );
+};

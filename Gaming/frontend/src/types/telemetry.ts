@@ -110,6 +110,10 @@ export interface TelemetryState {
   scanned_games?: any[];
   emulation_state?: EmulationState;
   emulated_games?: any[];
+  wine_proton_state?: WineProtonState;
+  wine_launch_status?: WineLaunchStatus;
+  wine_diagnostic_report?: WineDiagnosticReport;
+  wine_proton_error?: string | null;
   config?: AppConfig;
   ai_analytic?: {
     reasoning_tokens: number;
@@ -568,4 +572,74 @@ export interface EmulationState {
   total_supported: number;
   rom_paths: string[];
   emulated_games_count: number;
+}
+
+export interface WineRunnerInfo {
+  id: string;
+  name: string;
+  kind: 'proton' | 'wine';
+  description: string;
+  is_installed: boolean;
+  exe_path: string;
+  custom_exe_path?: string;
+  version: string;
+  enabled: boolean;
+  supported_on_platform: boolean;
+  website?: string;
+}
+
+export interface WineGameConfig {
+  slug: string;
+  game_title: string;
+  runner_id: string;
+  exe_path: string;
+  prefix_path: string;
+  prefix_exists: boolean;
+  log_path: string;
+  log_exists: boolean;
+  dxvk_enabled: boolean;
+  vkd3d_enabled: boolean;
+  dxvk_async: boolean;
+  esync: boolean;
+  fsync: boolean;
+  nvapi: boolean;
+  dll_overrides: string;
+  launch_args: string;
+  updated_at?: number;
+}
+
+export interface WineDiagnosticFinding {
+  category: string;
+  severity: 'error' | 'warning' | string;
+  match: string;
+  recommendation: string;
+  winetricks_hint: string;
+}
+
+export interface WineDiagnosticReport {
+  game_title: string;
+  log_path: string;
+  has_log: boolean;
+  findings: WineDiagnosticFinding[];
+  message: string;
+}
+
+export interface WineLaunchStatus {
+  success: boolean;
+  launched?: boolean;
+  platform_supported?: boolean;
+  error?: string | null;
+  command?: string[];
+  prefix_path?: string;
+  log_path?: string;
+}
+
+export interface WineProtonState {
+  platform: string;
+  is_linux: boolean;
+  prefixes_dir: string;
+  runners: WineRunnerInfo[];
+  installed_count: number;
+  total_supported: number;
+  game_configs: WineGameConfig[];
 }

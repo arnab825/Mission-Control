@@ -613,9 +613,27 @@ class AgentCommandProcessor:
             description = f"Assign {runner_id} compatibility runner to {game_title}"
             params = {"game_title": game_title, "runner_id": runner_id}
             if agentic_mode_active:
-                if bridge:
-                    bridge.update_state({"wine_runner_switched": params})
-                status_msg = f"🍷 **Wine & Proton Manager**: Runner switched to **{runner_id}** for **{game_title}**."
+                try:
+                    from system.wine_proton_manager import wine_proton_manager
+                    saved_cfg = wine_proton_manager.set_game_config(
+                        game_title=str(game_title),
+                        runner_id=str(runner_id),
+                    )
+                    if bridge:
+                        bridge.update_state({
+                            "wine_runner_switched": params,
+                            "wine_game_updated": saved_cfg,
+                            "wine_proton_state": wine_proton_manager.get_state(),
+                        })
+                    status_msg = (
+                        f"🍷 **Wine & Proton Manager**: Runner switched to **{runner_id}** for **{game_title}** "
+                        f"(prefix: `{saved_cfg['prefix_path']}`)."
+                    )
+                except Exception as exc:
+                    logger.warning("switch_wine_runner persistence note: %s", exc)
+                    if bridge:
+                        bridge.update_state({"wine_runner_switched": params})
+                    status_msg = f"🍷 **Wine & Proton Manager**: Runner switched to **{runner_id}** for **{game_title}**."
             else:
                 blocked_msg = "🛡️ **Agentic Action Blocked**: I detected a request to configure Wine/Proton runners, but **Agentic Mode** is currently disabled. Please toggle **Agentic Mode** ON in the top right to enable system control!"
 

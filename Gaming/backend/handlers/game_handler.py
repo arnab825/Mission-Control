@@ -746,6 +746,127 @@ def handle_scan_roms(payload: dict, pipeline, bridge, config, library_session: d
         logger.error("Failed to scan ROMs: %s", e, exc_info=True)
 
 
+# ── Wine & Proton Compatibility Handlers ───────────────────────────────────────
+
+def handle_get_wine_state(payload: dict, pipeline, bridge, config) -> None:
+    """Dispatches Wine/Proton runner status and per-game prefix configs to the bridge."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        state = wine_proton_manager.get_state()
+        bridge.update_state({"wine_proton_state": state})
+        logger.info(
+            "Wine & Proton state pushed: %d/%d runners installed, %d game configs",
+            state["installed_count"], state["total_supported"], len(state["game_configs"]),
+        )
+    except Exception as e:
+        logger.error("Failed to load Wine/Proton state: %s", e, exc_info=True)
+        bridge.update_state({"wine_proton_error": "Unable to load Wine & Proton state."})
+
+
+def handle_configure_wine_runner(payload: dict, pipeline, bridge, config) -> None:
+    """Saves custom executable path or enabled toggle for a Wine/Proton runner."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        runner_id = payload.get("runner_id")
+        if not runner_id:
+            return
+        wine_proton_manager.save_runner_override(
+            runner_id=str(runner_id),
+            exe_path=payload.get("exe_path"),
+            enabled=payload.get("enabled"),
+        )
+        handle_get_wine_state({}, pipeline, bridge, config)
+    except ValueError as ve:
+        bridge.update_state({"wine_proton_error": str(ve)})
+    except Exception as e:
+        logger.error("Failed to configure Wine/Proton runner: %s", e, exc_info=True)
+        bridge.update_state({"wine_proton_error": "Unable to save runner configuration."})
+
+
+def handle_configure_wine_game(payload: dict, pipeline, bridge, config) -> None:
+    """Saves per-game runner, DXVK/VKD3D, sync, DLL override, and launch arg settings."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        game_title = str(payload.get("game_title") or "").strip()
+        if not game_title:
+            bridge.update_state({"wine_proton_error": "Game title is required."})
+            return
+        updated = wine_proton_manager.set_game_config(
+            game_title=game_title,
+            runner_id=payload.get("runner_id"),
+            exe_path=payload.get("exe_path"),
+            dxvk_enabled=payload.get("dxvk_enabled"),
+            vkd3d_enabled=payload.get("vkd3d_enabled"),
+            dxvk_async=payload.get("dxvk_async"),
+            esync=payload.get("esync"),
+            fsync=payload.get("fsync"),
+            nvapi=payload.get("nvapi"),
+            dll_overrides=payload.get("dll_overrides"),
+            launch_args=payload.get("launch_args"),
+        )
+        bridge.update_state({
+            "wine_proton_state": wine_proton_manager.get_state(),
+            "wine_game_updated": updated,
+            "wine_proton_error": None,
+        })
+    except ValueError as ve:
+        bridge.update_state({"wine_proton_error": str(ve)})
+    except Exception as e:
+        logger.error("Failed to configure Wine game: %s", e, exc_info=True)
+        bridge.update_state({"wine_proton_error": "Unable to save game compatibility settings."})
+
+
+def handle_create_wine_prefix(payload: dict, pipeline, bridge, config) -> None:
+    """Creates an isolated WINEPREFIX directory for a game."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        game_title = str(payload.get("game_title") or "").strip()
+        if not game_title:
+            return
+        result = wine_proton_manager.ensure_prefix(game_title)
+        bridge.update_state({
+            "wine_proton_state": wine_proton_manager.get_state(),
+            "wine_prefix_created": result,
+            "wine_proton_error": None,
+        })
+    except Exception as e:
+        logger.error("Failed to create Wine prefix: %s", e, exc_info=True)
+        bridge.update_state({"wine_proton_error": "Unable to create isolated Wine prefix directory."})
+
+
+def handle_launch_wine_game(payload: dict, pipeline, bridge, config) -> None:
+    """Launches a Windows game via its configured Wine/Proton runner and prefix."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        game_title = str(payload.get("game_title") or "").strip()
+        exe_path = payload.get("exe_path")
+        if not game_title:
+            bridge.update_state({"wine_launch_status": {"success": False, "error": "Game title is required."}})
+            return
+        result = wine_proton_manager.launch_game(game_title, exe_path=str(exe_path) if exe_path else None)
+        bridge.update_state({
+            "wine_launch_status": result,
+            "wine_proton_state": wine_proton_manager.get_state(),
+        })
+    except Exception as e:
+        logger.error("Failed to launch Wine/Proton game: %s", e, exc_info=True)
+        bridge.update_state({"wine_launch_status": {"success": False, "error": "Unable to launch game via Wine/Proton."}})
+
+
+def handle_diagnose_wine_log(payload: dict, pipeline, bridge, config) -> None:
+    """Scans a game's Wine/Proton launch log for missing runtimes and graphics errors."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        game_title = str(payload.get("game_title") or "").strip()
+        if not game_title:
+            return
+        report = wine_proton_manager.diagnose_game_log(game_title)
+        bridge.update_state({"wine_diagnostic_report": report})
+    except Exception as e:
+        logger.error("Failed to diagnose Wine log: %s", e, exc_info=True)
+        bridge.update_state({"wine_proton_error": "Unable to scan launch log."})
+
+
 def handle_get_gaming_news(payload: dict, pipeline, bridge, config) -> None:
     """Fetches real-time live gaming news dispatches from top RSS feeds and synchronizes with bridge."""
     import time

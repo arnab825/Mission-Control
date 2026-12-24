@@ -210,6 +210,18 @@ def dispatch_bridge_command(
         game_handler.handle_set_rom_paths(payload, pipeline, bridge, config, library_session)
     elif cmd_type == "scan_roms":
         game_handler.handle_scan_roms(payload, pipeline, bridge, config, library_session)
+    elif cmd_type == "get_wine_state":
+        game_handler.handle_get_wine_state(payload, pipeline, bridge, config)
+    elif cmd_type == "configure_wine_runner":
+        game_handler.handle_configure_wine_runner(payload, pipeline, bridge, config)
+    elif cmd_type == "configure_wine_game":
+        game_handler.handle_configure_wine_game(payload, pipeline, bridge, config)
+    elif cmd_type == "create_wine_prefix":
+        game_handler.handle_create_wine_prefix(payload, pipeline, bridge, config)
+    elif cmd_type == "launch_wine_game":
+        game_handler.handle_launch_wine_game(payload, pipeline, bridge, config)
+    elif cmd_type == "diagnose_wine_log":
+        game_handler.handle_diagnose_wine_log(payload, pipeline, bridge, config)
     elif cmd_type == "launch_game":
         game_handler.handle_launch_game(payload, pipeline, bridge, config, library_session)
     elif cmd_type == "logout_user":

@@ -6,6 +6,7 @@ import NodeManagerModal from '../components/NodeManagerModal';
 import GameInstallationsModal, { type GameInstallation, normalizeInstallation } from '../components/GameInstallationsModal';
 import DiscoverGamesModal from '../components/DiscoverGamesModal';
 import { EmulatorsHubModal } from '../components/EmulatorsHubModal';
+import { WineProtonModal } from '../components/WineProtonModal';
 import {
   Search,
   Play,
@@ -856,6 +857,7 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
   const [showNodeManager, setShowNodeManager] = useState(false);
   const [showDiscoverModal, setShowDiscoverModal] = useState(false);
   const [showEmulatorsModal, setShowEmulatorsModal] = useState(false);
+  const [showWineModal, setShowWineModal] = useState(false);
   const [installationsModal, setInstallationsModal] = useState<{ title: string; coverUrl?: string; primaryGenre?: string; installations: GameInstallation[] } | null>(null);
   const { stats: distributedStats, serverOnline: libraryServerOnline } = useDistributedStats(userId);
 
@@ -1400,6 +1402,23 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
             )}
           </button>
 
+          {/* Wine & Proton Launcher button */}
+          <button
+            id="wine-proton-btn"
+            type="button"
+            onClick={() => setShowWineModal(true)}
+            className="group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 xl:px-4 py-2 sm:py-2.5 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 border border-rose-500/30 hover:border-rose-500/50 text-rose-300 hover:text-rose-100 font-black text-[10px] xl:text-xs uppercase tracking-wider rounded-xl transition-all duration-150 transform-gpu will-change-transform shadow-[0_0_15px_rgba(244,63,94,0.15)] hover:shadow-[0_0_22px_rgba(244,63,94,0.3)] cursor-pointer shrink-0"
+            title="Configure Wine & Proton Runners and Prefixes"
+          >
+            <Layers className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-rose-400 transition-transform duration-200 group-hover:scale-110" />
+            <span className="whitespace-nowrap">Wine &amp; Proton</span>
+            {state?.wine_proton_state && (
+              <span className="px-1.5 py-0.5 bg-rose-500/20 text-rose-300 text-[8px] xl:text-[9px] rounded-md font-mono font-bold">
+                {state.wine_proton_state.installed_count}
+              </span>
+            )}
+          </button>
+
           {/* Scan progress indicator */}
           {isScanning && (
             <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 bg-neon-green/10 border border-neon-green/20 rounded-xl max-w-full shrink-0">
@@ -1711,6 +1730,21 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
             emulationState={state?.emulation_state}
             sendCommand={sendCommand}
             userId={userId || undefined}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Wine & Proton Launcher Modal */}
+      <AnimatePresence>
+        {showWineModal && (
+          <WineProtonModal
+            onClose={() => setShowWineModal(false)}
+            wineState={state?.wine_proton_state}
+            launchStatus={state?.wine_launch_status}
+            diagnosticReport={state?.wine_diagnostic_report}
+            errorMessage={state?.wine_proton_error}
+            libraryGames={games}
+            sendCommand={sendCommand}
           />
         )}
       </AnimatePresence>

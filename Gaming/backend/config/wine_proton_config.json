@@ -1,0 +1,33 @@
+{
+  "runners": {},
+  "games": {
+    "elden-ring": {
+      "runner_id": "ge-proton",
+      "exe_path": "",
+      "dxvk_enabled": true,
+      "vkd3d_enabled": true,
+      "dxvk_async": true,
+      "esync": true,
+      "fsync": true,
+      "nvapi": false,
+      "dll_overrides": "",
+      "launch_args": "",
+      "game_title": "Elden Ring",
+      "updated_at": 1798100917.1687527
+    },
+    "witcher-3": {
+      "runner_id": "ge-proton",
+      "exe_path": "",
+      "dxvk_enabled": true,
+      "vkd3d_enabled": true,
+      "dxvk_async": true,
+      "esync": true,
+      "fsync": true,
+      "nvapi": false,
+      "dll_overrides": "",
+      "launch_args": "",
+      "game_title": "Witcher 3",
+      "updated_at": 1798100919.2396321
+    }
+  }
+}
