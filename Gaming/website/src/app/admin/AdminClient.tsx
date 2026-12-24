@@ -111,6 +111,7 @@ export default function AdminClient() {
   const [visibilityFilter, setVisibilityFilter] = useState<"all" | "visible" | "hidden">("all");
   const [viewMode, setViewMode] = useState<"table" | "cards" | "compact">("table");
   const [sortBy, setSortBy] = useState<"updated" | "score" | "fps" | "name">("updated");
+  const [groupBy, setGroupBy] = useState<"none" | "status" | "api" | "genre">("api");
   const [editing, setEditing] = useState<{ item: AdminBenchmark; isNew: boolean } | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -149,6 +150,15 @@ export default function AdminClient() {
       const savedView = window.localStorage.getItem("mc_admin_view_mode");
       if (savedView === "table" || savedView === "cards" || savedView === "compact") {
         setViewMode(savedView);
+      }
+      const savedGroup = window.localStorage.getItem("mc_admin_group_by");
+      if (
+        savedGroup === "none" ||
+        savedGroup === "status" ||
+        savedGroup === "api" ||
+        savedGroup === "genre"
+      ) {
+        setGroupBy(savedGroup);
       }
     } catch {
       // ignore storage errors
@@ -515,6 +525,15 @@ export default function AdminClient() {
     }
   };
 
+  const handleGroupChange = (mode: "none" | "status" | "api" | "genre") => {
+    setGroupBy(mode);
+    try {
+      window.localStorage.setItem("mc_admin_group_by", mode);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const filtered = benchmarks
     .filter((b) => {
       if (visibilityFilter === "visible" && b.hidden) return false;
@@ -539,6 +558,32 @@ export default function AdminClient() {
       if (sortBy === "name") return a.name.localeCompare(b.name);
       return (b.updatedAt || "").localeCompare(a.updatedAt || "");
     });
+
+  const groupedSections: Array<{ key: string; label: string; items: AdminBenchmark[] }> = (() => {
+    if (groupBy === "none") {
+      return [{ key: "all", label: "All Benchmarks", items: filtered }];
+    }
+    const map = new Map<string, AdminBenchmark[]>();
+    for (const item of filtered) {
+      const label =
+        groupBy === "status"
+          ? item.hidden
+            ? "Hidden"
+            : "Live"
+          : groupBy === "api"
+            ? item.api || "Unspecified API"
+            : (item.genre || "Other").split("/")[0].trim() || "Other";
+      const existing = map.get(label) || [];
+      existing.push(item);
+      map.set(label, existing);
+    }
+    return Array.from(map.entries())
+      .sort(([a], [b]) => {
+        if (groupBy === "status") return a === "Live" ? -1 : 1;
+        return a.localeCompare(b);
+      })
+      .map(([label, items]) => ({ key: label, label, items }));
+  })();
 
   const inputClass =
     "w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-neon-green/60 focus:bg-black/60 focus:outline-none focus:ring-2 focus:ring-neon-green/15";
@@ -976,6 +1021,20 @@ export default function AdminClient() {
 
         <div className="flex flex-wrap items-center gap-2">
           <select
+            value={groupBy}
+            onChange={(e) =>
+              handleGroupChange(e.target.value as "none" | "status" | "api" | "genre")
+            }
+            aria-label="Group benchmarks"
+            className="rounded-xl border border-white/10 bg-[#0e0f12]/90 px-3 py-2 text-xs font-medium text-zinc-200 focus:border-neon-green/60 focus:outline-none"
+          >
+            <option value="api">Group: API</option>
+            <option value="status">Group: Status</option>
+            <option value="genre">Group: Genre</option>
+            <option value="none">Group: None</option>
+          </select>
+
+          <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "updated" | "score" | "fps" | "name")}
             aria-label="Sort benchmarks"
@@ -1166,160 +1225,73 @@ export default function AdminClient() {
           ))}
         </div>
       ) : viewMode === "compact" ? (
-        <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90">
-          {filtered.map((item) => (
+        <div className="space-y-5">
+          {groupedSections.map((section) => (
             <div
-              key={item.id}
-              className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs transition hover:bg-white/[0.025] ${
-                item.hidden ? "opacity-60" : ""
-              }`}
+              key={section.key}
+              className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-lg"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${
-                    item.hidden ? "bg-zinc-500" : "bg-neon-green"
-                  }`}
-                  title={item.hidden ? "Hidden" : "Live"}
-                />
-                <span className="truncate font-medium text-white">{item.name}</span>
-                <span className="hidden truncate text-zinc-500 md:inline">{item.id}</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="hidden w-28 truncate text-zinc-400 sm:inline">{item.api}</span>
-                <span className="w-16 text-right font-medium text-neon-green">
-                  {item.testedSpecs?.avgFps || "—"}
-                </span>
-                <span className="w-9 rounded-md border border-white/10 bg-white/[0.04] py-0.5 text-center font-semibold text-white">
-                  {item.score}
-                </span>
-                <div className="flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setEditing({ item, isNew: false })}
-                    className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-                    title="Edit"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDuplicate(item)}
-                    className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-                    title="Duplicate"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyId === item.id}
-                    onClick={() => handleToggleHidden(item)}
-                    className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-neon-green disabled:opacity-50"
-                    title={item.hidden ? "Show on site" : "Hide from site"}
-                  >
-                    {item.hidden ? (
-                      <Eye className="h-3.5 w-3.5" />
-                    ) : (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyId === item.id}
-                    onClick={() => handleDelete(item)}
-                    className="rounded-md p-1.5 text-zinc-400 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
-                    title={item.isSeeded ? "Hide built-in benchmark" : "Delete"}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+              {groupBy !== "none" && (
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-neon-green" />
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-white">
+                      {section.label}
+                    </h2>
+                  </div>
+                  <span className="rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
+                    {section.items.length} {section.items.length === 1 ? "game" : "games"}
+                  </span>
+                </div>
+              )}
+
+              <div className="hidden items-center justify-between border-b border-white/[0.06] bg-black/25 px-4 py-2 text-[10px] font-medium uppercase tracking-wider text-zinc-500 sm:flex">
+                <span className="flex-1">Game</span>
+                <div className="flex items-center gap-4">
+                  <span className="w-28">API</span>
+                  <span className="w-24">Genre</span>
+                  <span className="w-16 text-right">FPS</span>
+                  <span className="w-10 text-center">Score</span>
+                  <span className="w-[104px] text-right">Actions</span>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 bg-black/20 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                <tr>
-                  <th className="px-5 py-3.5">Game</th>
-                  <th className="px-5 py-3.5">API / Genre</th>
-                  <th className="px-5 py-3.5">Telemetry</th>
-                  <th className="px-5 py-3.5">Score</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06]">
-                {filtered.map((item) => (
-                  <tr
+
+              <div className="divide-y divide-white/[0.06]">
+                {section.items.map((item) => (
+                  <div
                     key={item.id}
-                    className={`transition hover:bg-white/[0.025] ${
+                    className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs transition hover:bg-white/[0.03] ${
                       item.hidden ? "opacity-60" : ""
                     }`}
                   >
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3.5">
-                        <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/40">
-                          {item.coverImage ? (
-                            <img
-                              src={item.coverImage}
-                              alt={item.name}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-zinc-600">
-                              <Gamepad2 className="h-4 w-4" />
-                            </div>
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-white">{item.name}</p>
-                          <p className="truncate text-xs text-zinc-500">
-                            {item.id} · {item.publisher}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <p className="text-xs font-medium text-zinc-200">{item.api}</p>
-                      <p className="text-xs text-zinc-500">{item.genre}</p>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs">
-                      <p className="font-medium text-neon-green">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          item.hidden ? "bg-zinc-500" : "bg-neon-green"
+                        }`}
+                        title={item.hidden ? "Hidden" : "Live"}
+                      />
+                      <span className="truncate font-medium text-white">{item.name}</span>
+                      <span className="hidden truncate text-zinc-500 lg:inline">{item.id}</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="hidden w-28 truncate text-zinc-300 sm:inline">
+                        {item.api}
+                      </span>
+                      <span className="hidden w-24 truncate text-zinc-500 sm:inline">
+                        {(item.genre || "").split("/")[0].trim()}
+                      </span>
+                      <span className="w-16 text-right font-medium text-neon-green">
                         {item.testedSpecs?.avgFps || "—"}
-                      </p>
-                      <p className="text-zinc-500">
-                        {item.testedSpecs?.vramUsed || "—"} · {item.testedSpecs?.latency || "—"}
-                      </p>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold text-white">
+                      </span>
+                      <span className="w-10 rounded-md border border-white/10 bg-white/[0.04] py-0.5 text-center font-semibold text-white">
                         {item.score}
                       </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                          item.hidden
-                            ? "border border-white/10 bg-white/[0.04] text-zinc-400"
-                            : "border border-neon-green/25 bg-neon-green/10 text-neon-green"
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            item.hidden ? "bg-zinc-500" : "bg-neon-green"
-                          }`}
-                        />
-                        {item.hidden ? "Hidden" : "Live"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex w-[104px] items-center justify-end gap-0.5">
                         <button
                           type="button"
                           onClick={() => setEditing({ item, isNew: false })}
-                          className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                          className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
                           title="Edit"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -1327,7 +1299,7 @@ export default function AdminClient() {
                         <button
                           type="button"
                           onClick={() => handleDuplicate(item)}
-                          className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                          className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
                           title="Duplicate"
                         >
                           <Copy className="h-3.5 w-3.5" />
@@ -1336,7 +1308,7 @@ export default function AdminClient() {
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() => handleToggleHidden(item)}
-                          className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-neon-green disabled:opacity-50"
+                          className="rounded-md p-1.5 text-zinc-400 hover:bg-white/10 hover:text-neon-green disabled:opacity-50"
                           title={item.hidden ? "Show on site" : "Hide from site"}
                         >
                           {item.hidden ? (
@@ -1349,18 +1321,164 @@ export default function AdminClient() {
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() => handleDelete(item)}
-                          className="rounded-lg p-2 text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                          className="rounded-md p-1.5 text-zinc-400 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
                           title={item.isSeeded ? "Hide built-in benchmark" : "Delete"}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {groupedSections.map((section) => (
+            <div
+              key={section.key}
+              className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e0f12]/90 shadow-xl"
+            >
+              {groupBy !== "none" && (
+                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-neon-green" />
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-white">
+                      {section.label}
+                    </h2>
+                  </div>
+                  <span className="rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
+                    {section.items.length} {section.items.length === 1 ? "game" : "games"}
+                  </span>
+                </div>
+              )}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-white/10 bg-black/20 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                    <tr>
+                      <th className="px-5 py-3">Game</th>
+                      <th className="px-5 py-3">API / Genre</th>
+                      <th className="px-5 py-3">Telemetry</th>
+                      <th className="px-5 py-3">Score</th>
+                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {section.items.map((item) => (
+                      <tr
+                        key={item.id}
+                        className={`transition hover:bg-white/[0.025] ${
+                          item.hidden ? "opacity-60" : ""
+                        }`}
+                      >
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3.5">
+                            <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black/40">
+                              {item.coverImage ? (
+                                <img
+                                  src={item.coverImage}
+                                  alt={item.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-zinc-600">
+                                  <Gamepad2 className="h-4 w-4" />
+                                </div>
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate font-medium text-white">{item.name}</p>
+                              <p className="truncate text-xs text-zinc-500">
+                                {item.id} · {item.publisher}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <p className="text-xs font-medium text-zinc-200">{item.api}</p>
+                          <p className="text-xs text-zinc-500">{item.genre}</p>
+                        </td>
+                        <td className="px-5 py-3.5 text-xs">
+                          <p className="font-medium text-neon-green">
+                            {item.testedSpecs?.avgFps || "—"}
+                          </p>
+                          <p className="text-zinc-500">
+                            {item.testedSpecs?.vramUsed || "—"} · {item.testedSpecs?.latency || "—"}
+                          </p>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span className="inline-flex rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold text-white">
+                            {item.score}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                              item.hidden
+                                ? "border border-white/10 bg-white/[0.04] text-zinc-400"
+                                : "border border-neon-green/25 bg-neon-green/10 text-neon-green"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                item.hidden ? "bg-zinc-500" : "bg-neon-green"
+                              }`}
+                            />
+                            {item.hidden ? "Hidden" : "Live"}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setEditing({ item, isNew: false })}
+                              className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                              title="Edit"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicate(item)}
+                              className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                              title="Duplicate"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === item.id}
+                              onClick={() => handleToggleHidden(item)}
+                              className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-neon-green disabled:opacity-50"
+                              title={item.hidden ? "Show on site" : "Hide from site"}
+                            >
+                              {item.hidden ? (
+                                <Eye className="h-3.5 w-3.5" />
+                              ) : (
+                                <EyeOff className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === item.id}
+                              onClick={() => handleDelete(item)}
+                              className="rounded-lg p-2 text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                              title={item.isSeeded ? "Hide built-in benchmark" : "Delete"}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
