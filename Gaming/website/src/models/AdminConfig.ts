@@ -6,6 +6,9 @@ export interface IAdminConfig extends Document {
   passwordSalt: string;
   iterations: number;
   sessionSecret: string;
+  adminName?: string;
+  adminEmail?: string;
+  adminAvatar?: string;
   resetTokenHash?: string;
   resetTokenExpiresAt?: Date;
   createdAt: Date;
@@ -19,6 +22,9 @@ const AdminConfigSchema = new Schema<IAdminConfig>(
     passwordSalt: { type: String, required: true },
     iterations: { type: Number, required: true, default: 100000 },
     sessionSecret: { type: String, required: true },
+    adminName: { type: String, trim: true, maxlength: 100 },
+    adminEmail: { type: String, trim: true, lowercase: true, maxlength: 254 },
+    adminAvatar: { type: String, trim: true, maxlength: 2000 },
     resetTokenHash: { type: String },
     resetTokenExpiresAt: { type: Date },
   },

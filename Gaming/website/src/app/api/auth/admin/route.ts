@@ -5,7 +5,10 @@ import {
   getAdminCookieFromRequest,
   getAdminCredentials,
   getAdminSession,
+  getStoredAdminProfile,
+  requireAdmin,
   saveAdminPasswordToDB,
+  saveAdminProfileToDB,
   setAdminCookie,
   verifyAdminSessionToken,
   verifyPasswordAgainstCredentials,
@@ -13,6 +16,7 @@ import {
 import {
   AdminChangePasswordSchema,
   AdminLoginSchema,
+  AdminProfileUpdateSchema,
   AdminSetupSchema,
   checkAccountRateLimit,
   handleApiError,
@@ -44,13 +48,23 @@ export async function GET(request: Request) {
 
     const token = getAdminCookieFromRequest(request);
     const session = await getAdminSession(token, creds);
+    let profile = null;
+    if (session.valid) {
+      const stored = await getStoredAdminProfile(session.profile?.method || "password");
+      profile = {
+        name: session.profile?.method === "google" ? session.profile.name : stored.name,
+        email: session.profile?.email || stored.email,
+        avatarUrl: session.profile?.avatarUrl || stored.avatarUrl,
+        method: session.profile?.method || "password",
+      };
+    }
     return NextResponse.json({
       authenticated: session.valid,
       configured: true,
       needsSetup: false,
       source: creds.source,
       googleEnabled,
-      profile: session.valid ? session.profile : null,
+      profile,
     });
   } catch (error) {
     return handleApiError("GET /api/auth/admin", error, 500, "Failed to verify session.");
@@ -86,8 +100,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid admin password." }, { status: 401 });
     }
 
-    const token = await createAdminSessionToken(creds);
-    const response = NextResponse.json({ authenticated: true, source: creds.source });
+    const profile = await getStoredAdminProfile("password");
+    const token = await createAdminSessionToken(creds, profile);
+    const response = NextResponse.json({ authenticated: true, source: creds.source, profile });
     setAdminCookie(response, token);
     return response;
   } catch (error) {
@@ -165,6 +180,36 @@ export async function PUT(request: Request) {
     return response;
   } catch (error) {
     return handleApiError("PUT /api/auth/admin", error, 500, "Failed to update admin password.");
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const authError = await requireAdmin(request);
+    if (authError) return authError;
+
+    const rawBody = await request.json();
+    const validation = validateRequestBody(AdminProfileUpdateSchema, rawBody);
+    if (!validation.success) {
+      return validation.response;
+    }
+
+    const creds = await getAdminCredentials();
+    if (!creds) {
+      return NextResponse.json({ error: "Admin session unavailable." }, { status: 401 });
+    }
+
+    const existingToken = getAdminCookieFromRequest(request);
+    const session = await getAdminSession(existingToken, creds);
+    const saved = await saveAdminProfileToDB(validation.data);
+    const profile = { ...saved, method: session.profile?.method || "password" };
+
+    const token = await createAdminSessionToken(creds, profile);
+    const response = NextResponse.json({ profile });
+    setAdminCookie(response, token);
+    return response;
+  } catch (error) {
+    return handleApiError("PATCH /api/auth/admin", error, 500, "Failed to update profile.");
   }
 }
 

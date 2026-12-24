@@ -168,6 +168,77 @@ export async function verifyPasswordAgainstCredentials(
   return false;
 }
 
+export async function getStoredAdminProfile(
+  fallbackMethod: "password" | "google" = "password"
+): Promise<AdminProfile> {
+  const envEmail =
+    (process.env.ADMIN_ALLOWED_EMAILS || "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean)[0] ||
+    process.env.CONTACT_EMAIL?.trim().toLowerCase() ||
+    undefined;
+
+  try {
+    const conn = await connectDB();
+    if (conn) {
+      const doc = (await AdminConfigModel.findOne({ key: "primary" }).lean()) as {
+        adminName?: string;
+        adminEmail?: string;
+        adminAvatar?: string;
+      } | null;
+
+      if (doc) {
+        const email = doc.adminEmail || envEmail;
+        const name = doc.adminName || (email ? email.split("@")[0] : "Administrator");
+        return {
+          name,
+          email,
+          avatarUrl: doc.adminAvatar || undefined,
+          method: fallbackMethod,
+        };
+      }
+    }
+  } catch (err) {
+    console.warn("[admin-auth] Failed to read stored admin profile:", err);
+  }
+
+  return {
+    name: envEmail ? envEmail.split("@")[0] : "Administrator",
+    email: envEmail,
+    method: fallbackMethod,
+  };
+}
+
+export async function saveAdminProfileToDB(profile: {
+  name: string;
+  email: string;
+  avatarUrl?: string;
+}): Promise<AdminProfile> {
+  const conn = await connectDB();
+  if (!conn) {
+    throw new Error("Database connection unavailable.");
+  }
+
+  await AdminConfigModel.findOneAndUpdate(
+    { key: "primary" },
+    {
+      $set: {
+        adminName: profile.name.trim(),
+        adminEmail: profile.email.trim().toLowerCase(),
+        adminAvatar: (profile.avatarUrl || "").trim(),
+      },
+    }
+  );
+
+  return {
+    name: profile.name.trim(),
+    email: profile.email.trim().toLowerCase(),
+    avatarUrl: (profile.avatarUrl || "").trim() || undefined,
+    method: "password",
+  };
+}
+
 export async function saveAdminPasswordToDB(password: string): Promise<AdminCredentials> {
   const conn = await connectDB();
   if (!conn) {

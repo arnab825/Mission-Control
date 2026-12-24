@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.2.1 (Latest)** | **Offline Library Access, Until Dawn Benchmark & Homepage Performance** — Added SafeClerkProvider and offline auth fallback so the app and game library work without internet. |
+| **v4.2.2 (Latest)** | **Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API** — Implemented Wine & Proton compatibility manager, isolated WINEPREFIX sandboxes, DXVK/VKD3D-Proton flags, launch log diagnostics, and WineProtonModal UI. |
+| **v4.2.1** | **Offline Library Access, Until Dawn Benchmark & Homepage Performance** — Added SafeClerkProvider and offline auth fallback so the app and game library work without internet. |
 | **v4.2.0** | **Epic Games Launcher Detection & Library Scanner Hardening** — Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback. |
 | **v4.1.10** | **Library Scanning Fixes & Distributed Node Integration** — Fixed infinite library scan loop and bounded PCGamingWiki/Steam banner enrichment timeouts. |
 | **v4.1.9** | **Record Gameplay Controls & In-App Screenshot Viewer** — In-App Screenshot Viewer: Added ScreenshotViewerModal lightbox with fit/100% zoom, previous/next keyboard navigation, download, delete, and folder access, backed by full-resolution get_screenshot_data and cached thumbnail previews |
@@ -242,5 +243,5 @@ graph TD
 
 ---
 
-*Last Updated: 22/12/2026*
+*Last Updated: 24/12/2026*
 

@@ -487,6 +487,14 @@ export const AdminResetConfirmSchema = z
     path: ["confirmPassword"],
   });
 
+export const AdminProfileUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1, "Display name is required").max(100),
+    email: z.string().trim().email("Enter a valid email address").max(254),
+    avatarUrl: z.string().trim().max(2000).optional().default(""),
+  })
+  .strict();
+
 export const BenchmarkGenerateOverviewSchema = z
   .object({
     name: z.string().trim().min(1, "Game name is required").max(150),
