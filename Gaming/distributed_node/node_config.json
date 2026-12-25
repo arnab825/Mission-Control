@@ -1,18 +1,19 @@
 {
   "nodeId": "NODE-0F6642",
   "name": "My-Gaming-Rig",
-  "serverUrl": "https://mission-control-server-okj7.onrender.com",
+  "serverUrl": "https://mission-control-service-g7hfgye5hcamc9f2.centralindia-01.azurewebsites.net",
   "azureServerUrl": "https://mission-control-service-g7hfgye5hcamc9f2.centralindia-01.azurewebsites.net",
   "backupServerUrl": "https://mission-control-server-okj7.onrender.com",
-  "token": "k-eogSCXRGBRL5q0Tu_nwYbhq7w_M7vu1KUlAN-AA6Y",
-  "clerkId": "user_3E7zwiWrt7XmjYOwMAbdwmo7psq",
+  "token": "mwTP2YfjWjdNwXHYs8YwFPaD3myKU906fVfXh9IQqKs",
+  "clerkId": "user_3LhPEUelw1meB8v4wabyiSKeo6F",
   "authProvider": "",
   "scanPaths": [
-    "C:\\Games",
     "C:\\Program Files\\EA Games",
-    "C:\\Program Files\\Steam\\steamapps\\common",
     "C:\\XboxGames",
-    "c:\\program files\\steam\\steamapps\\common"
+    "D:\\SteamLibrary",
+    "D:\\SteamLibrary\\steamapps\\common",
+    "E:\\Program Files (x86)\\Steam\\steamapps\\common",
+    "e:\\program files (x86)\\steam\\steamapps\\common"
   ],
   "heartbeatInterval": 15,
   "syncInterval": 300

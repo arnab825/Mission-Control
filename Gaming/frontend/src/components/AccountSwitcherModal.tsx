@@ -99,37 +99,30 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = ({
     };
   }, [readCachedUser, readSavedAccounts]);
 
-  // Request fresh SQLite accounts from backend on open
+  // Request ONLY the authenticated user's authorized linked identities from backend
   React.useEffect(() => {
     if (isOpen && sendCommand) {
-      sendCommand('get_user_accounts');
+      const activeId = cachedUser?.id || user?.id;
+      if (activeId) {
+        sendCommand('get_user_accounts', { userId: activeId });
+      }
     }
-  }, [isOpen, sendCommand]);
+  }, [isOpen, sendCommand, cachedUser?.id, user?.id]);
 
-  // Synchronize backend SQLite accounts seamlessly into savedAccounts
+  // Synchronize backend authorized linked accounts (strictly scoped to current userId)
   React.useEffect(() => {
-    if (Array.isArray(state?.user_accounts) && state.user_accounts.length > 0) {
-      setSavedAccounts((prev) => {
-        const merged = [...state.user_accounts!];
-        const seen = new Set(
-          merged.map((a: any) =>
-            `${(a.provider || '').toLowerCase().includes('discord') ? 'discord' : 'google'}:${(a.email || a.id || '').toLowerCase()}`
-          )
-        );
-        for (const localAcc of prev) {
-          const lKey = `${(localAcc.provider || '').toLowerCase().includes('discord') ? 'discord' : 'google'}:${(localAcc.email || localAcc.id || '').toLowerCase()}`;
-          if (!seen.has(lKey)) {
-            seen.add(lKey);
-            merged.push(localAcc);
-          }
-        }
-        try {
-          localStorage.setItem('mc_saved_accounts', JSON.stringify(merged));
-        } catch (_) {}
-        return merged;
+    const activeId = cachedUser?.id || user?.id || '';
+    if (Array.isArray(state?.user_accounts)) {
+      const scoped = state.user_accounts.filter((a: any) => {
+        const owner = a.ownerUserId || a.id || '';
+        return !activeId || !owner || owner === activeId;
       });
+      setSavedAccounts(scoped);
+      try {
+        localStorage.setItem('mc_saved_accounts', JSON.stringify(scoped));
+      } catch (_) {}
     }
-  }, [state?.user_accounts]);
+  }, [state?.user_accounts, cachedUser?.id, user?.id]);
 
   const effectiveIsSignedIn = Boolean(isSignedIn || cachedUser);
   const effectiveUser = user || (cachedUser ? {
@@ -340,10 +333,11 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = ({
       if (activeId) seen.add(`${activeProvider}:${activeId}`);
     }
 
-    // 1. Clerk multi-sessions
+    // 1. Clerk multi-sessions (strictly belonging to the same authenticated user)
     for (const s of otherSessions) {
       const u = s.user;
       if (!u) continue;
+      if (activeId && u.id && u.id !== activeId) continue;
       const uProvider = u.externalAccounts?.some((a: any) => (a.provider || '').includes('discord'))
         ? 'discord'
         : 'google';
@@ -355,6 +349,7 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = ({
 
       list.push({
         id: uid,
+        ownerUserId: u.id || uid,
         sessionId: s.id,
         email: u.primaryEmailAddress?.emailAddress || '',
         username: u.username || u.firstName || 'Guest',
@@ -366,9 +361,11 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = ({
       });
     }
 
-    // 2. Saved accounts from localStorage
+    // 2. Authorized linked identities from localStorage (strictly same ownerUserId)
     for (const acc of savedAccounts) {
       if (!acc) continue;
+      const accOwner = acc.ownerUserId || acc.id || '';
+      if (activeId && accOwner && accOwner !== activeId) continue;
       const accProvider = (acc.provider || '').toLowerCase().includes('discord') ? 'discord' : 'google';
       const uemail = acc.email ? acc.email.toLowerCase() : '';
       const uid = acc.id || '';
@@ -388,57 +385,56 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = ({
     return list;
   }, [otherSessions, savedAccounts, effectiveUser, effectiveIsSignedIn, normalizedActiveProvider, clerk.client?.signedInSessions, getCleanAvatarUrl]);
 
-  // 1-Click Switch to an existing session or saved account
+  // 1-Click Switch to an explicitly authorized linked identity (with rollback on failure)
   const handleSwitchAccount = async (target: any) => {
     const targetSessionId = target.sessionId || target.id;
+    const activeId = cachedUser?.id || user?.id || '';
+    const targetOwner = target.ownerUserId || target.id || '';
+    if (activeId && targetOwner && targetOwner !== activeId) {
+      setActionError('Forbidden: cannot switch into another user account.');
+      return;
+    }
     if (switchingSessionId) return;
     setSwitchingSessionId(targetSessionId);
     setActionError(null);
-    try {
-      if (user?.id && sendCommand) {
-        sendCommand('logout_user', { userId: user.id });
-      }
 
-      // If target has a matching Clerk session, set it as active
+    const prevCachedUser = cachedUser;
+    const prevProvider = localStorage.getItem('mission_control_active_provider');
+    try {
+      // If target has a matching Clerk session belonging to the same user, set it as active
       const matchingSession = clerk.client?.signedInSessions?.find(
-        (s: any) => s.id === target.sessionId || s.user?.id === target.id || s.user?.primaryEmailAddress?.emailAddress === target.email
+        (s: any) =>
+          (s.user?.id === activeId || !activeId) &&
+          (s.id === target.sessionId || s.user?.primaryEmailAddress?.emailAddress === target.email)
       );
       if (matchingSession && clerk.setActive) {
-        try {
-          await clerk.setActive({ session: matchingSession.id });
-        } catch (_) {}
+        await clerk.setActive({ session: matchingSession.id });
       }
 
-      // Activate target in localStorage
       localStorage.setItem('mc_authenticated_user', JSON.stringify(target));
       if (target.provider) {
         localStorage.setItem('mission_control_active_provider', target.provider);
-      }
-      if (target.token) {
-        document.cookie = `__session=${target.token}; path=/; max-age=31536000`;
       }
       setCachedUser(target);
       window.dispatchEvent(new Event('mc-auth-state-changed'));
 
       if (sendCommand && target.id) {
-        sendCommand('save_user_account', { account: target, isActive: true });
-        sendCommand('set_active_user', {
-          userId: target.id,
-          email: target.email,
-          provider: target.provider || ((target.account_key || '').includes('discord') ? 'oauth_discord' : (target.email?.includes('@gmail.') ? 'google' : 'discord')),
-          username: target.username || target.firstName,
-          firstName: target.firstName || '',
-          lastName: target.lastName || '',
-          fullName: target.fullName || '',
-          imageUrl: target.imageUrl || '',
-          externalAccounts: target.externalAccounts || [],
-        });
-        sendCommand('get_cached_games', { userId: target.id });
+        sendCommand('switch_user_identity', { userId: activeId || target.id, target });
+        sendCommand('get_cached_games', { userId: activeId || target.id });
       }
       onClose();
     } catch (err: any) {
-      console.error('[AccountSwitcher] Failed to switch account:', err);
-      setActionError('Failed to switch to selected account.');
+      console.error('[AccountSwitcher] Failed to switch linked identity');
+      // Rollback to previous valid session state
+      if (prevCachedUser) {
+        localStorage.setItem('mc_authenticated_user', JSON.stringify(prevCachedUser));
+        setCachedUser(prevCachedUser);
+      }
+      if (prevProvider) {
+        localStorage.setItem('mission_control_active_provider', prevProvider);
+      }
+      window.dispatchEvent(new Event('mc-auth-state-changed'));
+      setActionError('Failed to switch to selected linked identity. Previous session preserved.');
     } finally {
       setSwitchingSessionId(null);
     }

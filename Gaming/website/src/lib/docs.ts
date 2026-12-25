@@ -38,6 +38,7 @@ const DOCS_ORDER = [
   "controller_mapping",
   "okf",
   "nvidia_ai_guide",
+  "huggingface_library_ai",
   "nvidia",
   "dlss_guide",
   "on_demand_ai_weights",
@@ -110,6 +111,12 @@ const METADATA_FALLBACKS: Record<
     badgeColor: "text-neon-yellow",
   },
   nvidia_ai_guide: { category: "Integrations", title: "NVIDIA NIM Guide" },
+  huggingface_library_ai: {
+    category: "AI Models",
+    title: "Hugging Face Library AI & Security",
+    badge: "HF & RLS",
+    badgeColor: "text-neon-green",
+  },
   nvidia: { category: "Integrations", title: "NVIDIA Integration" },
   dlss_guide: { category: "Integrations", title: "Evolution of DLSS" },
   on_demand_ai_weights: {

@@ -515,14 +515,214 @@ def handle_launch_game(payload: dict, pipeline, bridge, config, library_session:
         bridge.update_state({"launch_status": {"success": False, "error": "Unable to launch executable. Please verify system permissions."}})
 
 
+def _source_to_platform_label(inst_source: str, fallback: str = "Local") -> str:
+    mapping = {
+        "STEAM": "Steam",
+        "EPIC": "Epic Games",
+        "GOG": "GOG Galaxy",
+        "XBOX": "Xbox",
+        "EA": "EA Desktop",
+        "UBISOFT": "Ubisoft Connect",
+        "BATTLENET": "Battle.net",
+        "ROCKSTAR": "Rockstar Games",
+        "FITGIRL": "FitGirl Repack",
+        "DODI": "DODI Repack",
+        "STANDALONE": "Local",
+        "EMULATOR": "Emulated",
+    }
+    return mapping.get((inst_source or "").upper(), fallback or "Local")
+
+
+def handle_add_manual_game(payload: dict, pipeline, bridge, config, library_session: dict) -> None:
+    """Validate and add a manually selected game (repack/standalone/store) to the Library."""
+    try:
+        from system.game_scanner import GameScanner
+        from system.library_classifier import VALID_INSTALLATION_SOURCES, normalize_game_title
+        from system.metadata_enrichment import MetadataEnrichmentService
+        from system.artwork_resolver import resolve_artwork
+
+        data = payload or {}
+        exe_path = str(data.get("exe_path") or "").strip()
+        install_path = str(data.get("install_path") or "").strip()
+        title = normalize_game_title(str(data.get("title") or data.get("name") or "").strip())
+        inst_source = str(data.get("installation_source") or "STANDALONE").strip().upper()
+        if inst_source not in VALID_INSTALLATION_SOURCES or inst_source == "UNKNOWN":
+            inst_source = "STANDALONE"
+        genre = str(data.get("genre") or "").strip()
+        custom_cover = str(data.get("cover_url") or "").strip()
+        user_id = data.get("userId")
+        user_id_str = str(user_id) if user_id else (getattr(pipeline, "active_user_id", None) if pipeline else None)
+
+        if not exe_path or not os.path.isfile(exe_path) or not os.access(exe_path, os.R_OK):
+            if bridge:
+                bridge.update_state({
+                    "manual_game_status": {
+                        "success": False,
+                        "error": "Selected executable does not exist or is not accessible.",
+                    }
+                })
+            return
+
+        if not install_path or not os.path.isdir(install_path):
+            install_path = str(Path(exe_path).parent)
+
+        if not title:
+            title = normalize_game_title(Path(exe_path).stem) or Path(install_path).name
+
+        platform_label = str(data.get("platform") or _source_to_platform_label(inst_source)).strip()
+        game_id = f"manual_{abs(hash(os.path.normcase(exe_path))) % 10**10}"
+
+        new_entry: Dict[str, Any] = {
+            "id": game_id,
+            "name": title,
+            "platform": platform_label,
+            "installation_source": inst_source,
+            "install_path": install_path,
+            "exe_path": exe_path,
+            "type": "GAME",
+            "classification": "GAME",
+            "classification_confidence": 1.0,
+            "classification_reason": "Manually added by user",
+            "classification_source": "manual_user",
+            "genre": genre or "Action",
+            "features": [],
+            "tags": ["MANUAL"],
+            "source": "manual_user",
+        }
+        if custom_cover:
+            new_entry["local_banner"] = custom_cover
+            new_entry["cover_url"] = custom_cover
+
+        meta_svc = MetadataEnrichmentService()
+        enriched = meta_svc.enrich_game(new_entry, allow_network=True)
+        if enriched:
+            if not genre and enriched.get("genre"):
+                new_entry["genre"] = enriched["genre"]
+            for mf in ("developer", "publisher", "release_date", "summary", "igdb_id", "sgdb_id"):
+                if enriched.get(mf):
+                    new_entry[mf] = enriched[mf]
+
+        if not custom_cover:
+            art = resolve_artwork(new_entry, enriched)
+            new_entry["cover_url"] = art.get("cover_url")
+            new_entry["banner_url"] = art.get("banner_url")
+            new_entry["artwork_source"] = art.get("artwork_source")
+
+        scanner = GameScanner(config=config, user_id=user_id_str)
+        existing = scanner.load_cached_games() or []
+        norm_exe = os.path.normcase(os.path.abspath(exe_path))
+        updated = [
+            g for g in existing
+            if os.path.normcase(os.path.abspath(str(g.get("exe_path") or ""))) != norm_exe
+            and g.get("id") != game_id
+        ]
+        updated.append(new_entry)
+        scanner.save_games_to_cache(updated)
+
+        session_key = user_id_str or "guest"
+        with _lib_lock:
+            library_session[session_key] = updated
+
+        if pipeline and hasattr(pipeline, "process_watcher") and pipeline.process_watcher:
+            pipeline.process_watcher.update_game_registry(updated)
+
+        if bridge:
+            bridge.update_state({
+                "game_library": updated,
+                "manual_game_status": {"success": True, "game": new_entry, "error": None},
+            })
+    except Exception as exc:
+        logger.error("Failed to add manual game: %s", exc, exc_info=True)
+        if bridge:
+            bridge.update_state({
+                "manual_game_status": {"success": False, "error": "Failed to add manual game."}
+            })
+
+
+def handle_update_game_metadata(payload: dict, pipeline, bridge, config, library_session: dict) -> None:
+    """Update title, genre, installation_source, paths, or custom artwork for an existing Library game."""
+    try:
+        from system.game_scanner import GameScanner
+        from system.library_classifier import VALID_INSTALLATION_SOURCES, normalize_game_title
+
+        data = payload or {}
+        game_id = str(data.get("id") or "").strip()
+        if not game_id:
+            return
+
+        user_id = data.get("userId")
+        user_id_str = str(user_id) if user_id else (getattr(pipeline, "active_user_id", None) if pipeline else None)
+        scanner = GameScanner(config=config, user_id=user_id_str)
+        games = scanner.load_cached_games() or []
+
+        target = next((g for g in games if str(g.get("id")) == game_id), None)
+        if not target:
+            if bridge:
+                bridge.update_state({"manual_game_status": {"success": False, "error": "Game not found in library."}})
+            return
+
+        new_exe = str(data.get("exe_path") or "").strip()
+        if new_exe:
+            if not os.path.isfile(new_exe) or not os.access(new_exe, os.R_OK):
+                if bridge:
+                    bridge.update_state({"manual_game_status": {"success": False, "error": "Updated executable does not exist or is not accessible."}})
+                return
+            target["exe_path"] = new_exe
+
+        new_install = str(data.get("install_path") or "").strip()
+        if new_install and os.path.isdir(new_install):
+            target["install_path"] = new_install
+
+        if data.get("title") or data.get("name"):
+            target["name"] = normalize_game_title(str(data.get("title") or data.get("name")))
+        if data.get("genre"):
+            target["genre"] = str(data["genre"]).strip()
+        if data.get("installation_source"):
+            src = str(data["installation_source"]).strip().upper()
+            if src in VALID_INSTALLATION_SOURCES and src != "UNKNOWN":
+                target["installation_source"] = src
+                if not data.get("platform"):
+                    target["platform"] = _source_to_platform_label(src, target.get("platform", "Local"))
+        if data.get("platform"):
+            target["platform"] = str(data["platform"]).strip()
+        if "cover_url" in data and data.get("cover_url"):
+            cover = str(data["cover_url"]).strip()
+            target["local_banner"] = cover
+            target["cover_url"] = cover
+            target["artwork_source"] = "custom"
+
+        scanner.save_games_to_cache(games)
+        session_key = user_id_str or "guest"
+        with _lib_lock:
+            library_session[session_key] = games
+
+        if bridge:
+            bridge.update_state({
+                "game_library": games,
+                "manual_game_status": {"success": True, "game": target, "error": None},
+            })
+    except Exception as exc:
+        logger.error("Failed to update game metadata: %s", exc, exc_info=True)
+        if bridge:
+            bridge.update_state({"manual_game_status": {"success": False, "error": "Failed to update game metadata."}})
+
+
 def handle_logout_user(payload: dict, pipeline, bridge, config, library_session: dict) -> None:
     user_id = payload.get("userId") if payload else None
     user_id_str = str(user_id) if user_id else ""
     if user_id_str:
         with _lib_lock:
             library_session.pop(user_id_str, None)
-        logger.info("Session cache cleared for user %s (logout)", user_id_str)
-    bridge.update_state({"game_library": []})
+        try:
+            from services.runtime import get_services
+            get_services(config).session_service.logout_user(user_id_str)
+        except Exception as exc:
+            logger.debug("Session revoke note on logout: %s", exc)
+        if pipeline and getattr(pipeline, "active_user_id", None) == user_id_str:
+            pipeline.active_user_id = None
+        logger.info("Session cache and auth session cleared for user %s (logout)", user_id_str)
+    if bridge:
+        bridge.update_state({"game_library": [], "user_accounts": [], "active_user_id": None})
 
 
 def handle_delete_account(payload: dict, pipeline, bridge, config, library_session: dict) -> None:

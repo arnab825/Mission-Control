@@ -1,395 +1,695 @@
 {
-  "timestamp": 1797863661.4700778,
+  "timestamp": 1798209975.8106685,
   "items": [
     {
-      "id": "https://kotaku.com/mass-effect-5-universe-animations-bioware-leak-developer-post-video-2001011654",
-      "title": "Early Mass Effect: Universe Gameplay Animations Show The Next Evolution Of Biotic Abilities",
-      "link": "https://kotaku.com/mass-effect-5-universe-animations-bioware-leak-developer-post-video-2001011654",
-      "description": "Bits and pieces of BioWare\u2019s canceled RPG continue to trickle out",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 14:30:06 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/10/meuniverse-1280x720.jpg"
+      "id": "https://www.tomshardware.com/tech-industry/data-centers/japanese-residents-sue-over-170-foot-tall-data-center-in-neighborhood-demand-it-be-classified-as-a-factory-residents-complain-about-black-smoke-and-heat-but-govt-leaves-judgment-call-to-developers-others",
+      "title": "Japanese residents sue over 170-foot-tall data center in neighborhood, demand it be classified as a factory \u2014 residents complain about black smoke and heat, but gov\u2019t leaves judgment call to developers, others",
+      "link": "https://www.tomshardware.com/tech-industry/data-centers/japanese-residents-sue-over-170-foot-tall-data-center-in-neighborhood-demand-it-be-classified-as-a-factory-residents-complain-about-black-smoke-and-heat-but-govt-leaves-judgment-call-to-developers-others",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 14:30:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/SbNvBWUfbPVkt2pAPk8Ccm-1920-80.png"
     },
     {
-      "id": "https://www.pcgamer.com/gaming-industry/game-development/indie-dev-will-be-thinking-very-hard-about-my-future-after-an-ai-slop-clone-of-their-racing-game-rattled-them/",
-      "title": "Indie dev 'will be thinking very hard about my future' after an AI slop clone of their racing game rattled them",
-      "link": "https://www.pcgamer.com/gaming-industry/game-development/indie-dev-will-be-thinking-very-hard-about-my-future-after-an-ai-slop-clone-of-their-racing-game-rattled-them/",
+      "id": "https://www.polygon.com/best-rpgs-under-20-steam-winter-sale/",
+      "title": "The 11 Best RPGs Under $20 in the Steam Winter Sale",
+      "link": "https://www.polygon.com/best-rpgs-under-20-steam-winter-sale/",
+      "description": "From Disco Elysium to Cyberpunk 2077, these 11 RPGs in the Steam Winter Sale cost under $20 and can fill your holiday break and then some",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 14:00:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/persona-5-royal-gang.webp"
+    },
+    {
+      "id": "https://www.pcgamer.com/hardware/controllers/pc-gamer-hardware-awards-the-best-pc-controller-of-2026-is-the-gamesir-nova-lite-2/",
+      "title": "PC Gamer Hardware Awards: The best PC controller of 2026 is... the GameSir Nova Lite 2",
+      "link": "https://www.pcgamer.com/hardware/controllers/pc-gamer-hardware-awards-the-best-pc-controller-of-2026-is-the-gamesir-nova-lite-2/",
       "description": "",
       "source": "PC Gamer",
       "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 14:19:41 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/zX9CCwohK6oFiogSrwVFyQ-1920-80.png"
+      "pubDate": "Fri, 25 Dec 2026 14:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/VPMrSuhzLgYJsqYZSQSkFQ-1920-80.png"
     },
     {
-      "id": "https://www.pcgamer.com/gaming-industry/bioshock-creator-says-that-grand-theft-auto-6-clearly-knocked-it-out-the-park-after-this-generation-has-struggled-to-feel-next-gen/",
-      "title": "BioShock creator says that Grand Theft Auto 6 'clearly knocked it out the park' after this generation 'has struggled to feel next-gen'",
-      "link": "https://www.pcgamer.com/gaming-industry/bioshock-creator-says-that-grand-theft-auto-6-clearly-knocked-it-out-the-park-after-this-generation-has-struggled-to-feel-next-gen/",
+      "id": "https://www.tomshardware.com/pc-components/storage/media-maker-maxell-cheers-47-percent-boom-in-cd-and-dvd-sales-iconic-blank-media-maker-is-also-on-the-lookout-for-good-news-about-cassettes-blu-rays-and-flash-drives",
+      "title": "Media maker Maxell cheers 47% boom in CD and DVD sales \u2014 iconic blank media maker is also on the lookout for good news about cassettes, Blu-rays, and flash drives",
+      "link": "https://www.tomshardware.com/pc-components/storage/media-maker-maxell-cheers-47-percent-boom-in-cd-and-dvd-sales-iconic-blank-media-maker-is-also-on-the-lookout-for-good-news-about-cassettes-blu-rays-and-flash-drives",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 14:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/ham7YNNptEDdKwBvCDFpQ7-1920-80.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/tech-industry/artificial-intelligence/streamer-clones-unreleased-indie-game-with-claude-in-20-minutes-spurring-backlash-what-if-i-stole-this-guys-game-dev-fears-more-ai-copycats-will-follow",
+      "title": "Streamer clones unreleased indie game with Claude in 20 minutes, spurring backlash \u2014 \u2018What if I stole this guy\u2019s game?\u2019, dev fears more AI copycats will follow",
+      "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/streamer-clones-unreleased-indie-game-with-claude-in-20-minutes-spurring-backlash-what-if-i-stole-this-guys-game-dev-fears-more-ai-copycats-will-follow",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 13:29:07 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/cwHz8y8jDJUPaRwz7BnnaM-1920-80.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/hbo-harry-potter-reboot-already-has-an-impossible-christmas-scene-to-beat/",
+      "title": "Forget HBO\u2019s \u2018Harry Potter\u2019 Series, the Original Movie\u2019s Most Moving Christmas Scene Will Never Be Topped",
+      "link": "https://www.polygon.com/hbo-harry-potter-reboot-already-has-an-impossible-christmas-scene-to-beat/",
+      "description": "Harry Potter and the Sorcerer\u2019s Stone uses the Mirror of Erised to deliver a moving Christmas scene that HBO\u2019s remake will struggle to top.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 13:00:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/harry-potter-and-the-sorcerer-s-stone.jpeg"
+    },
+    {
+      "id": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nepal-based-ai-lab-squeezes-a-text-to-speech-model-into-a-single-qr-code-all-2-795-bytes-load-from-the-square-itself-with-no-model-download",
+      "title": "AI lab crams an entire text-to-speech AI into a 2,795-byte QR code \u2014 2.5-bit compression shrinks the 8,979-parameter model, no download required",
+      "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nepal-based-ai-lab-squeezes-a-text-to-speech-model-into-a-single-qr-code-all-2-795-bytes-load-from-the-square-itself-with-no-model-download",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 13:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/mqvfhvfjCPxMrnSopyQXVd-1920-80.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/tech-industry/policy/trump-to-sign-sweeping-ai-chip-and-tool-export-bill-despite-economic-warnings-calls-it-unnecessary-as-china-threatens-resolute-countermeasures",
+      "title": "Trump to sign sweeping AI chip and tool export bill despite economic warnings",
+      "link": "https://www.tomshardware.com/tech-industry/policy/trump-to-sign-sweeping-ai-chip-and-tool-export-bill-despite-economic-warnings-calls-it-unnecessary-as-china-threatens-resolute-countermeasures",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 12:37:27 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/BzZHce3ENXr3ovHF9F4yVh-1920-80.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/star-trek-picard-terry-matalas-interview-patrcick-stewart-legacy-hbo/",
+      "title": "Star Trek: Picard Showrunner Officially Admits Star Trek: Legacy May Have Missed Its Window",
+      "link": "https://www.polygon.com/star-trek-picard-terry-matalas-interview-patrcick-stewart-legacy-hbo/",
+      "description": "Star Trek: Picard showrunner Terry Matalas says the undeveloped Legacy series may never happen following the death of Patrick Stewart",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 12:30:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/22836091/picard_season_2_evil_picard.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/tech-industry/artificial-intelligence/worlds-largest-chip-is-wearing-out-far-faster-than-cerebras-told-investors-lawsuit-alleges-short-seller-pegs-real-lifespan-at-1-5-to-2-5-years-wafer-scale-system-measured-idling-at-80-percent-of-its-rated-power-versus-20-percent-for-nvidia-gpus",
+      "title": "World\u2019s largest AI chip is wearing out far faster than Cerebras told investors, lawsuit alleges",
+      "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/worlds-largest-chip-is-wearing-out-far-faster-than-cerebras-told-investors-lawsuit-alleges-short-seller-pegs-real-lifespan-at-1-5-to-2-5-years-wafer-scale-system-measured-idling-at-80-percent-of-its-rated-power-versus-20-percent-for-nvidia-gpus",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 12:30:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/TYHar4cKk6op3UJSMcj3Qn-1920-80.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/best-video-game-remakes-remasters-2026/",
+      "title": "13 Best Video Game Remakes and Remasters of 2026",
+      "link": "https://www.polygon.com/best-video-game-remakes-remasters-2026/",
+      "description": "2026 was filled with great remakes and remasters. Here are the best, from The Legend of Zelda Ocarina of Time to Assassin's Creed Black Flag Resynced.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 12:00:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/07/assassins-creed-black-flag-resynced-review.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/hardware/gaming-laptops/pc-gamer-hardware-awards-the-best-gaming-laptop-of-2026-is-the-razer-blade-16/",
+      "title": "PC Gamer Hardware Awards: The best gaming laptop of 2026 is\u2026 the Razer Blade 16",
+      "link": "https://www.pcgamer.com/hardware/gaming-laptops/pc-gamer-hardware-awards-the-best-gaming-laptop-of-2026-is-the-razer-blade-16/",
       "description": "",
       "source": "PC Gamer",
       "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 14:17:21 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/WRNjUyY6npkxtZDXyNy9hg-1920-80.jpg"
+      "pubDate": "Fri, 25 Dec 2026 12:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/6vmtptbUDX3dUWZGDcb2da-1920-80.png"
     },
     {
-      "id": "https://kotaku.com/gacha-spin-off-destiny-rising-will-officially-go-offline-less-than-three-years-after-launching-2001011651",
-      "title": "Gacha Spin-Off Destiny: Rising Will Officially Go Offline Less Than Three Years After Launching",
-      "link": "https://kotaku.com/gacha-spin-off-destiny-rising-will-officially-go-offline-less-than-three-years-after-launching-2001011651",
-      "description": "The sci-fi looter shooter mobile experiment is over",
+      "id": "https://www.tomshardware.com/pc-components/gpus/apparent-factory-blunder-left-plastic-on-radeon-viis-thermal-pads-for-seven-years-film-printed-with-remove-was-behind-an-intact-amd-warranty-sticker",
+      "title": "Seven-year-old Radeon VII still had 'REMOVE' plastic stuck to its VRM thermal pads",
+      "link": "https://www.tomshardware.com/pc-components/gpus/apparent-factory-blunder-left-plastic-on-radeon-viis-thermal-pads-for-seven-years-film-printed-with-remove-was-behind-an-intact-amd-warranty-sticker",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 12:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/647JyWQmcf8XicFXN9oVcM-1920-80.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/software/linux/amd-zen-1-to-zen-4-cpus-to-get-performance-boost-after-67-lines-of-linux-code-deleted-certain-memory-operations-up-to-8-percent-faster-with-no-new-code-added",
+      "title": "AMD Zen 1 to Zen 4 CPUs to get performance boost after 67 lines of Linux code deleted",
+      "link": "https://www.tomshardware.com/software/linux/amd-zen-1-to-zen-4-cpus-to-get-performance-boost-after-67-lines-of-linux-code-deleted-certain-memory-operations-up-to-8-percent-faster-with-no-new-code-added",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 11:44:57 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/NEtVwmnEYYbsRdAy4b6GBh-1920-80.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/software/windows/microsoft-paywalls-notepads-seven-ai-tools-and-paints-image-creator-plans-start-at-usd9-99-per-month-while-generative-erase-stays-free",
+      "title": "Microsoft paywalls Notepad's seven AI tools and Paint's Image Creator",
+      "link": "https://www.tomshardware.com/software/windows/microsoft-paywalls-notepads-seven-ai-tools-and-paints-image-creator-plans-start-at-usd9-99-per-month-while-generative-erase-stays-free",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Fri, 25 Dec 2026 11:30:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/Lprea3UQKgEfTJQJKLT4qa-1920-80.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/mtg-avengers-doomsday-best-magic-the-gathering-cards/",
+      "title": "10 'Avengers: Doomsday' Characters Who Already Have Perfect Magic Cards",
+      "link": "https://www.polygon.com/mtg-avengers-doomsday-best-magic-the-gathering-cards/",
+      "description": "Leaving the theater ready to brew a deck? Here are 10 Avengers: Doomsday characters with spot-on Magic cards.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 11:00:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/doctor-doom-king-of-latveria-art-marvel-super-heroes-commander-880-ac011c2d-d4d9-4f17-a1fb-7e30d25ca249-art.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/best-shows-on-netflix-right-now/",
+      "title": "3 Elite Shows To Watch on Netflix This Weekend",
+      "link": "https://www.polygon.com/best-shows-on-netflix-right-now/",
+      "description": "These exceptional shows can help you wind down once the festivities are over.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 10:57:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/24087018/MMASS_106_Unit_00983RC.jpg"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/the-first-rps-christmas-cracker-2026",
+      "title": "The first RPS Christmas Cracker 2026",
+      "link": "https://www.rockpapershotgun.com/the-first-rps-christmas-cracker-2026",
+      "description": "In this strange twilight. 'twixt Yuletide and the next star voyage, the RPS treehouse hurriedly conspires. Quills scratch and parchments spill as its panicked denizens roll up their explosive-laced gambits: Christmas ...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Fri, 25 Dec 2026 10:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/2026-Advent-Calendar-header.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.polygon.com/defense-of-twilight-x-men-vampires/",
+      "title": "Twilight might be the most underrated X-Men movies",
+      "link": "https://www.polygon.com/defense-of-twilight-x-men-vampires/",
+      "description": "Stephenie Meyer's vampires might not be winning anyone over with the cool factor, but there's more to these X-Men-esque vampires than you think.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 09:04:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/11/breaking-dawn2-movie-screencaps-com-10473.jpeg"
+    },
+    {
+      "id": "https://www.polygon.com/8-sci-fi-miniseries-perfect-hook-first-episode/",
+      "title": "8 Near-Perfect Sci-Fi Miniseries that Hook You in the First Episode",
+      "link": "https://www.polygon.com/8-sci-fi-miniseries-perfect-hook-first-episode/",
+      "description": "Sci-fi miniseries that accomplish a lot within 12 or less episodes.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 09:04:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/mv5bnwyzmda5mjqtzmnlns00nwrllwexmtqtogexowmwnjq2ntexxkeyxkfqcgc-_v1_.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/peanuts-first-christmas-comic-charles-schulz/",
+      "title": "7 Classic \u2018Peanuts\u2019 Comics That Capture Charles Schulz\u2019s Sweetest Christmas Tradition",
+      "link": "https://www.polygon.com/peanuts-first-christmas-comic-charles-schulz/",
+      "description": "During the 1950s, Charles Schulz did a series of Christmas Day Peanuts comics which offered a sweet message for the audience",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 09:01:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/23123846/charlie_brown_christmas.jpeg"
+    },
+    {
+      "id": "https://www.eurogamer.net/what-well-be-playing-this-festive-period-2026",
+      "title": "What we'll be playing this festive period - \"It is simply too interesting to ignore\"",
+      "link": "https://www.eurogamer.net/what-well-be-playing-this-festive-period-2026",
+      "description": "Hello and Merry Christmas, and welcome to a special edition of our regular feature where we say a bit about the games we've been playing! This time, though, we're marking the holidays with something a bit different. W...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 08:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/ocarina-of-time-remake-5.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.polygon.com/3-thriller-masterpieces-netflix-watch-december-2026/",
+      "title": "3 Underrated Thrillers on Netflix That Are 10/10 Masterpieces",
+      "link": "https://www.polygon.com/3-thriller-masterpieces-netflix-watch-december-2026/",
+      "description": "Netflix has some great thrillers in store. This week, we recommend a Stephen King adaptation, a classic Christopher Nolan film, and more.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 25 Dec 2026 07:00:17 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/23448849/GeraldsGame_Unit_01890_R.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/games/rpg/on-saturday-path-of-exile-2s-karui-faction-is-set-to-unleash-a-weapon-of-mass-corruption-on-its-foes/",
+      "title": "On Saturday, Path of Exile 2's Karui faction is set to unleash a 'weapon of mass corruption' on its foes",
+      "link": "https://www.pcgamer.com/games/rpg/on-saturday-path-of-exile-2s-karui-faction-is-set-to-unleash-a-weapon-of-mass-corruption-on-its-foes/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 22:17:16 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/qprKfUiH7Z4kCRzH9MV8tT-1920-80.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/games/rpg/fable-4-devs-support-players-who-just-want-to-break-shit-because-its-inherently-funny-its-like-taking-away-the-swimming-pool-steps-from-your-sims/",
+      "title": "Fable 4 devs support 'players who just want to break shit' because it's 'inherently funny': 'It's like taking away the swimming pool steps from your Sims'",
+      "link": "https://www.pcgamer.com/games/rpg/fable-4-devs-support-players-who-just-want-to-break-shit-because-its-inherently-funny-its-like-taking-away-the-swimming-pool-steps-from-your-sims/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 22:02:10 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/YSjyPZL7dv2CCF7otEJNSQ-1920-80.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/games/rpg/knights-of-the-old-republic-remake-took-5-years-to-resurface-because-it-was-too-big-for-its-original-devs-saber-ceo-says/",
+      "title": "Knights of the Old Republic Remake took 5 years to resurface because it 'was too big' for its original devs, Saber CEO says",
+      "link": "https://www.pcgamer.com/games/rpg/knights-of-the-old-republic-remake-took-5-years-to-resurface-because-it-was-too-big-for-its-original-devs-saber-ceo-says/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 21:55:31 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/Z93UNS42UNRNDFyW7T7DAN-1920-80.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/pc-components/gpus/nvidia-ai-chips-hit-glut-in-the-wake-of-fresh-us-government-restrictions-used-market-shocked-with-fewer-customers-to-buy-servers",
+      "title": "Nvidia AI chips hit glut in the wake of fresh US government restrictions",
+      "link": "https://www.tomshardware.com/pc-components/gpus/nvidia-ai-chips-hit-glut-in-the-wake-of-fresh-us-government-restrictions-used-market-shocked-with-fewer-customers-to-buy-servers",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Thu, 24 Dec 2026 21:30:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/9s4UsdKsEMr8jgYi7ejnqS-1920-80.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/games/battle-royale/fortnite-players-get-another-usd48-million-in-refunds-from-the-us-government/",
+      "title": "Fortnite players get another $48 million in refunds from the US government",
+      "link": "https://www.pcgamer.com/games/battle-royale/fortnite-players-get-another-usd48-million-in-refunds-from-the-us-government/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 19:33:04 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/wovx5y8i2dkyKRYRYwnggZ-1920-80.jpg"
+    },
+    {
+      "id": "https://kotaku.com/everything-we-loved-in-2026-that-wasnt-video-games-2001013011",
+      "title": "Everything We Loved In 2026 (That Wasn\u2019t A Video Game)",
+      "link": "https://kotaku.com/everything-we-loved-in-2026-that-wasnt-video-games-2001013011",
+      "description": "Film, music, TV, literature, and kitchen gadgets! We didn't just spend all year playing games, you know",
       "source": "Kotaku",
       "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 14:12:56 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/destiny-rising.jpg"
+      "pubDate": "Thu, 24 Dec 2026 19:00:08 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/Best-non-game-stuff-FINAL-2026-1280x720.jpg"
     },
     {
-      "id": "https://www.gamespot.com/articles/playstation-deletes-tweet-about-physical-games-after-getting-mega-ratioed/",
-      "title": "PlayStation Deletes Tweet About Physical Games After Getting Mega-Ratioed",
-      "link": "https://www.gamespot.com/articles/playstation-deletes-tweet-about-physical-games-after-getting-mega-ratioed/",
-      "description": "One of PlayStation's social media channels deleted a post about physical games recently after getting heavily ratioed due to the very real reality that Sony is set to kill off physical games. The PlayStation Germany T...",
+      "id": "https://www.pcgamer.com/games/rpg/path-of-exile-2-review/",
+      "title": "Path of Exile 2 review: The pinnacle of modern action RPGs has arrived",
+      "link": "https://www.pcgamer.com/games/rpg/path-of-exile-2-review/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 18:03:33 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/HqAr77E6M2ejBJHk72NEeg-1920-80.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/games/racing/star-wars-galactic-racer-was-such-a-good-time-it-gave-me-a-blister-on-my-thumb/",
+      "title": "Star Wars: Galactic Racer was such a good time it gave me a blister on my thumb",
+      "link": "https://www.pcgamer.com/games/racing/star-wars-galactic-racer-was-such-a-good-time-it-gave-me-a-blister-on-my-thumb/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 18:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/5xCD6PbC2BxZTZruQZr3a4-1920-80.png"
+    },
+    {
+      "id": "https://www.pcgamer.com/hardware/court-bans-sale-of-meta-smart-glasses-in-the-netherlands-over-large-scale-and-structural-privacy-concerns/",
+      "title": "Court bans sale of Meta smart glasses in the Netherlands over 'large-scale and structural' privacy concerns",
+      "link": "https://www.pcgamer.com/hardware/court-bans-sale-of-meta-smart-glasses-in-the-netherlands-over-large-scale-and-structural-privacy-concerns/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 17:36:37 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/daXzyAVcQtDRiezFcRtPzM-1920-80.jpg"
+    },
+    {
+      "id": "https://www.pcgamer.com/games/moba/2026-was-the-year-i-got-into-mobas-but-only-one-managed-to-stick/",
+      "title": "2026 was the year I got into MOBAs, but only one managed to stick",
+      "link": "https://www.pcgamer.com/games/moba/2026-was-the-year-i-got-into-mobas-but-only-one-managed-to-stick/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 17:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/67sFgAeiuuDGrj6pofQk58-1920-80.jpg"
+    },
+    {
+      "id": "https://kotaku.com/do-this-one-important-thing-before-gifting-a-video-game-console-on-christmas-2001013036",
+      "title": "Do This One Important Thing Before Gifting A Video Game Console On Christmas",
+      "link": "https://kotaku.com/do-this-one-important-thing-before-gifting-a-video-game-console-on-christmas-2001013036",
+      "description": "Get things ready ahead of time",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 15:30:40 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/sad-kid-xmas-shtck-1280x720.jpg"
+    },
+    {
+      "id": "https://www.eurogamer.net/capcom-producer-praises-qa-team-secret-to-success",
+      "title": "What's the secret of Capcom's recent success? Good QA, company says - it's \"a huge factor enabling Capcom to do what it's been able to do\"",
+      "link": "https://www.eurogamer.net/capcom-producer-praises-qa-team-secret-to-success",
+      "description": "Quality Assurance workers are often the unsung heroes of game development, but Capcom depends on them - and praises them - for helping release so many polished and well-received games. Read more",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 12:41:10 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/capcom-q1.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.eurogamer.net/ai-malware-attacks-vimms-lair-brotato-steam-workshop-mods",
+      "title": "Gen-AI malware attacks claim two more victims as 2026 draws to a close, including popular ROM website and indie game's Steam Workshop page",
+      "link": "https://www.eurogamer.net/ai-malware-attacks-vimms-lair-brotato-steam-workshop-mods",
+      "description": "As 2026 comes to a close, AI-powered malware attacks have taken two more victims: the Steam Workshop page for indie top-down shooter Brotato, and beloved ROM website Vimm's Lair. Read more",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 12:40:10 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/brotato1.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/mortal-shell-2-is-a-crushing-action-rpg-triumph-and-our-favourite-game-of-2026",
+      "title": "Mortal Shell 2 is a crushing action-RPG triumph, and our favourite game of 2026",
+      "link": "https://www.rockpapershotgun.com/mortal-shell-2-is-a-crushing-action-rpg-triumph-and-our-favourite-game-of-2026",
+      "description": "It all comes down to this. Picking our top PC game of the year has taken 70 votes, dozens of contenders, and about two months of treehouse arguments, but the time has come to see what emerges from the blinding white l...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 24 Dec 2026 12:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/Mortal-Shell-2-Advent-Calendar-2026.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://kotaku.com/tokyos-many-gaming-christmas-lights-are-cool-but-exist-for-a-reason-2001012919",
+      "title": "Tokyo\u2019s Many Gaming Christmas Lights Are Cool, But Exist For A Reason",
+      "link": "https://kotaku.com/tokyos-many-gaming-christmas-lights-are-cool-but-exist-for-a-reason-2001012919",
+      "description": "A visit to Japan's special gaming illuminations, and the reasons they're an increasingly-common sight every winter",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 11:30:42 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/Chocobo-Christmas-1280x855.jpg"
+    },
+    {
+      "id": "https://www.eurogamer.net/crimson-desert-switch-2-pearl-abyss-new-mmo",
+      "title": "Crimson Desert is coming to Switch 2, and studio Pearl Abyss is making a brand new \"Desert MMO\"",
+      "link": "https://www.eurogamer.net/crimson-desert-switch-2-pearl-abyss-new-mmo",
+      "description": "Pearl Abyss's CEO Heo Jin-young has announced its next project will be another MMO set in the Desert franchise. This comes after the smash success of single-player open-world RPG Crimson Desert, and after the long-run...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 10:00:50 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/crimson-desert-screen-crop-1.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.eurogamer.net/fire-emblem-fortunes-weave-best-of-2026",
+      "title": "With a single line of dialogue, Fire Emblem Fortune's Weave has changed the way I play games for good",
+      "link": "https://www.eurogamer.net/fire-emblem-fortunes-weave-best-of-2026",
+      "description": "As 2026 draws to a close, Eurogamer is celebrating another stellar year of releases with a look at some of our favourite video game moments from the last 12 months. Today, Fire Emblem: Fortune's Weave gets emotional, ...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 10:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/best-of-2026-header-fire-emblem.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.eurogamer.net/fortnite-ftc-settlement-refunds-v-bucks-dark-patterns",
+      "title": "Some Fortnite players are waking up to V-Buck refunds as Epic faces consequences of old FTC legal battle",
+      "link": "https://www.eurogamer.net/fortnite-ftc-settlement-refunds-v-bucks-dark-patterns",
+      "description": "Some Fortnite players have started receiving refunds as a result of a legal settlement between Epic Games and the US Federal Trade Commission (FTC) over a dispute about Fortnite's \"dark patterns\". Read more",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 09:55:40 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/fortnite-runners-keyart-webheader.jpeg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://kotaku.com/ancient-wind-demon-head-pazuzu-found-in-luggage-end-times-2001013091",
+      "title": "Pazuzu, King Of The Wind Demons\u2019 Head Found In Luggage, So It\u2019s Definitely The End Times",
+      "link": "https://kotaku.com/ancient-wind-demon-head-pazuzu-found-in-luggage-end-times-2001013091",
+      "description": "Make your peace, for dark times are coming",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Thu, 24 Dec 2026 00:58:38 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/pazuzu-1280x720.jpg"
+    },
+    {
+      "id": "https://kotaku.com/valve-surprises-deadlock-players-with-67-christmas-themed-items-that-destroy-the-games-ranked-mode-2001013066",
+      "title": "Valve Surprises Deadlock Players With 67 Christmas-Themed Items That Destroy The Game\u2019s Ranked Mode",
+      "link": "https://kotaku.com/valve-surprises-deadlock-players-with-67-christmas-themed-items-that-destroy-the-games-ranked-mode-2001013066",
+      "description": "Merry asbestos-induced Christmas to everybody (except ranked players)",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 23:30:52 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/the-broker-1280x720.jpg"
+    },
+    {
+      "id": "https://kotaku.com/epic-is-using-ai-to-make-games-but-will-ban-players-who-use-ai-to-play-fortnite-2001013050",
+      "title": "Epic Is Using AI To Make Games But Will Ban Players Who Use AI To Play Fortnite",
+      "link": "https://kotaku.com/epic-is-using-ai-to-make-games-but-will-ban-players-who-use-ai-to-play-fortnite-2001013050",
+      "description": "A new OpenAI tool is testing the limits of what AI game companies will tolerate",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 22:30:16 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/terminator-a.jpg"
+    },
+    {
+      "id": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035",
+      "title": "Lucia Actor Manni Perez Kicks Ass While Bringing Her GTA 6 Character To Life In New Travis Scott Video",
+      "link": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035",
+      "description": "Turns out the real Lucia is just as cool and awesome as the one you hung out with in Vice City",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 21:50:23 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/gta-6-lucia-1280x720.jpg"
+    },
+    {
+      "id": "https://kotaku.com/love-and-deepspace-studio-bans-the-word-valko-fuels-dumpster-fire-2001013020",
+      "title": "Love And Deepspace Studio Bans The Word \u2018Valko,\u2019 Fuels Dumpster Fire",
+      "link": "https://kotaku.com/love-and-deepspace-studio-bans-the-word-valko-fuels-dumpster-fire-2001013020",
+      "description": "Ahead of the game's third anniversary, Infold Games shared new announcements before tossing a grenade at the fan communities",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 21:45:54 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/lads-chibis-1280x720.jpg"
+    },
+    {
+      "id": "https://www.eurogamer.net/final-fantasy-7-revelation-chadley-how-frequently-they-receive-guidance",
+      "title": "After suffering through two RPGs worth of Chadley, Final Fantasy 7 Revelation is finally letting players choose \"how frequently they receive guidance\"",
+      "link": "https://www.eurogamer.net/final-fantasy-7-revelation-chadley-how-frequently-they-receive-guidance",
+      "description": "To make amends for anyone who had to suffer through two long games worth of Chadley - the Final Fantasy 7 Remake trilogy's android intern, who absolutely sucks - Final Fantasy 7 Revelation is finally letting folks cho...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 20:58:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/chadley-ff7.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://kotaku.com/valve-forced-to-take-beloved-indie-roguelikes-steam-workshop-offline-after-its-flooded-with-ai-generated-malware-mods-2001012992",
+      "title": "Valve Forced To Take Beloved Indie Roguelike\u2019s Steam Workshop Offline After It\u2019s Flooded With AI-Generated Malware Mods",
+      "link": "https://kotaku.com/valve-forced-to-take-beloved-indie-roguelikes-steam-workshop-offline-after-its-flooded-with-ai-generated-malware-mods-2001012992",
+      "description": "Steam's slop problem, which now apparently includes malware, is only getting worse",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 20:52:07 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/rbotato.jpg"
+    },
+    {
+      "id": "https://kotaku.com/the-state-of-world-of-warcraft-in-2026-2001012353",
+      "title": "World Of Warcraft Just Had An Amazing Year And A Terrible One",
+      "link": "https://kotaku.com/the-state-of-world-of-warcraft-in-2026-2001012353",
+      "description": "Light and dark",
+      "source": "Kotaku",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 20:00:09 +0000",
+      "imageUrl": "https://kotaku.com/app/uploads/2026/12/WOW-year-in-review-1280x720.jpg"
+    },
+    {
+      "id": "https://www.eurogamer.net/hollow-knight-silksong-second-expansion-steelslayer",
+      "title": "Hollow Knight: Silksong's second free expansion, Steelslayer, is coming next year with \"new lethal boss fights, new tools,\" and much more",
+      "link": "https://www.eurogamer.net/hollow-knight-silksong-second-expansion-steelslayer",
+      "description": "Team Cherry has announced a second expansion coming to Hollow Knight: Silksong next year, just weeks after dropping the awesome and unsurprisingly beefy Sea of Sorrow DLC. It's called Steelslayer, and it'll also be to...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 18:53:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/Hollow-Knight-Silksong-Steelslayer.png?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.eurogamer.net/saber-star-wars-kotor-2-remake-more-likely",
+      "title": "After waiting years for one KOTOR remake, Saber CEO says a Star Wars: Knights of the Old Republic 2 revival is \"much more likely than not\"",
+      "link": "https://www.eurogamer.net/saber-star-wars-kotor-2-remake-more-likely",
+      "description": "After waiting for what feels like a bajillion years for one KOTOR remake to release, developer Saber Interactive has said the chances of another KOTOR remake are high - talking, of course, about Obsidian's Star Wars: ...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 18:09:30 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/Star-Wars-KOTOR-2.webp?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/nvidias-political-melodrama-makes-more-sense-when-you-look-at-how-its-sold-graphics-cards-for-the-past-20-years",
+      "title": "Nvidia's political melodrama makes more sense when you look at how it's sold graphics cards for the past 20 years",
+      "link": "https://www.rockpapershotgun.com/nvidias-political-melodrama-makes-more-sense-when-you-look-at-how-its-sold-graphics-cards-for-the-past-20-years",
+      "description": "Way back around 2010, I was at a roundtable discussion with another six or seven lowly tech hacks and a certain Jensen Huang. Location? A glassy conference centre meeting room in San Francisco. Other details? Pretty h...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Wed, 23 Dec 2026 16:58:10 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/Huang-2.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.eurogamer.net/xqc-generative-ai-clone-basement-to-the-sky",
+      "title": "Backlash erupts as popular streamer xQc AI-clones indie game live on camera",
+      "link": "https://www.eurogamer.net/xqc-generative-ai-clone-basement-to-the-sky",
+      "description": "F\u00e9lix \"xQc\" Lengyel, the former Overwatch pro turned general streamer, is facing backlash after AI-cloning an indie game live on camera to his large audience. Read more",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Wed, 23 Dec 2026 14:10:20 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/basement-to-the-sky-screen-1.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/the-blood-of-dawnwalkers-volatile-intricate-vampire-realm-helped-make-it-one-of-2026s-most-malleable-rpgs",
+      "title": "The Blood of Dawnwalker's volatile, intricate vampire realm helped make it one of 2026's most malleable RPGs",
+      "link": "https://www.rockpapershotgun.com/the-blood-of-dawnwalkers-volatile-intricate-vampire-realm-helped-make-it-one-of-2026s-most-malleable-rpgs",
+      "description": "Egads. More vampires? And this time you're feeling the thirst yourself: a craving for hot, sweet vein juice, with a strength matched only by your desire to go pick up mum and dad from their unplanned dungeon holiday. ...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Wed, 23 Dec 2026 12:00:30 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/The-Blood-of-Dawnwalker-Advent-Calendar-2026.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/hollow-knight-silksongs-next-expansion-steelslayer-sees-hornet-hunted-by-mysterious-assassins",
+      "title": "Hollow Knight: Silksong's next expansion Steelslayer sees Hornet hunted by mysterious assassins",
+      "link": "https://www.rockpapershotgun.com/hollow-knight-silksongs-next-expansion-steelslayer-sees-hornet-hunted-by-mysterious-assassins",
+      "description": "Hollow Knight: Silksong is still damp from its recent, rather enjoyable paddle in the Sea of Sorrow expansion, but devs Team Cherry have just revealed the next one: Steelslayer. Promising \"lethal boss fights, new tool...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Wed, 23 Dec 2026 11:17:20 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/Hollow-Knight-Silksong-Steelslayer-promo.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/ryn-and-the-thread-of-life-is-a-metroidvania-wearing-the-skin-of-a-ps2-platformer-and-once-some-loose-ends-are-tied-up-it-might-be-a-good-combo-of-the-two",
+      "title": "Ryn: And the Thread of Life is a metroidvania wearing the skin of a PS2 platformer, and once some loose ends are tied up, it might be a good combo of the two",
+      "link": "https://www.rockpapershotgun.com/ryn-and-the-thread-of-life-is-a-metroidvania-wearing-the-skin-of-a-ps2-platformer-and-once-some-loose-ends-are-tied-up-it-might-be-a-good-combo-of-the-two",
+      "description": "There are few things I'm a mark for, but one of them is most definitely when a game reminds of my childhood PS2 games of yore that's Chappie style. Today's edition of that belongs to Ryn: And the Thread of Life, which...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Tue, 22 Dec 2026 22:51:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/ryn-and-the-thread-of-life.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/schnudergoof-is-a-beautifully-incomprehensible-collage-of-y2k-notebook-drawings-and-the-early-internet-viewed-through-the-lens-of-a-phone-with-demonic-secrets",
+      "title": "Schnudergoof is a beautifully incomprehensible collage of Y2K notebook drawings and the early internet viewed through the lens of a phone with demonic secrets",
+      "link": "https://www.rockpapershotgun.com/schnudergoof-is-a-beautifully-incomprehensible-collage-of-y2k-notebook-drawings-and-the-early-internet-viewed-through-the-lens-of-a-phone-with-demonic-secrets",
+      "description": "There's a particular flavour of the internet that some of the oldheads reading this might be familiar with, but one that will be utterly mysterious to younger readers. It was that 2000s era of the internet, where it w...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Tue, 22 Dec 2026 21:29:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/schnudergoof.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/star-citizens-alpha-50-update-is-here-just-in-time-to-suck-up-time-you-could-be-spending-with-friends-and-family-over-the-holiday-season",
+      "title": "Star Citizen's Alpha 5.0 update is here just in time to suck up time you could be spending with friends and family over the holiday season",
+      "link": "https://www.rockpapershotgun.com/star-citizens-alpha-50-update-is-here-just-in-time-to-suck-up-time-you-could-be-spending-with-friends-and-family-over-the-holiday-season",
+      "description": "Seems like December is a busy one for Cloud Imperium Games! Or at least for their trailer editors. Last week, they revealed that Star Citizen spinoff Squadron 42 actually has a release date. Shock horror! And now this...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Tue, 22 Dec 2026 18:39:50 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/star-citizen-alpha-5.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/after-a-mission-gone-wrong-you-must-escape-from-an-increasingly-burning-woods-in-the-magical-crunchy-roguelike-dez-mil-10000",
+      "title": "After a mission gone wrong, you must escape from an increasingly burning woods in the magical, crunchy roguelike Dez Mil (10,000)",
+      "link": "https://www.rockpapershotgun.com/after-a-mission-gone-wrong-you-must-escape-from-an-increasingly-burning-woods-in-the-magical-crunchy-roguelike-dez-mil-10000",
+      "description": "There is a fear I have that the way I occasionally frame certain games comes across as derogatory because I liken them to something perhaps widely considered ugly or gauche or some other pejorative. The thing is, I am...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Tue, 22 Dec 2026 17:14:20 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/dez-mil-10000.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/modders-making-crusader-kings-3s-the-elder-scrolls-total-conversion-mod-announce-split-from-series-in-protest-of-paradoxs-gen-ai-use",
+      "title": "Modders making Crusader Kings 3's The Elder Scrolls total conversion mod announce split from series in protest of Paradox's gen AI use",
+      "link": "https://www.rockpapershotgun.com/modders-making-crusader-kings-3s-the-elder-scrolls-total-conversion-mod-announce-split-from-series-in-protest-of-paradoxs-gen-ai-use",
+      "description": "Following Paradox's admission to using generative AI tools across their games' development, the team behind Crusader Kings 3's Elder Scrolls total conversion mod, Elder Kings 2, have announced they will no longer be m...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Tue, 22 Dec 2026 15:43:30 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/crusader-kings-3-by-god-alone-key-art.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.gamespot.com/articles/the-legend-of-zelda-movie-direct-trailer-and-all-the-big-reveals/",
+      "title": "The Legend Of Zelda Movie Direct: Trailer And All The Big Reveals",
+      "link": "https://www.gamespot.com/articles/the-legend-of-zelda-movie-direct-trailer-and-all-the-big-reveals/",
+      "description": "While most people are taking the week off for some festive fun, Nintendo dropped a new Direct themed entirely around its upcoming The Legend of Zelda movie. This is the first live-action Nintendo adaptation since the ...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 14:03:22 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/PS.png?w=300"
+      "pubDate": "Tue, 22 Dec 2026 13:40:00 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Zelda-Movie-1.jpg?w=300"
     },
     {
-      "id": "https://www.gamespot.com/articles/fortnite-characters-are-dominating-the-box-office-thanks-to-avengers-doomsday-and-dune/",
-      "title": "Fortnite Characters Are Dominating The Box Office Thanks To Avengers: Doomsday And Dune",
-      "link": "https://www.gamespot.com/articles/fortnite-characters-are-dominating-the-box-office-thanks-to-avengers-doomsday-and-dune/",
-      "description": "Dunesday hit the box office this weekend, as the combined pull of Avengers: Doomsday and Dune: Part Three broke new records. In the US, Doomsday opened to an eye-watering $365 million, and when combined with its world...",
+      "id": "https://www.gamespot.com/articles/bioshock-creator-was-asked-about-things-hed-fix-in-remake-but-hes-not-very-involved/",
+      "title": "BioShock Creator Was Asked About Things He\u2019d Fix In Remake, But He\u2019s Not Very Involved",
+      "link": "https://www.gamespot.com/articles/bioshock-creator-was-asked-about-things-hed-fix-in-remake-but-hes-not-very-involved/",
+      "description": "A BioShock remake was announced at The Game Awards, and one of the questions people had was if the franchise's creator, Ken Levine, is involved. He told IGN that he's not, though he was asked for his input. Levine sai...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 13:33:04 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Doomsday.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 19:52:50 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/bioshockremake.png?w=300"
     },
     {
-      "id": "https://www.polygon.com/video/the-anime-to-magic-pipeline-is-real-for-amber-glenn/",
-      "title": "The anime to Magic pipeline is REAL for Amber Glenn",
-      "link": "https://www.polygon.com/video/the-anime-to-magic-pipeline-is-real-for-amber-glenn/",
-      "description": "The anime to Magic pipeline is REAL for Amber Glenn",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 12:45:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-anime-to-magic-pipeline-is-real-for-amber-glenn.png"
-    },
-    {
-      "id": "https://www.pcgamer.com/software/security/new-3d-printer-remote-controlled-to-produce-christmas-tat-santas-elves-sought-for-questioning/",
-      "title": "New 3D printer remote controlled to produce Christmas tat, Santa\u2019s elves sought for questioning",
-      "link": "https://www.pcgamer.com/software/security/new-3d-printer-remote-controlled-to-produce-christmas-tat-santas-elves-sought-for-questioning/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 12:27:40 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/FrXJGhRV8MJ3hF8o7JPrYi-1920-80.jpg"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/destiny-rising-is-shutting-down-less-than-two-years-after-launch/",
-      "title": "Destiny: Rising Is Shutting Down Less Than Two Years After Launch",
-      "link": "https://www.gamespot.com/articles/destiny-rising-is-shutting-down-less-than-two-years-after-launch/",
-      "description": "It's the end of the road for Destiny: Rising, the live-service mobile spin-off of Bungie's sci-fi shooter. Announced via an in-game notice, developer NetEase Games says that the game will officially \"cease operations\"...",
+      "id": "https://www.gamespot.com/articles/a-lot-went-into-making-onimusha-way-of-the-sword-sound-so-good/",
+      "title": "A Lot Went Into Making Onimusha: Way Of The Sword Sound So Good",
+      "link": "https://www.gamespot.com/articles/a-lot-went-into-making-onimusha-way-of-the-sword-sound-so-good/",
+      "description": "Onimusha: Way of the Sword is a fantastic game, capturing a spot on GameSpot's top 10 list for 2026 and garnering plenty of acclaim around the industry. Much of the praise has been directed at the game's sword-combat ...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 12:21:33 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/original/1597/15976769/4557781-destiny-rising_2024_10-14-24_001.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 19:18:01 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/08/onimusha.webp?w=300"
     },
     {
-      "id": "https://www.pcgamer.com/movies-tv/lance-henriksen-actor-in-aliens-the-terminator-and-mass-effect-has-died/",
-      "title": "Lance Henriksen, actor in Aliens, The Terminator and Mass Effect, has died",
-      "link": "https://www.pcgamer.com/movies-tv/lance-henriksen-actor-in-aliens-the-terminator-and-mass-effect-has-died/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 11:52:37 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/ikdrdZEHN6ZA6tHYPW5LMF-1920-80.jpg"
-    },
-    {
-      "id": "https://www.pcgamer.com/hardware/lighting/til-my-christmas-tree-may-have-been-vulnerable-to-cyberattack-as-security-flaw-affecting-37-million-govee-smart-devices-exposed/",
-      "title": "TIL: My Christmas tree may have been vulnerable to cyberattack, as security flaw affecting 37 million Govee smart devices exposed",
-      "link": "https://www.pcgamer.com/hardware/lighting/til-my-christmas-tree-may-have-been-vulnerable-to-cyberattack-as-security-flaw-affecting-37-million-govee-smart-devices-exposed/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 11:30:39 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/MWpgi9TCAsvMPXAo49oPw5-1920-80.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/best-games-2026/",
-      "title": "The 50 Best Video Games of 2026",
-      "link": "https://www.polygon.com/best-games-2026/",
-      "description": "Despite the Grand Theft Auto 6 of it all, 2026 was a pivotal year for new games, where creativity stood out more than ever.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 11:01:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/polygon-50-best-games-of-the-year-2026.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/alien-romulus-streaming-hbo-max-gnarly-sci-fi/",
-      "title": "Alien\u2019s Gnarliest Sequel Is Officially Back on HBO Max",
-      "link": "https://www.polygon.com/alien-romulus-streaming-hbo-max-gnarly-sci-fi/",
-      "description": "Fede \u00c1lvarez\u2019s Alien: Romulus is back on HBO Max. The sequel takes the franchise back to its claustrophobic roots and gives it a grisly new twist.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 11:01:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/alien-romulus.jpg"
-    },
-    {
-      "id": "https://kotaku.com/cygames-have-absolutely-no-intention-of-using-ai-for-its-creative-works-2001011437",
-      "title": "Cygames Has \u2018Absolutely No Intention Of Using AI\u2019 For Its Creative Works",
-      "link": "https://kotaku.com/cygames-have-absolutely-no-intention-of-using-ai-for-its-creative-works-2001011437",
-      "description": "The company highlighted human efforts over AI replacement at recent shareholders meeting",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 11:00:54 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/Lost-Order-Bow-1280x720.jpeg"
-    },
-    {
-      "id": "https://www.polygon.com/fortnite-family-guy-classic-peter-griffin-skin/",
-      "title": "Classic Peter Griffin Finally Comes to Fortnite",
-      "link": "https://www.polygon.com/fortnite-family-guy-classic-peter-griffin-skin/",
-      "description": "A new batch of Family Guy skins is now available in Fortnite, and it includes the classic version of Peter Griffin.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 10:46:54 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/25125223/924733706.jpg"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/lance-henriksen-star-of-aliens-and-voice-of-mass-effects-admiral-hackett-dies-at-86/",
-      "title": "Lance Henriksen, Star Of Aliens And Voice Of Mass Effect\u2019s Admiral Hackett, Dies At 86",
-      "link": "https://www.gamespot.com/articles/lance-henriksen-star-of-aliens-and-voice-of-mass-effects-admiral-hackett-dies-at-86/",
-      "description": "Actor Lance Henriksen, the face and voice behind several iconic pop culture characters, has died at age 86. News of Henriksen's passing was shared through his official Facebook page. \"Family and friends will remember ...",
+      "id": "https://www.gamespot.com/articles/microsoft-getting-rid-of-dishonored-studio-didnt-surprise-bioshock-creator/",
+      "title": "Microsoft Getting Rid Of Dishonored Studio Didn\u2019t Surprise BioShock Creator",
+      "link": "https://www.gamespot.com/articles/microsoft-getting-rid-of-dishonored-studio-didnt-surprise-bioshock-creator/",
+      "description": "One of the biggest stories in gaming this year was the Xbox \"reset,\" which included mass layoffs, game cancellations, and studio divestitures. One studio that Microsoft is getting rid of is Arkane Lyon, the team best ...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 10:36:38 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Henriksen-AvP_d834cc.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 18:57:56 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/dishonored.png?w=300"
     },
     {
-      "id": "https://kotaku.com/lance-henriksen-aliens-bishop-has-died-aged-86-millennium-mass-effect-2001011627",
-      "title": "Lance Henriksen, Aliens\u2019 Bishop, Has Died Aged 86",
-      "link": "https://kotaku.com/lance-henriksen-aliens-bishop-has-died-aged-86-millennium-mass-effect-2001011627",
-      "description": "The prolific star also appeared in Mass Effect and The Terminator, and starred in the TV series Millenmium",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 10:17:02 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/lance-henriksen-1280x720.jpg"
-    },
-    {
-      "id": "https://www.pcgamer.com/games/towers-of-babble-impressions-2026/",
-      "title": "Turns out 'StarCraft with words' is so good I've played it for 109 hours in one month",
-      "link": "https://www.pcgamer.com/games/towers-of-babble-impressions-2026/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 10:00:00 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/rkRM8dB2p3CTEwgM3qhWvL-1920-80.png"
-    },
-    {
-      "id": "https://www.polygon.com/10-funniest-calvin-and-hobbes-snowball-fights/",
-      "title": "10 Funniest 'Calvin and Hobbes' Comics About Snowball Fights",
-      "link": "https://www.polygon.com/10-funniest-calvin-and-hobbes-snowball-fights/",
-      "description": "Every winter the Calvin and Hobbes comic strips featured Cavin getting into snowball fights. Here are the 10 funniest.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 09:00:16 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/screen-shot-2026-12-18-at-4-04-12-pm.jpg"
-    },
-    {
-      "id": "https://kotaku.com/yakuza-boss-regrets-how-recent-comments-about-female-players-were-interpreted-says-studio-will-continue-making-games-we-hope-will-resonate-with-adult-men-2001011432",
-      "title": "Yakuza Boss Regrets How Recent Comments About Female Players Were Interpreted, Says Studio Will Continue Making Games \u2018We Hope Will Resonate With Adult Men\u2019",
-      "link": "https://kotaku.com/yakuza-boss-regrets-how-recent-comments-about-female-players-were-interpreted-says-studio-will-continue-making-games-we-hope-will-resonate-with-adult-men-2001011432",
-      "description": "Ryu Ga Gotoku studio head Masayoshi Yokoyama says his dismissal of female fans was 'unintentional'",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 05:53:14 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/hello.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/avengers-doomsday-deaths-who-dies-who-lives/",
-      "title": "Who Dies in 'Avengers: Doomsday,' and Who Makes It Out Alive?",
-      "link": "https://www.polygon.com/avengers-doomsday-deaths-who-dies-who-lives/",
-      "description": "Doctor Doom's victory leaves the MCU in ruins and most characters dead, but some heroes have a new home waiting for them on Battleworld.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 04:00:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/avengers-doomsday-072026-c32e54dc0c884527bec953d8a23aaf8d.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/best-detective-shows-binge-winter/",
-      "title": "5 Best Detective TV Shows to Binge This Winter",
-      "link": "https://www.polygon.com/best-detective-shows-binge-winter/",
-      "description": "Luther, Hannibal, and Mare of Easttown are among the best detective TV series you can binge this winter.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 03:01:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/opera-snapshot_2026-12-20_014015_www-imdb-com.png"
-    },
-    {
-      "id": "https://www.polygon.com/anna-and-the-apocalyps-estreaming-free-pluto-tv-december-2026/",
-      "title": "'High School Musical' Meets 'Shaun of the Dead' in This Bloody Brilliant Christmas Horror Movie",
-      "link": "https://www.polygon.com/anna-and-the-apocalyps-estreaming-free-pluto-tv-december-2026/",
-      "description": "Anna and the Apocalypse turns a Christmas zombie outbreak into a high school musical. Watch the horror-comedy for free on Pluto TV.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Mon, 21 Dec 2026 02:00:16 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/13481761/anna_and_the_apocalypse_AATA_6_Ella_Hunt_Anna_hasnt_spotted_the_zombie_apocalypse_happening_behind_her_yet_in_Turning_My_Life_Around_rgb.jpg"
-    },
-    {
-      "id": "https://www.pcgamer.com/software/ai/ps1-classics-show-up-on-steam-without-mention-of-their-original-creators-players-accuse-them-of-being-low-effort-vibe-coded-ports/",
-      "title": "PS1 classics show up on Steam without mention of their original creators, players accuse them of being 'low effort vibe coded' ports",
-      "link": "https://www.pcgamer.com/software/ai/ps1-classics-show-up-on-steam-without-mention-of-their-original-creators-players-accuse-them-of-being-low-effort-vibe-coded-ports/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Mon, 21 Dec 2026 01:05:14 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/LZX2V4XU2JeBrTpea6juFZ-1920-80.jpg"
-    },
-    {
-      "id": "https://kotaku.com/nirvanna-the-band-the-shows-next-plan-bringing-back-interactive-dvd-menus-2001011426",
-      "title": "Nirvanna The Band The Show\u2019s Next Plan: Bringing Back Interactive DVD Menus",
-      "link": "https://kotaku.com/nirvanna-the-band-the-shows-next-plan-bringing-back-interactive-dvd-menus-2001011426",
-      "description": "Following Matt Johnson and Jay McCarrol's hit film, the first Blu-ray set of the cult comedy series is giving their downtown semi-detached the Myst treatment",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 23:44:59 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/ntbtstmovie.jpg"
-    },
-    {
-      "id": "https://www.pcgamer.com/games/the-witcher/witcher-4-director-says-there-is-a-promise-to-the-shot-of-ciri-fighting-alongside-newcomer-zayin-there-is-some-light-and-hope-in-the-people-that-we-are-coping-with/",
-      "title": "Witcher 4 director says there is 'a promise' to the shot of Ciri fighting alongside newcomer Zayin: 'There is some light and hope in the people that we are coping with'",
-      "link": "https://www.pcgamer.com/games/the-witcher/witcher-4-director-says-there-is-a-promise-to-the-shot-of-ciri-fighting-alongside-newcomer-zayin-there-is-some-light-and-hope-in-the-people-that-we-are-coping-with/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Sun, 20 Dec 2026 22:13:44 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/MyNbd39ZKV5QmnJLteJjwA-1920-80.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/short-story-games-real-life-schedules/",
-      "title": "8 Perfect Games You Can Beat in One Night for People With Real-Life Schedules",
-      "link": "https://www.polygon.com/short-story-games-real-life-schedules/",
-      "description": "From Florence to Oxenfree, these eight short story games deliver a full emotional arc in a single evening, no 60-hour commitment required",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 22:00:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/11978691/GRIS___Screen_15.png"
-    },
-    {
-      "id": "https://kotaku.com/physical-disc-sales-are-surging-all-over-except-for-gaming-2001011422",
-      "title": "Physical Disc Sales Are Surging All Over\u2026 Except For Gaming",
-      "link": "https://kotaku.com/physical-disc-sales-are-surging-all-over-except-for-gaming-2001011422",
-      "description": "Vinyl is selling like it\u2019s the \u201880s again and Best Buy is retreating to DVDs, but when players get burnt out on digital game stores what options will they have?",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 21:39:33 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/08/sonycdsecrets.jpg"
-    },
-    {
-      "id": "https://www.pcgamer.com/games/strategy/hooded-horse-execs-say-any-success-for-a-niche-genre-helps-everyone-we-dont-really-see-other-companies-as-rivals/",
-      "title": "Hooded Horse execs say any success for a niche genre helps everyone: 'We don't really see other companies as rivals'",
-      "link": "https://www.pcgamer.com/games/strategy/hooded-horse-execs-say-any-success-for-a-niche-genre-helps-everyone-we-dont-really-see-other-companies-as-rivals/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Sun, 20 Dec 2026 21:27:12 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/39RV38Swd4km7KFgto3EUE-1920-80.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/peanuts-sally-brown-best-quotes-charlie-brown/",
-      "title": "63 Years Later, the Best 'Peanuts' Sally Line Is Still an Iconic Comic Strip Quote",
-      "link": "https://www.polygon.com/peanuts-sally-brown-best-quotes-charlie-brown/",
-      "description": "In Peanuts, it's Sally Brown vs. school",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 21:20:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/collage-maker-11-oct-2023-09-56-pm-1670.jpeg"
-    },
-    {
-      "id": "https://www.pcgamer.com/games/adventure/the-pearl-abyss-game-that-looks-like-a-creature-collecting-gta-re-emerges-after-5-years-to-confirm-a-2028-release-window/",
-      "title": "The Pearl Abyss game that looks like a creature collecting GTA re-emerges after 5 years to confirm a 2028 release window",
-      "link": "https://www.pcgamer.com/games/adventure/the-pearl-abyss-game-that-looks-like-a-creature-collecting-gta-re-emerges-after-5-years-to-confirm-a-2028-release-window/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Sun, 20 Dec 2026 20:41:10 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/Bz7gG8oyZmS4gMcAf5CTTF-1920-80.jpg"
-    },
-    {
-      "id": "https://kotaku.com/the-10-most-exciting-anime-trailers-and-announcements-from-jump-festa-2027-2001011415",
-      "title": "The 10 Most Exciting Anime Trailers And Announcements From Jump Festa 2027",
-      "link": "https://kotaku.com/the-10-most-exciting-anime-trailers-and-announcements-from-jump-festa-2027-2001011415",
-      "description": "My Hero Academia, Spy x Family, and Dandadan were among some of the featured announcements at this years Jump Festa",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 20:00:57 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/Chainsaw-Man-Assassins-Arc-Kagurabachi-Jujutsu-Kaisen-Culling-Game-Part-2-Toho-Animation-Mappa-Sochiku-Kotaku-1280x720.jpg"
-    },
-    {
-      "id": "https://kotaku.com/former-destiny-designer-advises-other-developers-to-ignore-reddit-we-were-all-looking-at-that-at-least-a-few-times-a-week-2001011419",
-      "title": "Former Destiny Designer Advises Other Developers To Ignore Reddit: \u2018We Were All Looking At That At Least A Few Times A Week\u2019",
-      "link": "https://kotaku.com/former-destiny-designer-advises-other-developers-to-ignore-reddit-we-were-all-looking-at-that-at-least-a-few-times-a-week-2001011419",
-      "description": "While getting a read on the silent majority is tough, Max Nichols says creating a successful multiplayer experience is a delicate art of balancing reality and perception",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 19:47:08 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2025/09/2025_Behemoth_Reveal_Press_Kit_Mission_COMPRESSED_13-1280x720.jpg"
-    },
-    {
-      "id": "https://kotaku.com/dune-star-timothee-chalamet-ends-snl-with-plea-to-regulate-ai-because-we-dont-all-want-to-fucking-die-2001011409",
-      "title": "Dune Star Timoth\u00e9e Chalamet Ends SNL With Plea To Regulate AI: \u2018Because We Don\u2019t All Want To Fucking Die\u2019",
-      "link": "https://kotaku.com/dune-star-timothee-chalamet-ends-snl-with-plea-to-regulate-ai-because-we-dont-all-want-to-fucking-die-2001011409",
-      "description": "While Frank Herbert's novels proposed more radical action, Chalamet deployed radical language in a message to lawmakers watching late night TV",
-      "source": "Kotaku",
-      "category": "Gaming",
-      "pubDate": "Sun, 20 Dec 2026 15:23:36 +0000",
-      "imageUrl": "https://kotaku.com/app/uploads/2026/12/dunetimothee.jpeg"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/new-halo-movie-and-warcraft-tv-series-announced-by-skydance/",
-      "title": "New Halo Movie And Warcraft TV Series Announced By Skydance",
-      "link": "https://www.gamespot.com/articles/new-halo-movie-and-warcraft-tv-series-announced-by-skydance/",
-      "description": "Skydance and Xbox announced a deal on Friday to expand their existing partnership with a new Halo movie and a Warcraft TV series. Skydance was already working with Xbox on the Call of Duty movie, and Skydance also now...",
+      "id": "https://www.gamespot.com/articles/lady-gaga-wont-sing-in-the-witcher-4-but-youll-be-impressed-by-her-presence-director-says/",
+      "title": "Lady Gaga Won\u2019t Sing In The Witcher 4, But You\u2019ll Be Impressed By Her Presence, Director Says",
+      "link": "https://www.gamespot.com/articles/lady-gaga-wont-sing-in-the-witcher-4-but-youll-be-impressed-by-her-presence-director-says/",
+      "description": "The Witcher 4 features acclaimed singer-songwriter Lady Gaga as Aurelia, but will she sing in the highly anticipated RPG? Game director Sebastian Kalemba told Bloomberg that no, she won't, though he didn't elaborate a...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Sat, 19 Dec 2026 11:28:15 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Halo.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 16:32:17 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Witcher4LadyGaga.png?w=300"
     },
     {
-      "id": "https://www.gamespot.com/articles/spligate-dev-teases-new-games-after-last-projects-failed-and-they-wont-be-live-service/",
-      "title": "Spligate Dev Teases New Games After Last Projects Failed, And They Won\u2019t Be Live-Service",
-      "link": "https://www.gamespot.com/articles/spligate-dev-teases-new-games-after-last-projects-failed-and-they-wont-be-live-service/",
-      "description": "Developer 1047 Games has teased what it's making next, and it's not going to be anything like the studio's past games, it appears. In a statement, the studio said it is currently prototyping multiple games in differen...",
+      "id": "https://www.gamespot.com/articles/gta-6-players-are-in-no-rush-to-finish-the-game-and-the-numbers-prove-it/",
+      "title": "GTA 6 Players Are In No Rush To Finish The Game, And The Numbers Prove It",
+      "link": "https://www.gamespot.com/articles/gta-6-players-are-in-no-rush-to-finish-the-game-and-the-numbers-prove-it/",
+      "description": "A month is usually enough time to finish a single game, but for almost 90% of GTA 6 players, they still haven't rolled credits on the massive open-world experience. According to PSNProfiles (via Dexerto), only 11% of ...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Fri, 18 Dec 2026 19:07:55 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/empulse.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 16:09:46 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Grand-Theft-Auto-VI_20261220202722.jpg?w=300"
     },
     {
-      "id": "https://www.gamespot.com/articles/vampire-survivor-devs-new-party-game-is-free-for-a-limited-time/",
-      "title": "Vampire Survivors Dev\u2019s New Party Game Is Free For A Limited Time",
-      "link": "https://www.gamespot.com/articles/vampire-survivor-devs-new-party-game-is-free-for-a-limited-time/",
-      "description": "The studio behind the mega-hit Vampire Survivors has surprise-launched a new game, and it's free for a limited time. Vampire Party is now available on Steam and is free through December 20. The regular price, which wa...",
+      "id": "https://www.gamespot.com/articles/bioshock-creator-says-ai-has-no-idea-what-fun-is-but-is-useful-for-some-elements-of-game-development/",
+      "title": "BioShock Creator Says AI Has No Idea What Fun Is But Is Useful For Some Elements Of Game Development",
+      "link": "https://www.gamespot.com/articles/bioshock-creator-says-ai-has-no-idea-what-fun-is-but-is-useful-for-some-elements-of-game-development/",
+      "description": "Game developer Ken Levine has shared his thoughts on the hot-button issue of artificial intelligence in game development. In an interview, Levine said he is using AI for mundane, data-driven tasks like identifying and...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Fri, 18 Dec 2026 18:03:44 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/ss_14fa82dfffbc9cbf71fd0b1820c6a6b68bd2c627.1920x1080.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 15:41:19 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/judasimage.png?w=300"
     },
     {
-      "id": "https://www.gamespot.com/articles/gta-6-players-are-getting-very-serious-about-their-mafia-role-playing/",
-      "title": "GTA 6 Players Are Getting Very Serious About Their Mafia Role-Playing",
-      "link": "https://www.gamespot.com/articles/gta-6-players-are-getting-very-serious-about-their-mafia-role-playing/",
-      "description": "GTA 6 might be a low-key sequel to The Sims, because as many players have discovered, it's pretty easy to do a little role-playing in Vice City. From being a remorseless six-star criminal to pretending that you're the...",
+      "id": "https://www.gamespot.com/articles/soulcalibur-turns-30-and-all-fans-got-was-a-reminder-that-the-legend-will-never-die/",
+      "title": "SoulCalibur Turns 30, And All Fans Got Was A Reminder That \u201cThe Legend Will Never Die\u201d",
+      "link": "https://www.gamespot.com/articles/soulcalibur-turns-30-and-all-fans-got-was-a-reminder-that-the-legend-will-never-die/",
+      "description": "December 21 marks the 30th anniversary of SoulCalibur--first released in Japan as Soul Edge--Bandai Namco's beloved fighting game franchise, which has been missing in action for almost a decade. In an anniversary post...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Fri, 18 Dec 2026 17:11:37 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/GTA-6-Jason.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 15:21:29 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Soul-Calibur-6.jpg?w=300"
     },
     {
-      "id": "https://www.gamespot.com/articles/the-best-co-op-games-of-2026-according-to-metacritic/",
-      "title": "The Best Co-Op Games Of 2026 According To Metacritic",
-      "link": "https://www.gamespot.com/articles/the-best-co-op-games-of-2026-according-to-metacritic/",
-      "description": "Video games have made for some of the best social experiences for decades, and in 2026, grabbing a controller and a friend for some high-resolution chaos felt better than ever. Looking back at the year in co-op games,...",
+      "id": "https://www.gamespot.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-of-whats-possible-bioshock-creator-says/",
+      "title": "GTA 6 Has Given A \u201cSpark To The Whole Industry\u201d Of What\u2019s Possible, BioShock Creator Says",
+      "link": "https://www.gamespot.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-of-whats-possible-bioshock-creator-says/",
+      "description": "One of the most veteran and esteemed game developers working today, BioShock creator Ken Levine, has reacted to the immense critical and commercial success of Rockstar's GTA 6. He said in an interview that the games r...",
       "source": "GameSpot",
       "category": "Gaming",
-      "pubDate": "Fri, 18 Dec 2026 17:00:30 +0000",
-      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Best-Co-op-games-2026-Metacritic.jpg?w=300"
+      "pubDate": "Mon, 21 Dec 2026 14:37:13 +0000",
+      "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/12/Jason_and_Lucia_14.jpg?w=300"
     },
     {
       "id": "https://www.gamespot.com/articles/free-games-epic-games-store/1100-6476419/",
@@ -402,5 +702,5 @@
       "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/09/Epic-Games.jpg?w=300"
     }
   ],
-  "count": 40
+  "count": 70
 }

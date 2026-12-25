@@ -511,16 +511,21 @@ class LibraryNodeService:
                     "node_status":  "online",
                     "nodeStatus":   "online",
                     "status":       "available" if (install_path or game.get("exe_path")) else "unavailable",
-                    "developer":    None,
-                    "publisher":    None,
-                    "release_date": None,
+                    "developer":    game.get("developer"),
+                    "publisher":    game.get("publisher"),
+                    "release_date": game.get("release_date"),
                     "genres":       [game.get("genre")] if game.get("genre") else [],
                     "tags":         game.get("tags") or [],
                     "features":     game.get("features") or [],
-                    "cover_url":    game.get("local_banner") or game.get("cover_url") or None,
-                    "banner_url":   game.get("cover_url") or None,
-                    "summary":      None,
-                    "metadata":     {"source": store},
+                    "cover_url":    game.get("cover_url") or game.get("local_banner") or game.get("cover") or None,
+                    "banner_url":   game.get("banner_url") or game.get("cover_url") or game.get("local_banner") or None,
+                    "summary":      game.get("summary"),
+                    "metadata":     {
+                        "source": store,
+                        "classification": game.get("classification") or game.get("type") or "GAME",
+                        "type": game.get("type") or "GAME",
+                        "confidence": game.get("classification_confidence"),
+                    },
                 })
         except Exception as exc:
             logger.warning("Game discovery encountered exception (%s) — scanning configured paths directly.", exc)

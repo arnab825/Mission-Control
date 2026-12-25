@@ -126,11 +126,14 @@ const Sidebar: React.FC<SidebarProps> = ({
     try {
       if (typeof window === 'undefined' || typeof window.localStorage?.getItem !== 'function') return [];
       const raw = window.localStorage.getItem('mc_saved_accounts');
-      return raw ? JSON.parse(raw) : [];
+      const list = raw ? JSON.parse(raw) : [];
+      const activeId = cachedUser?.id || user?.id || '';
+      if (!activeId || !Array.isArray(list)) return [];
+      return list.filter((a: any) => !a?.ownerUserId || a.ownerUserId === activeId || a.id === activeId);
     } catch (_) {
       return [];
     }
-  }, []);
+  }, [cachedUser?.id, user?.id]);
 
   const allExtAccounts = [
     ...(user?.externalAccounts || []),

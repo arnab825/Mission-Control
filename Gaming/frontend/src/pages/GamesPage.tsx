@@ -7,6 +7,7 @@ import GameInstallationsModal, { type GameInstallation, normalizeInstallation } 
 import DiscoverGamesModal from '../components/DiscoverGamesModal';
 import { EmulatorsHubModal } from '../components/EmulatorsHubModal';
 import { WineProtonModal } from '../components/WineProtonModal';
+import ManualGameModal from '../components/ManualGameModal';
 import {
   Search,
   Play,
@@ -31,6 +32,9 @@ import {
   Server,
   Globe,
   Disc3,
+  Star,
+  Plus,
+  Pencil,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { TelemetryState } from '../types/telemetry';
@@ -192,10 +196,14 @@ const GameCard: React.FC<{
   sendCommand: (type: string, payload?: any) => void;
   isRtxGpu?: boolean;
   isNvidiaGpu?: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: (gameId: string) => void;
+  onLaunched?: (gameId: string) => void;
+  onEditMetadata?: (game: BackendGame) => void;
   onOpenInstallations?: (data: { title: string; coverUrl?: string; primaryGenre?: string; installations: GameInstallation[] }) => void;
   onOpenEmulators?: () => void;
-}> = React.memo(({ game, sendCommand, onOpenInstallations, onOpenEmulators }) => {
-  const seed = encodeURIComponent(game.name);
+}> = React.memo(({ game, sendCommand, isFavorite, onToggleFavorite, onLaunched, onEditMetadata, onOpenInstallations, onOpenEmulators }) => {
+  const [imgFailed, setImgFailed] = useState(false);
   const [selectedDisc, setSelectedDisc] = useState<string>(() => {
     if (game.discs && game.discs.length > 0) {
       return game.discs[0].path;
@@ -203,8 +211,8 @@ const GameCard: React.FC<{
     return game.rom_path || '';
   });
 
-  // High-fidelity cover art strategy: Local Banner > Steam Header > Local Icon > Generative Placeholder
-  let coverUrl = `https://api.dicebear.com/7.x/shapes/svg?seed=${seed}&backgroundColor=0a0a0a&shape1Color=1a1a2e&shape2Color=16213e&shape3Color=0f3460`;
+  // High-fidelity cover art strategy: Local Banner > Steam Header > Verified Provider > Branded Title Placeholder
+  let coverUrl = '';
 
   // Modern, high-resolution official launcher emblems & brand assets (bundled locally in public/launchers)
   const LAUNCHER_BANNERS: Record<string, string> = {
@@ -348,6 +356,7 @@ const GameCard: React.FC<{
       return;
     }
     if (launchUri) {
+      onLaunched?.(String(game.id || game.name));
       if ((window as any).electronAPI?.launchGame) {
         (window as any).electronAPI.launchGame(launchUri);
       } else {
@@ -357,6 +366,7 @@ const GameCard: React.FC<{
   };
 
   const platformStyle = getPlatformStyle(game.platform);
+  const showPlaceholder = imgFailed || !coverUrl;
 
   return (
     <motion.div
@@ -367,7 +377,15 @@ const GameCard: React.FC<{
       className="group relative bg-white/2 hover:bg-white/4 border border-white/5 hover:border-white/20 rounded-2xl overflow-hidden transition-colors flex flex-col justify-between"
     >
       {/* Banner / Poster */}
-      <div className="relative aspect-[16/9] w-full bg-black/40 overflow-hidden flex items-center justify-center">
+      <div className="relative aspect-[16/9] w-full bg-zinc-950 overflow-hidden flex items-center justify-center">
+        {showPlaceholder ? (
+          <div className="w-full h-full flex flex-col items-center justify-center px-4 text-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-black border-b border-white/5">
+            <span className="text-lg font-black tracking-tight text-white/85 line-clamp-2">{game.name}</span>
+            <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-neon-green/70">
+              {isLauncher ? 'PLATFORM' : (game.genre && game.genre !== 'N/A' ? game.genre : game.platform)}
+            </span>
+          </div>
+        ) : (
         <img
           src={coverUrl}
           alt={game.name}
@@ -422,15 +440,46 @@ const GameCard: React.FC<{
                 target.src = defaultGtaVIcon;
                 return;
               }
-              if (!target.src.includes('dicebear')) {
-                target.src = `https://api.dicebear.com/7.x/shapes/svg?seed=${seed}&backgroundColor=0a0a0a&shape1Color=1a1a2e&shape2Color=16213e&shape3Color=0f3460`;
-              }
-            } else if (!target.src.includes('dicebear')) {
-              target.src = `https://api.dicebear.com/7.x/shapes/svg?seed=${seed}&backgroundColor=0a0a0a&shape1Color=1a1a2e&shape2Color=16213e&shape3Color=0f3460`;
+              setImgFailed(true);
+            } else {
+              setImgFailed(true);
             }
           }}
         />
+        )}
         <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent pointer-events-none z-10" />
+
+        {/* Favorite & Edit Metadata Toggles for Games */}
+        {!isLauncher && (
+          <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+            {onEditMetadata && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEditMetadata(game);
+                }}
+                title="Edit Game Metadata"
+                className="p-1.5 rounded-lg bg-black/50 hover:bg-black/80 border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onToggleFavorite && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleFavorite(String(game.id || game.name));
+                }}
+                title={isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
+                className="p-1.5 rounded-lg bg-black/50 hover:bg-black/80 border border-white/10 transition-colors cursor-pointer"
+              >
+                <Star className={`w-3.5 h-3.5 ${isFavorite ? 'text-neon-yellow fill-neon-yellow' : 'text-zinc-400'}`} />
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Platform Badge */}
         <div className={`absolute top-3 left-3 px-2 py-0.5 rounded-lg border backdrop-blur-md shadow-lg ${platformStyle.bg} ${platformStyle.text} ${platformStyle.border} z-20`}>
@@ -852,10 +901,43 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
   const [selectedGenre, setSelectedGenre] = useState('All');
   const [selectedFeature, setSelectedFeature] = useState('All');
   const [selectedType, setSelectedType] = useState('All');
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('mc_favorite_games');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentPlayedIds, setRecentPlayedIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('mc_recent_played_games');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFavorite = (id: string) => {
+    setFavoriteIds(prev => {
+      const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
+      try { localStorage.setItem('mc_favorite_games', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
+
+  const recordLaunched = (id: string) => {
+    setRecentPlayedIds(prev => {
+      const next = [id, ...prev.filter(x => x !== id)].slice(0, 20);
+      try { localStorage.setItem('mc_recent_played_games', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showNodeManager, setShowNodeManager] = useState(false);
   const [showDiscoverModal, setShowDiscoverModal] = useState(false);
+  const [manualModal, setManualModal] = useState<{ mode: 'add' | 'edit'; game?: BackendGame | null } | null>(null);
   const [showEmulatorsModal, setShowEmulatorsModal] = useState(false);
   const [showWineModal, setShowWineModal] = useState(false);
   const [installationsModal, setInstallationsModal] = useState<{ title: string; coverUrl?: string; primaryGenre?: string; installations: GameInstallation[] } | null>(null);
@@ -1019,6 +1101,9 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
       prevLibraryRef.current = s.game_library;
       const dedupedMap = new Map<string, any>();
       for (const g of (s.game_library || [])) {
+        if (String((g as any).classification || '').toUpperCase() === 'UNKNOWN') {
+          continue;
+        }
         const isLauncher = isLauncherOrPlatform(g);
         const processed = isLauncher
           ? { ...g, genre: 'PLATFORM', type: 'LAUNCHER', features: [] }
@@ -1320,6 +1405,12 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
           g.type?.toUpperCase() === 'EMULATED' ||
           g.type?.toUpperCase() === 'EMULATION'
         );
+      } else if (selectedType === 'FAVORITES') {
+        result = result.filter(g => favoriteIds.includes(String(g.id || g.name)));
+      } else if (selectedType === 'RECENTLY_PLAYED') {
+        result = result.filter(g => recentPlayedIds.includes(String(g.id || g.name)));
+      } else if (selectedType === 'RECENTLY_ADDED') {
+        result = result.filter(g => !isLauncherOrPlatform(g)).slice(-12).reverse();
       }
     }
 
@@ -1342,6 +1433,12 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
           g.type?.toUpperCase() === 'EMULATED' ||
           g.type?.toUpperCase() === 'EMULATION'
         );
+      } else if (selectedType === 'FAVORITES') {
+        result = result.filter(g => favoriteIds.includes(String(g.id || g.name)));
+      } else if (selectedType === 'RECENTLY_PLAYED') {
+        result = result.filter(g => recentPlayedIds.includes(String(g.id || g.name)));
+      } else if (selectedType === 'RECENTLY_ADDED') {
+        result = result.filter(g => !isLauncherOrPlatform(g)).slice(-12).reverse();
       }
     }
 
@@ -1361,6 +1458,18 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 xl:justify-end">
+          {/* Manual Add Game button */}
+          <button
+            id="add-manual-game-btn"
+            type="button"
+            onClick={() => setManualModal({ mode: 'add', game: null })}
+            className="group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 xl:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 hover:border-neon-green/40 text-zinc-200 hover:text-neon-green font-black text-[10px] xl:text-xs uppercase tracking-wider rounded-xl transition-all duration-150 cursor-pointer shrink-0"
+            title="Manually add a repack, standalone, or custom game"
+          >
+            <Plus className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
+            <span className="whitespace-nowrap">Add Game</span>
+          </button>
+
           {/* Web Discovery button — always accessible */}
           <button
             id="discover-games-btn"
@@ -1505,6 +1614,8 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
                     { id: 'GAME', label: 'Games', count: gamesOnlyCount },
                     { id: 'EMULATION', label: 'Emulation', count: emulatedCount },
                     { id: 'LAUNCHER', label: 'Launchers', count: launchersCount },
+                    { id: 'FAVORITES', label: 'Favorites', count: games.filter(g => favoriteIds.includes(String(g.id || g.name))).length },
+                    { id: 'RECENTLY_PLAYED', label: 'Recent', count: games.filter(g => recentPlayedIds.includes(String(g.id || g.name))).length },
                   ].map(t => (
                     <button
                       key={t.id}
@@ -1648,6 +1759,10 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
                     sendCommand={sendCommand}
                     isRtxGpu={isRtxGpu}
                     isNvidiaGpu={isNvidiaGpu}
+                    isFavorite={favoriteIds.includes(String(game.id || game.name))}
+                    onToggleFavorite={toggleFavorite}
+                    onLaunched={recordLaunched}
+                    onEditMetadata={(g) => setManualModal({ mode: 'edit', game: g })}
                     onOpenInstallations={setInstallationsModal}
                     onOpenEmulators={() => setShowEmulatorsModal(true)}
                   />
@@ -1720,6 +1835,19 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
       {/* Node Manager Modal */}
       <AnimatePresence>
         {showNodeManager && <NodeManagerModal onClose={() => setShowNodeManager(false)} sendCommand={sendCommand} />}
+      </AnimatePresence>
+
+      {/* Manual Add / Edit Game Modal */}
+      <AnimatePresence>
+        {manualModal && (
+          <ManualGameModal
+            mode={manualModal.mode}
+            initialGame={manualModal.game}
+            sendCommand={sendCommand}
+            userId={userId || undefined}
+            onClose={() => setManualModal(null)}
+          />
+        )}
       </AnimatePresence>
 
       {/* Emulators & ROMs Hub Modal */}

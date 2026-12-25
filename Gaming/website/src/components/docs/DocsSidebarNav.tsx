@@ -46,6 +46,7 @@ const DOC_ITEM_ICONS: Record<string, any> = {
   agentic_logic: Bot,
   agents: Users,
   nvidia_ai_guide: Zap,
+  huggingface_library_ai: Bot,
   nvidia: Zap,
   on_demand_ai_weights: ShieldCheck,
   fps: Flame,

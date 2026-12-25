@@ -48,6 +48,14 @@ dependencies = [
     "torchvision",
     "edge-tts",
     "piper-tts>=1.6.0",
+    "huggingface-hub>=0.30.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "transformers>=4.48.0",
+    "datasets>=3.2.0",
+    "accelerate>=1.1.0",
 ]
 
 [tool.uv]

@@ -780,25 +780,26 @@ class GameMemory:
             return
         try:
             prov = (account.get("provider") or "").lower()
-            prov_clean = "discord" if "discord" in prov else "google"
+            prov_clean = "discord" if "discord" in prov else ("guest" if "guest" in prov else "google")
             email = (account.get("email") or "").strip().lower()
-            uid = str(account.get("id") or account.get("userId") or "").strip()
-            key = f"{prov_clean}:{email or uid}"
-            if not key or key == f"{prov_clean}:":
+            uid = str(account.get("ownerUserId") or account.get("id") or account.get("userId") or "").strip()
+            if not uid:
                 return
+            key = f"{uid}:{prov_clean}:{email or uid}"
 
             ext_json = json.dumps(account.get("externalAccounts") or [])
             with self._conn:
                 if is_active:
-                    self._conn.execute("UPDATE user_accounts SET is_active = 0")
+                    self._conn.execute("UPDATE user_accounts SET is_active = 0 WHERE owner_user_id = ?", (uid,))
                 self._conn.execute(
                     """
                     INSERT INTO user_accounts (
-                        account_key, user_id, email, username, first_name,
+                        account_key, owner_user_id, user_id, email, username, first_name,
                         last_name, full_name, image_url, provider, is_active,
-                        session_id, token, external_accounts_json, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        session_id, token, external_accounts_json, verification_status, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'verified', ?)
                     ON CONFLICT(account_key) DO UPDATE SET
+                        owner_user_id = excluded.owner_user_id,
                         user_id = CASE WHEN excluded.user_id != '' THEN excluded.user_id ELSE user_accounts.user_id END,
                         email = CASE WHEN excluded.email != '' THEN excluded.email ELSE user_accounts.email END,
                         username = CASE WHEN excluded.username != '' THEN excluded.username ELSE user_accounts.username END,
@@ -809,12 +810,14 @@ class GameMemory:
                         provider = CASE WHEN excluded.provider != '' THEN excluded.provider ELSE user_accounts.provider END,
                         is_active = CASE WHEN ? = 1 THEN 1 ELSE is_active END,
                         session_id = CASE WHEN excluded.session_id != '' THEN excluded.session_id ELSE user_accounts.session_id END,
-                        token = CASE WHEN excluded.token != '' THEN excluded.token ELSE user_accounts.token END,
+                        token = '',
                         external_accounts_json = CASE WHEN excluded.external_accounts_json != '[]' THEN excluded.external_accounts_json ELSE user_accounts.external_accounts_json END,
+                        verification_status = 'verified',
                         updated_at = excluded.updated_at
                     """,
                     (
                         key,
+                        uid,
                         uid,
                         email,
                         account.get("username") or "",
@@ -825,23 +828,33 @@ class GameMemory:
                         account.get("provider") or prov_clean,
                         1 if is_active else 0,
                         account.get("sessionId") or "",
-                        account.get("token") or "",
                         ext_json,
                         time.time(),
                         1 if is_active else 0,
                     )
                 )
-            logger.info("Saved user account to SQLite: %s (active: %s)", key, is_active)
+            logger.info("Saved user account to SQLite for owner %s (active: %s)", uid, is_active)
         except Exception as e:
             logger.error("Failed to save user account to SQLite: %s", e)
 
     @db_thread_safe
-    def get_user_accounts(self) -> list:
-        if not self._conn:
+    def get_user_accounts(self, owner_user_id: Optional[str] = None) -> list:
+        uid = str(owner_user_id or "").strip()
+        if not self._conn or not uid:
             return []
         try:
             cur = self._conn.cursor()
-            cur.execute("SELECT * FROM user_accounts ORDER BY updated_at DESC LIMIT 10")
+            cur.execute(
+                """
+                SELECT account_key, owner_user_id, user_id, email, username, first_name,
+                       last_name, full_name, image_url, provider, is_active, session_id,
+                       external_accounts_json, updated_at
+                FROM user_accounts
+                WHERE owner_user_id = ? AND COALESCE(verification_status, 'verified') = 'verified'
+                ORDER BY updated_at DESC
+                """,
+                (uid,),
+            )
             rows = cur.fetchall()
             accounts = []
             for r in rows:
@@ -852,6 +865,8 @@ class GameMemory:
                 except Exception:
                     pass
                 accounts.append({
+                    "accountKey": r["account_key"],
+                    "ownerUserId": r["owner_user_id"],
                     "id": r["user_id"],
                     "email": r["email"],
                     "username": r["username"],
@@ -862,7 +877,6 @@ class GameMemory:
                     "provider": r["provider"],
                     "isActive": bool(r["is_active"]),
                     "sessionId": r["session_id"],
-                    "token": r["token"],
                     "externalAccounts": ext_list,
                     "updatedAt": r["updated_at"],
                 })
@@ -872,13 +886,20 @@ class GameMemory:
             return []
 
     @db_thread_safe
-    def remove_user_account(self, account_key: str) -> None:
+    def remove_user_account(self, account_key: str, owner_user_id: Optional[str] = None) -> None:
         if not self._conn or not account_key:
+            return
+        uid = str(owner_user_id or "").strip()
+        if not uid:
+            logger.warning("Refused unscoped remove_user_account without owner_user_id")
             return
         try:
             with self._conn:
-                self._conn.execute("DELETE FROM user_accounts WHERE account_key = ? OR user_id = ? OR email = ?", (account_key, account_key, account_key))
-            logger.info("Removed user account from SQLite: %s", account_key)
+                self._conn.execute(
+                    "DELETE FROM user_accounts WHERE owner_user_id = ? AND (account_key = ? OR email = ?)",
+                    (uid, account_key, account_key),
+                )
+            logger.info("Removed user account from SQLite for owner %s", uid)
         except Exception as e:
             logger.error("Failed to remove user account from SQLite: %s", e)
 

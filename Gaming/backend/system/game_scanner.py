@@ -58,6 +58,27 @@ except ImportError:
         parse_steam_acf = parse_steam_vdf_libraries = parse_epic_item = parse_gog_info = None
 
 try:
+    from system.library_classifier import (
+        classify_candidate,
+        CLASSIFICATION_GAME,
+        CLASSIFICATION_LAUNCHER,
+        CLASSIFICATION_UNKNOWN,
+    )
+    from system.library_ai import LibraryAIClassifier
+    from system.metadata_enrichment import MetadataEnrichmentService
+    from system.artwork_resolver import resolve_artwork
+except ImportError:
+    from .library_classifier import (
+        classify_candidate,
+        CLASSIFICATION_GAME,
+        CLASSIFICATION_LAUNCHER,
+        CLASSIFICATION_UNKNOWN,
+    )
+    from .library_ai import LibraryAIClassifier
+    from .metadata_enrichment import MetadataEnrichmentService
+    from .artwork_resolver import resolve_artwork
+
+try:
     from core.config_loader import get_persistent_config_dir
 except ImportError:
     try:
@@ -189,7 +210,9 @@ class GameScanner:
             "identityprovider", "tcui", "gamingoverlay",
             "speechtotext", "callableui", "gamebar", "system", "mongodb",
             "eclipse", "sdk", "jdk", "uninstaller", "driver", "setup", "update",
-            "error reporter", "crash reporter", "disk cleanup", "usb recovery", 
+            "error reporter", "crash reporter", "unitycrashhandler", "unity crash handler",
+            "bootstrappackagedgame", "imgtec", "crashpad", "werfault", "crashreportclient",
+            "disk cleanup", "usb recovery", 
             "remote desktop", "feedback hub", "voice access", "troubleshoot", 
             "manual", "documentation", "eula", "redist", "support tool", 
             "diagnostic", "telemetry", "license", "read me", "help", "about",
@@ -223,6 +246,9 @@ class GameScanner:
         ]
         
         self._validation_cache = {}
+        self.unknown_entries = []
+        self._library_ai = LibraryAIClassifier()
+        self._metadata_service = MetadataEnrichmentService()
 
     def _is_game_valid_and_installed(self, g: dict) -> bool:
         """Verify that a game entry is a valid game and actually exists on disk (not uninstalled/corrupted)."""
@@ -494,11 +520,22 @@ class GameScanner:
                 if p_name in ["nfsheat.exe", "nfs.exe", "needforspeed.exe"] or (p_name.startswith("nfs") and "trial" not in p_name and "demo" not in p_name):
                     return str(p)
 
-        # 2. Filter out crack group executables, trial wrappers, and pure auxiliary binaries
+        # 2. Filter out crack group executables, installers, uninstallers, crash handlers, and pure auxiliary binaries
+        excluded_stems = {
+            "setup", "install", "installer", "uninstall", "uninstaller",
+            "unins000", "unins001", "update", "updater", "patch", "quicksfv",
+            "bootstrappackagedgame", "crashreportclient", "crashpad_handler",
+            "unitycrashhandler", "unitycrashhandler64", "unitycrashhandler32",
+            "werfault", "redcrashreporter",
+        }
         filtered_exes = []
         for p in exes_paths:
             name_no_ext = p.stem.lower()
-            if name_no_ext in self.crack_groups or name_no_ext.startswith("steam_api") or name_no_ext.startswith("steamclient"):
+            if (
+                name_no_ext in excluded_stems
+                or name_no_ext.startswith(("unins0", "unitycrashhandler", "steam_api", "steamclient"))
+                or name_no_ext in self.crack_groups
+            ):
                 continue
             in_crack_dir = any(part.lower() in self.crack_groups for part in p.parts[:-1])
             if in_crack_dir:
@@ -976,6 +1013,14 @@ class GameScanner:
                 with open(tmp_master, "w", encoding="utf-8") as mf:
                     json.dump(games, mf, indent=2)
                 tmp_master.replace(master_cache)
+
+            # Preserve UNKNOWN entries separately for future rescanning/reclassification
+            if getattr(self, "unknown_entries", None):
+                unknown_file = self.cache_file.parent / "unknown_games.json"
+                tmp_unk = unknown_file.with_suffix(".tmp")
+                with open(tmp_unk, "w", encoding="utf-8") as uf:
+                    json.dump(self.unknown_entries, uf, indent=2)
+                tmp_unk.replace(unknown_file)
         except (PermissionError, OSError) as perm_exc:
             logger.debug("Persistent storage write failed (%s); writing to local config directory", perm_exc)
             try:
@@ -1378,6 +1423,7 @@ class GameScanner:
 
         unique_games = {}
         path_to_name = {}
+        self.unknown_entries = []
         for g in self.games:
             if "name" in g and g["name"]:
                 name = g["name"]
@@ -1388,14 +1434,13 @@ class GameScanner:
 
                 name_lower_clean = g["name"].lower().strip()
                 is_generic = (
-                    len(name_lower_clean) < 6
-                    or name_lower_clean in self.generic_subfolders
+                    name_lower_clean in self.generic_subfolders
                     or name_lower_clean in self.crack_groups
                     or any(name_lower_clean == sub for sub in self.generic_subfolders)
                     or name_lower_clean in ["game", "play", "launcher", "shipping", "ue4", "ue5", "sp23", "cod23", "start", "client", "main", "windows"]
                 )
                 
-                # Dynamically resolve official commercial title from executable binary metadata (works for 100k+ games automatically)
+                # Dynamically resolve official commercial title from executable binary metadata
                 if is_generic:
                     exe_meta = self._get_exe_product_name(g.get("exe_path"))
                     if exe_meta:
@@ -1461,22 +1506,63 @@ class GameScanner:
             else:
                 g["features"] = []
 
-            # Local/Desktop entry filtering: accept if evidence of being a game
-            # NOTE: NVIDIA features (DLSS/RTX/Reflex) are NOT required — this
-            #       allows retro / pre-DLSS titles (e.g. Far Cry 4, 2014) to appear.
-            if g["platform"] == "Local":
-                has_large_exe = self._is_large_exe(g.get("exe_path"))  # >=20MB
-                in_game_dir = self._is_in_common_game_dir(g.get("install_path"))
-                # Filter out "HDR" from features check for local/desktop apps because non-game desktop applications commonly support HDR
-                gaming_features = [f for f in g.get("features", []) if f != "HDR"]
-                has_features = len(gaming_features) > 0
+            # Deterministic Classification -> Library AI for Uncertain Candidates -> Metadata & Artwork
+            cls_result = classify_candidate(g)
+            if cls_result.get("needs_ai") and self._library_ai is not None:
+                ai_candidate = {
+                    **g,
+                    "evidence": cls_result.get("evidence") or {},
+                    "installation_source": cls_result.get("installation_source", "UNKNOWN"),
+                    "exe_product_name": self._get_exe_product_name(g.get("exe_path")) or "",
+                }
+                ai_result = self._library_ai.classify_uncertain(ai_candidate)
+                if ai_result:
+                    cls_result = {**ai_result, "needs_ai": False}
 
-                # Accept if: large exe in a known game directory, OR has NVIDIA features,
-                # OR was found via manual scan methods (trusted sources).
-                is_game = (has_large_exe and in_game_dir) or has_features or g.get("source") in ["deep_scan", "common_paths", "drive_scan", "custom_path"]
+            classification = cls_result["classification"]
+            g["classification"] = classification
+            g["classification_confidence"] = cls_result.get("confidence", 0.0)
+            g["classification_reason"] = cls_result.get("reason", "")
+            g["classification_source"] = cls_result.get("source", "deterministic")
+            g["installation_source"] = cls_result.get("installation_source") or g.get("installation_source") or "STANDALONE"
 
-                if not is_game:
-                    continue
+            if classification == CLASSIFICATION_UNKNOWN:
+                # Preserve UNKNOWN record for future rescanning/reclassification; exclude from default Library
+                self.unknown_entries.append(dict(g))
+                continue
+
+            if classification == CLASSIFICATION_LAUNCHER:
+                g["type"] = "LAUNCHER"
+                g["genre"] = "PLATFORM"
+                g["features"] = []
+                g["name"] = cls_result.get("normalized_name") or g["name"]
+                g["platform"] = cls_result.get("platform") or g.get("platform", "Local")
+                art = resolve_artwork(g)
+                g["cover_url"] = art.get("cover_url")
+                g["banner_url"] = art.get("banner_url")
+                g["artwork_source"] = art.get("artwork_source")
+            else:
+                g["type"] = g.get("type") or "GAME"
+                if cls_result.get("normalized_name"):
+                    g["name"] = cls_result["normalized_name"]
+                if not g.get("genre") and cls_result.get("genre"):
+                    g["genre"] = cls_result["genre"]
+
+                enriched = self._metadata_service.enrich_game(g, allow_network=True)
+                if enriched:
+                    if not g.get("genre") or g.get("genre") in ("N/A", "Unknown"):
+                        if enriched.get("genre"):
+                            g["genre"] = enriched["genre"]
+                    for meta_field in ("developer", "publisher", "release_date", "summary", "igdb_id", "sgdb_id"):
+                        if not g.get(meta_field) and enriched.get(meta_field):
+                            g[meta_field] = enriched[meta_field]
+
+                art = resolve_artwork(g, enriched)
+                if art.get("cover_url") and not g.get("cover_url"):
+                    g["cover_url"] = art["cover_url"]
+                if art.get("banner_url") and not g.get("banner_url"):
+                    g["banner_url"] = art["banner_url"]
+                g["artwork_source"] = art.get("artwork_source")
             
             # Name Cleanup (e.g. "Arnab - Chrome" -> "Chrome")
             if " - " in g["name"] and g["platform"] == "Local":

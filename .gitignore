@@ -52,10 +52,14 @@ Gaming/distributed_node/data/
 Gaming/backend/data/ai_gaming_assistant.lock
 Gaming/backend/config/games_db*.json
 
-# ── ML model weights (large binary — share separately) ──────────────
+# ── ML model weights & Hugging Face training artifacts ──────────────
 Gaming/backend/models/*.pt
 Gaming/backend/models/*.onnx
 Gaming/backend/models/*.engine
+Gaming/backend/models/*.safetensors
+Gaming/backend/models/library_classifier/
+Gaming/backend/data/library_training_data.jsonl
+Gaming/backend/data/*.sqlite*
 
 # ── Node / Frontend ──────────────────────────────────────────────────
 node_modules/

@@ -1649,10 +1649,12 @@ def handle_get_game_mode_status(payload: dict, pipeline, bridge, config) -> None
 
 
 def handle_clean_standby_memory(payload: dict, pipeline, bridge, config) -> None:
-    """Explicitly flushes standby working sets and releases memory."""
-    from system.optimizer import Optimizer
-    res = Optimizer.clean_standby_memory_explicit()
-    logger.info("Cleaned standby memory: %s MB freed", res.get("freed_mb", 0))
+    """Safely triggers memory compaction through the cooldown-gated Memory Engine."""
+    from services.runtime import get_services
+    engine = get_services(config).memory_engine
+    force = bool((payload or {}).get("force", False))
+    res = engine.request_safe_optimization(reason="manual_clean", force=force)
+    logger.info("Memory Engine safe optimization: %s MB freed (executed=%s)", res.get("freed_mb", 0), res.get("executed"))
     if bridge:
         bridge.update_state({
             "memory_clean_result": res,
@@ -1660,6 +1662,45 @@ def handle_clean_standby_memory(payload: dict, pipeline, bridge, config) -> None
             "mem_used_gb": res.get("used_gb"),
             "mem_total_gb": res.get("total_gb"),
         })
+
+
+def handle_get_memory_status(payload: dict, pipeline, bridge, config) -> None:
+    from services.runtime import get_services
+    status = get_services(config).memory_engine.get_memory_status()
+    if bridge:
+        bridge.update_state({"memory_status": status})
+
+
+def handle_get_memory_diagnostics(payload: dict, pipeline, bridge, config) -> None:
+    from services.runtime import get_services
+    top_n = int((payload or {}).get("top_n", 5))
+    diag = get_services(config).memory_engine.get_resource_diagnostics(top_n=top_n)
+    if bridge:
+        bridge.update_state({"memory_diagnostics": diag})
+
+
+def handle_get_memory_optimization_status(payload: dict, pipeline, bridge, config) -> None:
+    from services.runtime import get_services
+    opt_status = get_services(config).memory_engine.get_optimization_status()
+    if bridge:
+        bridge.update_state({"memory_optimization_status": opt_status})
+
+
+def handle_request_safe_memory_optimization(payload: dict, pipeline, bridge, config) -> None:
+    from services.runtime import get_services
+    reason = str((payload or {}).get("reason") or "api_request")
+    force = bool((payload or {}).get("force", False))
+    res = get_services(config).memory_engine.request_safe_optimization(reason=reason, force=force)
+    if bridge:
+        bridge.update_state({"memory_clean_result": res})
+
+
+def handle_get_memory_optimization_history(payload: dict, pipeline, bridge, config) -> None:
+    from services.runtime import get_services
+    limit = int((payload or {}).get("limit", 20))
+    history = get_services(config).memory_engine.get_optimization_history(limit=limit)
+    if bridge:
+        bridge.update_state({"memory_optimization_history": history})
 
 
 def handle_analyze_crash_logs(payload: dict, pipeline, bridge, config) -> None:
