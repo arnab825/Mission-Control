@@ -10,7 +10,31 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.2 (Latest) — Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API
+## 🌟 Version v4.2.3 (Latest) — Library AI, Account Security Isolation, Memory Engine & UI Fixes
+
+### 🛠️ Key Highlights
+1. **Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers**
+2. **Added Hugging Face LibraryAIClassifier, IGDB/SteamGridDB metadata enrichment, and 404-verified ArtworkResolver**
+3. **Enforced user-isolated Account Gateway, separated backend auth/security services, and Supabase RLS policies**
+4. **Added independent cooldown-gated Memory Engine with launcher/game awareness and diagnostics**
+5. **Fixed Wine & Proton Launcher modal z-index clipping and mobile/window responsiveness**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.2 — Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API
 
 ### 🛠️ Key Highlights
 1. **Implemented full Wine & Proton compatibility manager with runner discovery (GE-Proton, Proton Experimental, Proton 9, Wine-GE, System Wine), isolated WINEPREFIX sandboxes, DXVK/VKD3D-Proton flags, launch log diagnostics, and WineProtonModal UI**

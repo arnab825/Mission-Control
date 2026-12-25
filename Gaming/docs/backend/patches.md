@@ -2,6 +2,14 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-25 — v4.2.3: Library AI, Account Security Isolation, Memory Engine & UI Fixes
+
+- Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers
+- Added Hugging Face LibraryAIClassifier, IGDB/SteamGridDB metadata enrichment, and 404-verified ArtworkResolver
+- Enforced user-isolated Account Gateway, separated backend auth/security services, and Supabase RLS policies
+- Added independent cooldown-gated Memory Engine with launcher/game awareness and diagnostics
+- Fixed Wine & Proton Launcher modal z-index clipping and mobile/window responsiveness
+
 ### Patch: 2026-12-24 — v4.2.2: Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API
 
 - Implemented full Wine & Proton compatibility manager with runner discovery (GE-Proton, Proton Experimental, Proton 9, Wine-GE, System Wine), isolated WINEPREFIX sandboxes, DXVK/VKD3D-Proton flags, launch log diagnostics, and WineProtonModal UI

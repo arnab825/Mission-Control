@@ -1,8 +1,20 @@
 {
-  "version": "4.2.2",
-  "release_date": "2026-12-24",
+  "version": "4.2.3",
+  "release_date": "2026-12-25",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.2.3",
+      "date": "2026-12-25",
+      "title": "Library AI, Account Security Isolation, Memory Engine & UI Fixes",
+      "highlights": [
+        "Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers",
+        "Added Hugging Face LibraryAIClassifier, IGDB/SteamGridDB metadata enrichment, and 404-verified ArtworkResolver",
+        "Enforced user-isolated Account Gateway, separated backend auth/security services, and Supabase RLS policies",
+        "Added independent cooldown-gated Memory Engine with launcher/game awareness and diagnostics",
+        "Fixed Wine & Proton Launcher modal z-index clipping and mobile/window responsiveness"
+      ]
+    },
     {
       "version": "4.2.2",
       "date": "2026-12-24",
@@ -571,31 +583,6 @@
         "Responsive In-App Setup Wizard: Enhanced UpdateSetupModal with responsive viewport scaling, custom scrollbars, and comprehensive multi-stage deployment descriptions for install and rollback operations",
         "Branded Windows Setup Wizard: Customized NSIS installer with branded Welcome, License, Directory Selection, File Extraction, and Uninstaller dialogs detailing system requirements and data preservation",
         "Safety & State Preservation: Documented automated session token flushing, neural profile preservation in %APPDATA%\\MissionControl, and graceful backend process shutdown prior to binary updates"
-      ]
-    },
-    {
-      "version": "3.7.7",
-      "date": "2026-09-28",
-      "title": "Custom Cyberpunk Security Portal & Authentication Gateway Enhancements",
-      "highlights": [
-        "Custom Mission Control dark cyberpunk theme for Clerk Security Portal and UserButton",
-        "Removed development mode watermark badges and footers",
-        "Enhanced account switching and OAuth popup lifecycles",
-        "Modernized Clerk fallback redirect URLs",
-        "Resolved Aero Bridge WebSocket 1001 false-positive disconnect warnings",
-        "Hardened distributed node heartbeat network resilience"
-      ]
-    },
-    {
-      "version": "3.7.6",
-      "date": "2026-09-28",
-      "title": "Account Switching & Authentication Gateway Upgrades",
-      "highlights": [
-        "Seamless Account Linking: Added pre-flight token refresh and automated retries when connecting Discord or Google accounts",
-        "Eliminated Native Alert Dialogs: Replaced blocking OS message boxes with inline tactical HUD banners matching the app design system",
-        "Enhanced Session Reverification: Added one-click 'Sign Out & Re-authenticate' and 'Switch Account' action buttons when Clerk requires step-up verification",
-        "Fixed UI Lockup: Resolved issue where connecting buttons remained frozen in 'CONNECTING...' state during authentication failures",
-        "Settings Navigation Polish: Unified tactical command deck with illuminated module headers and responsive quick-switch controls"
       ]
     }
   ]
