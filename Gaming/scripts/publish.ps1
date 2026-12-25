@@ -207,18 +207,29 @@ $changesFormatted
             Get-Process -Name "7za" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Get-ChildItem -Path "$PSScriptRoot/../frontend/out/dist/*.tar*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
             Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/__msi-x64" -ErrorAction SilentlyContinue
+            Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp" -ErrorAction SilentlyContinue
+            Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked" -ErrorAction SilentlyContinue
 
             $token = if ($env:GH_TOKEN) { $env:GH_TOKEN } else { $env:GITHUB_TOKEN }
+            $publishFlag = if ($token) { "always" } else { "never" }
 
             if ($token) {
                 Write-Host "[PUBLISH] GH_TOKEN detected! Publishing $releaseTitle to GitHub Releases..." -ForegroundColor Cyan
-                npx electron-builder --win nsis msi zip --linux dir --publish always
-                python ../scripts/pack_tar_gz.py "$version"
             } else {
                 Write-Host "[BUILD] Compiling local Windows installers (NSIS, MSI, ZIP) and Linux packages in frontend/out/dist..." -ForegroundColor Yellow
-                npx electron-builder --win nsis msi zip --linux dir --publish never
-                python ../scripts/pack_tar_gz.py "$version"
             }
+
+            npx electron-builder --win nsis msi zip --linux dir --publish $publishFlag
+            if ($LASTEXITCODE -ne 0) {
+                Write-Warning "electron-builder failed (possible Windows Defender EPERM file lock). Retrying in 3s..."
+                Start-Sleep -Seconds 3
+                Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp" -ErrorAction SilentlyContinue
+                npx electron-builder --win nsis msi zip --linux dir --publish $publishFlag
+                if ($LASTEXITCODE -ne 0) {
+                    throw "electron-builder failed with exit code $LASTEXITCODE"
+                }
+            }
+            python ../scripts/pack_tar_gz.py "$version"
 
             # Build Debian package (.deb) and Universal Linux (.AppImage) directly
             try {
