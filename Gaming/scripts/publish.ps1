@@ -209,6 +209,8 @@ $changesFormatted
             Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/__msi-x64" -ErrorAction SilentlyContinue
             Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp" -ErrorAction SilentlyContinue
             Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked" -ErrorAction SilentlyContinue
+            # Strip deeply nested *.dist-info/licenses folders (e.g. torch/kineto/duktape >260 chars) that break WiX light.exe
+            Get-ChildItem -Path "$PSScriptRoot/../frontend/backend/MissionControlBackend/_internal/*.dist-info/licenses" -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
             $token = if ($env:GH_TOKEN) { $env:GH_TOKEN } else { $env:GITHUB_TOKEN }
             $publishFlag = if ($token) { "always" } else { "never" }
