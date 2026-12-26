@@ -2,6 +2,13 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-26 — v4.2.4: Stability Lab, Vision & Packaging Responsive UI Fixes
+
+- Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows
+- Replaced truncated 5-stage grid labels with full-text responsive wrapping pills
+- Removed empty right-side gap on Vision page by moving Gameplay Recording to full-width row and fixed Class Matrix tab wrapping
+- Excluded nested dist-info license trees in electron-builder and publish.ps1 to prevent WiX MAX_PATH MSI build errors
+
 ### Patch: 2026-12-25 — v4.2.3: Library AI, Account Security Isolation, Memory Engine & UI Fixes
 
 - Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers

@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.2.3 (Latest)** | **Library AI, Account Security Isolation, Memory Engine & UI Fixes** — Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers. |
+| **v4.2.4 (Latest)** | **Stability Lab, Vision & Packaging Responsive UI Fixes** — Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows. |
+| **v4.2.3** | **Library AI, Account Security Isolation, Memory Engine & UI Fixes** — Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers. |
 | **v4.2.2** | **Wine & Proton Launcher, Admin Benchmark Dashboard & Support Chat API** — Implemented Wine & Proton compatibility manager, isolated WINEPREFIX sandboxes, DXVK/VKD3D-Proton flags, launch log diagnostics, and WineProtonModal UI. |
 | **v4.2.1** | **Offline Library Access, Until Dawn Benchmark & Homepage Performance** — Added SafeClerkProvider and offline auth fallback so the app and game library work without internet. |
 | **v4.2.0** | **Epic Games Launcher Detection & Library Scanner Hardening** — Added HKCR protocol and %LOCALAPPDATA% discovery for Epic Games Launcher in _scan_epic and _scan_launchers_fallback. |
@@ -244,5 +245,5 @@ graph TD
 
 ---
 
-*Last Updated: 25/12/2026*
+*Last Updated: 26/12/2026*
 

@@ -10,7 +10,30 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.3 (Latest) — Library AI, Account Security Isolation, Memory Engine & UI Fixes
+## 🌟 Version v4.2.4 (Latest) — Stability Lab, Vision & Packaging Responsive UI Fixes
+
+### 🛠️ Key Highlights
+1. **Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows**
+2. **Replaced truncated 5-stage grid labels with full-text responsive wrapping pills**
+3. **Removed empty right-side gap on Vision page by moving Gameplay Recording to full-width row and fixed Class Matrix tab wrapping**
+4. **Excluded nested dist-info license trees in electron-builder and publish.ps1 to prevent WiX MAX_PATH MSI build errors**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.3 — Library AI, Account Security Isolation, Memory Engine & UI Fixes
 
 ### 🛠️ Key Highlights
 1. **Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers**

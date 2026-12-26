@@ -1,8 +1,19 @@
 {
-  "version": "4.2.3",
-  "release_date": "2026-12-25",
+  "version": "4.2.4",
+  "release_date": "2026-12-26",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.2.4",
+      "date": "2026-12-26",
+      "title": "Stability Lab, Vision & Packaging Responsive UI Fixes",
+      "highlights": [
+        "Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows",
+        "Replaced truncated 5-stage grid labels with full-text responsive wrapping pills",
+        "Removed empty right-side gap on Vision page by moving Gameplay Recording to full-width row and fixed Class Matrix tab wrapping",
+        "Excluded nested dist-info license trees in electron-builder and publish.ps1 to prevent WiX MAX_PATH MSI build errors"
+      ]
+    },
     {
       "version": "4.2.3",
       "date": "2026-12-25",
@@ -573,16 +584,6 @@
         "Documented automatic session flushing and %APPDATA% data preservation across upgrades",
         "Backfilled comprehensive release notes and patch history across documentation archives",
         "Included patchesfile.md into automated version synchronization workflow"
-      ]
-    },
-    {
-      "version": "3.7.8",
-      "date": "2026-09-29",
-      "title": "Responsive Setup Screen & Custom Windows Setup Wizard",
-      "highlights": [
-        "Responsive In-App Setup Wizard: Enhanced UpdateSetupModal with responsive viewport scaling, custom scrollbars, and comprehensive multi-stage deployment descriptions for install and rollback operations",
-        "Branded Windows Setup Wizard: Customized NSIS installer with branded Welcome, License, Directory Selection, File Extraction, and Uninstaller dialogs detailing system requirements and data preservation",
-        "Safety & State Preservation: Documented automated session token flushing, neural profile preservation in %APPDATA%\\MissionControl, and graceful backend process shutdown prior to binary updates"
       ]
     }
   ]
