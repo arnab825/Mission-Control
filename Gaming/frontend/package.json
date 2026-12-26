@@ -118,7 +118,11 @@
         "extraResources": [
             {
                 "from": "../backend/dist/MissionControlBackend",
-                "to": "MissionControlBackend"
+                "to": "MissionControlBackend",
+                "filter": [
+                    "**/*",
+                    "!**/*.dist-info/licenses/**"
+                ]
             },
             {
                 "from": "app-update.yml",
