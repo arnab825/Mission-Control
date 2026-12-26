@@ -1918,7 +1918,7 @@ async function createWindow() {
     backgroundColor: '#0d0f14',
     frame: false,
     alwaysOnTop: true,
-    show: true,
+    show: false, // Wait for ready-to-show so no blank black frame flashes before logo renders
     icon: getWindowIcon(),
     webPreferences: {
       nodeIntegration: false,
@@ -1929,17 +1929,15 @@ async function createWindow() {
     },
   });
 
-  if (VITE_DEV_SERVER_URL) {
-    splash.loadURL(VITE_DEV_SERVER_URL + 'splash.html').catch(() => {
-      splash?.loadFile(path.join(_dirname, 'splash.html')).catch((err) => {
-        console.error('[Electron] Failed to load local splash.html fallback:', err);
-      });
-    });
-  } else {
-    splash.loadFile(path.join(_dirname, 'splash.html')).catch((err) => {
-      console.error('[Electron] Failed to load local splash.html:', err);
-    });
-  }
+  splash.once('ready-to-show', () => {
+    if (splash && !splash.isDestroyed()) {
+      splash.show();
+    }
+  });
+
+  splash.loadFile(path.join(_dirname, 'splash.html')).catch((err) => {
+    console.error('[Electron] Failed to load local splash.html:', err);
+  });
 
   // Mica (backgroundMaterial) can silently fail on some GPU driver / Windows build
   // combinations and render as a solid black window. We only enable it when we are
