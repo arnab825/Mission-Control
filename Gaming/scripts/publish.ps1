@@ -221,15 +221,32 @@ $changesFormatted
                 Write-Host "[BUILD] Compiling local Windows installers (NSIS, MSI, ZIP) and Linux packages in frontend/out/dist..." -ForegroundColor Yellow
             }
 
-            npx electron-builder --win nsis msi zip --linux dir --publish $publishFlag
+            # 1. Build & publish Windows installers first (avoids Windows Defender EPERM lock on linux-unpacked.tmp blocking Win build)
+            npx electron-builder --win nsis msi zip --publish $publishFlag
             if ($LASTEXITCODE -ne 0) {
-                Write-Warning "electron-builder failed (possible Windows Defender EPERM file lock). Retrying in 3s..."
-                Start-Sleep -Seconds 3
-                Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp" -ErrorAction SilentlyContinue
-                npx electron-builder --win nsis msi zip --linux dir --publish $publishFlag
+                Write-Warning "Windows electron-builder failed. Retrying in 5s..."
+                Start-Sleep -Seconds 5
+                npx electron-builder --win nsis msi zip --publish $publishFlag
                 if ($LASTEXITCODE -ne 0) {
-                    throw "electron-builder failed with exit code $LASTEXITCODE"
+                    throw "Windows electron-builder failed with exit code $LASTEXITCODE"
                 }
+            }
+
+            # 2. Build Linux dir with Defender EPERM retry loop
+            $linuxBuilt = $false
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+                Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp" -ErrorAction SilentlyContinue
+                Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked" -ErrorAction SilentlyContinue
+                npx electron-builder --linux dir --publish never
+                if ($LASTEXITCODE -eq 0) {
+                    $linuxBuilt = $true
+                    break
+                }
+                Write-Warning "Linux dir build attempt $attempt failed (Windows Defender EPERM lock). Waiting 5s before retry..."
+                Start-Sleep -Seconds 5
+            }
+            if (-not $linuxBuilt) {
+                throw "Linux electron-builder failed after 3 attempts with exit code $LASTEXITCODE"
             }
             python ../scripts/pack_tar_gz.py "$version"
 
