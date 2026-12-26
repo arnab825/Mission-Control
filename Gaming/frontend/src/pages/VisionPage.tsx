@@ -1059,333 +1059,6 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
 
           </div>
 
-          {/* ── Gameplay Video Recording & Instant Replay Highlights ── */}
-          <div className="bg-white/[0.04] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-4 font-mono shadow-[0_0_15px_rgba(118,185,0,0.02)] min-w-0 shrink-0 overflow-hidden">
-            <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3.5 border-b border-white/5 pb-3.5 min-w-0">
-              <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <div className={`p-2.5 rounded-xl border shrink-0 transition-colors ${isRecording ? 'bg-red-500/15 border-red-500/40 text-red-400 shadow-[0_0_12px_rgba(239,68,68,0.25)]' : 'bg-neon-green/10 border-neon-green/30 text-neon-green'}`}>
-                  <Video className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xs font-black text-white uppercase tracking-wider">Gameplay Recording &amp; Replays</h3>
-                    {isRecording ? (
-                      <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-[9px] font-black uppercase tracking-wider animate-pulse">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                        REC {Math.floor(recordingDuration / 60).toString().padStart(2, '0')}:{Math.floor(recordingDuration % 60).toString().padStart(2, '0')}
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neon-green/10 border border-neon-green/20 text-neon-green text-[9px] font-black uppercase tracking-wider">
-                        <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse" />
-                        Buffer Active ({state?.recording_state?.buffer_seconds || 30}s)
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[10px] text-zinc-400 font-medium mt-0.5 truncate">
-                    Hardware-accelerated zero-lag background capture <span className="text-zinc-500">({state?.recording_state?.encoder || 'NVENC/MP4V'})</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Studio Action Suite: Primary Capture + Tools */}
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                {/* Hero Capture Button: Record / Stop */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isRecording) {
-                      sendCommand('stop_recording');
-                    } else {
-                      sendCommand('start_recording');
-                    }
-                  }}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 ${
-                    isRecording
-                      ? 'bg-red-500/20 hover:bg-red-500/30 border-red-500/50 text-red-300 shadow-[0_0_14px_rgba(239,68,68,0.3)] animate-pulse'
-                      : 'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-400 hover:text-red-300'
-                  }`}
-                >
-                  {isRecording ? (
-                    <>
-                      <Square className="w-3.5 h-3.5 fill-current" />
-                      Stop Recording
-                    </>
-                  ) : (
-                    <>
-                      <Disc className="w-3.5 h-3.5 text-red-400" />
-                      Record Gameplay
-                    </>
-                  )}
-                </button>
-
-                {/* Instant Replay Highlight: Clip 30s */}
-                <button
-                  type="button"
-                  disabled={isClipping}
-                  onClick={() => {
-                    setIsClipping(true);
-                    sendCommand('save_highlight', { duration: 30 });
-                    setTimeout(() => setIsClipping(false), 3000);
-                  }}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 hover:border-purple-500/50 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
-                  title="Save rolling 30-second shadow buffer to disk"
-                >
-                  <Scissors className="w-3.5 h-3.5 text-purple-400" />
-                  {isClipping ? 'Saving Clip…' : 'Clip Last 30s'}
-                </button>
-
-                <div className="hidden sm:block w-px h-5 bg-white/10 mx-0.5 shrink-0" />
-
-                {/* Capture Tools Group */}
-                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                  {/* Screenshot Button */}
-                  <button
-                    type="button"
-                    disabled={isCapturingScreenshot}
-                    onClick={handleTakeScreenshot}
-                    className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-neon-green/30 text-zinc-300 hover:text-neon-green rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
-                    title="Capture full-resolution gameplay screenshot"
-                  >
-                    <Camera className="w-3.5 h-3.5 text-neon-green" />
-                    <span>{isCapturingScreenshot ? 'Capturing…' : 'Screenshot'}</span>
-                  </button>
-
-                  {/* Benchmark Session Trigger */}
-                  <button
-                    type="button"
-                    onClick={handleToggleBenchmark}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 ${
-                      isBenchmarkRecording
-                        ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/40 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)] animate-pulse'
-                        : 'bg-white/5 hover:bg-white/10 border-white/10 text-zinc-300 hover:text-white'
-                    }`}
-                    title="Toggle active frametime and FPS benchmark logging"
-                  >
-                    <Gauge className="w-3.5 h-3.5 text-neon-yellow" />
-                    <span>{isBenchmarkRecording ? 'Stop Bench' : 'Benchmark'}</span>
-                  </button>
-
-                  {/* Benchmark Summary View */}
-                  {state?.benchmark_summary && (
-                    <button
-                      type="button"
-                      onClick={handleOpenBenchmarkModal}
-                      className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-neon-yellow/10 hover:bg-neon-yellow/20 border border-neon-yellow/30 text-neon-yellow rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0"
-                      title="View and export latest benchmark summary report"
-                    >
-                      <Layers className="w-3.5 h-3.5" />
-                      <span>Summary</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Highlight Saved notification toast */}
-            {state?.highlight_saved && (
-              <div className="flex items-center justify-between px-3 py-2 bg-purple-500/10 border border-purple-500/20 rounded-xl text-[10px] text-purple-300 font-mono">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle className="w-3.5 h-3.5 text-purple-400" />
-                  Highlight saved: {state.highlight_saved.file_name} ({state.highlight_saved.duration_secs}s)
-                </span>
-                <button
-                  type="button"
-                  onClick={() => sendCommand('open_recordings_folder')}
-                  className="text-white hover:underline text-[9px] uppercase font-bold cursor-pointer"
-                >
-                  View in Folder →
-                </button>
-              </div>
-            )}
-
-            {/* Latest Screenshot quick-view banner */}
-            {state?.latest_screenshot?.success && state.latest_screenshot.file_name && (
-              <div className="flex items-center justify-between px-3 py-2 bg-neon-green/10 border border-neon-green/20 rounded-xl text-[10px] text-neon-green font-mono">
-                <span className="flex items-center gap-1.5 truncate">
-                  <Camera className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Screenshot captured: {state.latest_screenshot.file_name}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleViewScreenshot(state.latest_screenshot!.file_name!)}
-                  className="text-white hover:underline text-[9px] uppercase font-bold cursor-pointer shrink-0 ml-2"
-                >
-                  View Screenshot →
-                </button>
-              </div>
-            )}
-
-            {/* Tabbed Media Drawer: Clips vs Screenshots */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between border-b border-white/5 pb-2 text-[10px] font-black uppercase tracking-widest px-1">
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setMediaTab('videos')}
-                    className={`pb-1 transition-all cursor-pointer ${
-                      mediaTab === 'videos'
-                        ? 'text-white border-b-2 border-neon-green font-bold'
-                        : 'text-zinc-500 hover:text-zinc-300'
-                    }`}
-                  >
-                    Video Clips ({recordingsList.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMediaTab('screenshots')}
-                    className={`pb-1 transition-all cursor-pointer ${
-                      mediaTab === 'screenshots'
-                        ? 'text-white border-b-2 border-neon-green font-bold'
-                        : 'text-zinc-500 hover:text-zinc-300'
-                    }`}
-                  >
-                    Screenshots ({screenshotsList.length})
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (mediaTab === 'videos') {
-                        sendCommand('open_recordings_folder');
-                      } else {
-                        sendCommand('open_screenshots_folder');
-                      }
-                    }}
-                    className="text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
-                    title="Open containing folder"
-                  >
-                    <FolderOpen className="w-3 h-3" />
-                    Open Folder
-                  </button>
-                  <span>·</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sendCommand('get_recordings');
-                      sendCommand('get_screenshots');
-                    }}
-                    className="hover:text-neon-green transition-colors cursor-pointer"
-                  >
-                    Refresh
-                  </button>
-                </div>
-              </div>
-
-              {mediaTab === 'videos' ? (
-                recordingsList.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center text-zinc-600 text-xs italic">
-                    No clips saved yet. Click "Record Gameplay" or "Clip Last 30s" during action!
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[180px] overflow-y-auto custom-scrollbar pr-1">
-                    {recordingsList.slice(0, 9).map((rec: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all flex items-center justify-between gap-2 min-w-0 group"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Film className={`w-3.5 h-3.5 shrink-0 ${rec.is_highlight ? 'text-purple-400' : 'text-neon-green'}`} />
-                          <div className="min-w-0">
-                            <div className="text-[10px] font-bold text-white truncate max-w-[130px] sm:max-w-[150px]" title={rec.file_name}>
-                              {rec.file_name}
-                            </div>
-                            <div className="text-[9px] text-zinc-500 flex items-center gap-2">
-                              <span>{rec.size_mb} MB</span>
-                              <span>·</span>
-                              <span>{rec.is_highlight ? 'Highlight' : 'Full Capture'}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => sendCommand('delete_recording', { filename: rec.file_name })}
-                          className="p-1.5 text-zinc-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
-                          title="Delete clip"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )
-              ) : (
-                screenshotsList.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center text-zinc-600 text-xs italic">
-                    No screenshots captured yet. Click "Screenshot" above to capture high-res frame!
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[180px] overflow-y-auto custom-scrollbar pr-1">
-                    {screenshotsList.slice(0, 24).map((shot: any, idx: number) => (
-                      <div
-                        key={shot.file_name || idx}
-                        className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-neon-green/30 transition-all flex items-center justify-between gap-2 min-w-0 group"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleViewScreenshot(shot.file_name)}
-                          className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
-                          title={`View ${shot.file_name}`}
-                        >
-                          {shot.preview ? (
-                            <img
-                              src={shot.preview}
-                              alt={shot.file_name}
-                              className="w-10 h-7 object-cover rounded-md border border-white/10 shrink-0 group-hover:border-neon-green/40 transition-colors"
-                            />
-                          ) : (
-                            <div className="w-10 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                              <Camera className="w-3.5 h-3.5 text-zinc-500" />
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <div className="text-[10px] font-bold text-white group-hover:text-neon-green transition-colors truncate max-w-[120px] sm:max-w-[140px]" title={shot.file_name}>
-                              {shot.file_name}
-                            </div>
-                            <div className="text-[9px] text-zinc-500 flex items-center gap-1.5">
-                              <span>{shot.size_kb} KB</span>
-                              <span>·</span>
-                              <span>{new Date(shot.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                            </div>
-                          </div>
-                        </button>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleViewScreenshot(shot.file_name)}
-                            className="p-1.5 text-zinc-500 hover:text-neon-green hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
-                            title="View screenshot"
-                            aria-label={`View ${shot.file_name}`}
-                          >
-                            <Eye className="w-3 h-3" />
-                          </button>
-                          {shot.preview && (
-                            <a
-                              href={shot.preview}
-                              download={shot.file_name}
-                              className="p-1.5 text-zinc-500 hover:text-cyan-400 hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
-                              title="Download / Export screenshot"
-                            >
-                              <Download className="w-3 h-3" />
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => sendCommand('delete_screenshot', { filename: shot.file_name })}
-                            className="p-1.5 text-zinc-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
-                            title="Delete screenshot"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )
-              )}
-            </div>
-          </div>
-
         </div>
 
         {/* Column 4: Side Panel Metrics & Radar */}
@@ -1404,12 +1077,12 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
           {/* Detections List & Class Filter Matrix */}
           <div className="bg-white/[0.04] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-3 font-mono shadow-[0_0_15px_rgba(118, 185, 0,0.02)] min-w-0">
             {/* Header Tabs */}
-            <div className="flex items-center justify-between border-b border-white/5 pb-2">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between flex-wrap gap-2 border-b border-white/5 pb-2.5">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setActiveSideTab('targets')}
-                  className={`text-[9px] font-black uppercase tracking-wider pb-1 transition-all cursor-pointer ${
+                  className={`text-[9.5px] font-black uppercase tracking-wider pb-1 transition-all cursor-pointer whitespace-nowrap ${
                     activeSideTab === 'targets'
                       ? 'text-white border-b-2 border-neon-green'
                       : 'text-zinc-500 hover:text-zinc-300'
@@ -1420,17 +1093,17 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
                 <button
                   type="button"
                   onClick={() => setActiveSideTab('classes')}
-                  className={`text-[9px] font-black uppercase tracking-wider pb-1 transition-all cursor-pointer flex items-center gap-1 ${
+                  className={`text-[9.5px] font-black uppercase tracking-wider pb-1 transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                     activeSideTab === 'classes'
                       ? 'text-white border-b-2 border-neon-green'
                       : 'text-zinc-500 hover:text-zinc-300'
                   }`}
                 >
-                  <Filter className="w-2.5 h-2.5" />
-                  Class Matrix
+                  <Filter className="w-2.5 h-2.5 shrink-0" />
+                  <span>Class Matrix</span>
                 </button>
               </div>
-              <span className="text-[8px] text-zinc-400 font-bold bg-white/5 border border-white/10 px-1.5 py-0.5 rounded">
+              <span className="text-[8.5px] text-zinc-400 font-bold bg-white/5 border border-white/10 px-2 py-0.5 rounded whitespace-nowrap shrink-0">
                 {activeSideTab === 'targets' ? `${filteredDetections.length} of ${detections.length}` : `${Object.values(enabledClasses).filter(Boolean).length} Active`}
               </span>
             </div>
@@ -1597,6 +1270,334 @@ const VisionPage: React.FC<VisionPageProps> = ({ state, sendCommand }) => {
         </div>
 
       </div>
+
+        {/* ── Gameplay Video Recording & Instant Replay Highlights ── */}
+        <div className="bg-white/[0.04] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-4 font-mono shadow-[0_0_15px_rgba(118,185,0,0.02)] min-w-0 shrink-0 overflow-hidden">
+          <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3.5 border-b border-white/5 pb-3.5 min-w-0">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className={`p-2.5 rounded-xl border shrink-0 transition-colors ${isRecording ? 'bg-red-500/15 border-red-500/40 text-red-400 shadow-[0_0_12px_rgba(239,68,68,0.25)]' : 'bg-neon-green/10 border-neon-green/30 text-neon-green'}`}>
+                <Video className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-xs font-black text-white uppercase tracking-wider">Gameplay Recording &amp; Replays</h3>
+                  {isRecording ? (
+                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-[9px] font-black uppercase tracking-wider animate-pulse">
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                      REC {Math.floor(recordingDuration / 60).toString().padStart(2, '0')}:{Math.floor(recordingDuration % 60).toString().padStart(2, '0')}
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neon-green/10 border border-neon-green/20 text-neon-green text-[9px] font-black uppercase tracking-wider">
+                      <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse" />
+                      Buffer Active ({state?.recording_state?.buffer_seconds || 30}s)
+                    </span>
+                  )}
+                </div>
+                <p className="text-[10px] text-zinc-400 font-medium mt-0.5 truncate">
+                  Hardware-accelerated zero-lag background capture <span className="text-zinc-500">({state?.recording_state?.encoder || 'NVENC/MP4V'})</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Studio Action Suite: Primary Capture + Tools */}
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              {/* Hero Capture Button: Record / Stop */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (isRecording) {
+                    sendCommand('stop_recording');
+                  } else {
+                    sendCommand('start_recording');
+                  }
+                }}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 ${
+                  isRecording
+                    ? 'bg-red-500/20 hover:bg-red-500/30 border-red-500/50 text-red-300 shadow-[0_0_14px_rgba(239,68,68,0.3)] animate-pulse'
+                    : 'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-400 hover:text-red-300'
+                }`}
+              >
+                {isRecording ? (
+                  <>
+                    <Square className="w-3.5 h-3.5 fill-current" />
+                    Stop Recording
+                  </>
+                ) : (
+                  <>
+                    <Disc className="w-3.5 h-3.5 text-red-400" />
+                    Record Gameplay
+                  </>
+                )}
+              </button>
+
+              {/* Instant Replay Highlight: Clip 30s */}
+              <button
+                type="button"
+                disabled={isClipping}
+                onClick={() => {
+                  setIsClipping(true);
+                  sendCommand('save_highlight', { duration: 30 });
+                  setTimeout(() => setIsClipping(false), 3000);
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 hover:border-purple-500/50 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+                title="Save rolling 30-second shadow buffer to disk"
+              >
+                <Scissors className="w-3.5 h-3.5 text-purple-400" />
+                {isClipping ? 'Saving Clip…' : 'Clip Last 30s'}
+              </button>
+
+              <div className="hidden sm:block w-px h-5 bg-white/10 mx-0.5 shrink-0" />
+
+              {/* Capture Tools Group */}
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                {/* Screenshot Button */}
+                <button
+                  type="button"
+                  disabled={isCapturingScreenshot}
+                  onClick={handleTakeScreenshot}
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-neon-green/30 text-zinc-300 hover:text-neon-green rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
+                  title="Capture full-resolution gameplay screenshot"
+                >
+                  <Camera className="w-3.5 h-3.5 text-neon-green" />
+                  <span>{isCapturingScreenshot ? 'Capturing…' : 'Screenshot'}</span>
+                </button>
+
+                {/* Benchmark Session Trigger */}
+                <button
+                  type="button"
+                  onClick={handleToggleBenchmark}
+                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 ${
+                    isBenchmarkRecording
+                      ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/40 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)] animate-pulse'
+                      : 'bg-white/5 hover:bg-white/10 border-white/10 text-zinc-300 hover:text-white'
+                  }`}
+                  title="Toggle active frametime and FPS benchmark logging"
+                >
+                  <Gauge className="w-3.5 h-3.5 text-neon-yellow" />
+                  <span>{isBenchmarkRecording ? 'Stop Bench' : 'Benchmark'}</span>
+                </button>
+
+                {/* Benchmark Summary View */}
+                {state?.benchmark_summary && (
+                  <button
+                    type="button"
+                    onClick={handleOpenBenchmarkModal}
+                    className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-neon-yellow/10 hover:bg-neon-yellow/20 border border-neon-yellow/30 text-neon-yellow rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0"
+                    title="View and export latest benchmark summary report"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Summary</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Highlight Saved notification toast */}
+          {state?.highlight_saved && (
+            <div className="flex items-center justify-between px-3 py-2 bg-purple-500/10 border border-purple-500/20 rounded-xl text-[10px] text-purple-300 font-mono">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle className="w-3.5 h-3.5 text-purple-400" />
+                Highlight saved: {state.highlight_saved.file_name} ({state.highlight_saved.duration_secs}s)
+              </span>
+              <button
+                type="button"
+                onClick={() => sendCommand('open_recordings_folder')}
+                className="text-white hover:underline text-[9px] uppercase font-bold cursor-pointer"
+              >
+                View in Folder →
+              </button>
+            </div>
+          )}
+
+          {/* Latest Screenshot quick-view banner */}
+          {state?.latest_screenshot?.success && state.latest_screenshot.file_name && (
+            <div className="flex items-center justify-between px-3 py-2 bg-neon-green/10 border border-neon-green/20 rounded-xl text-[10px] text-neon-green font-mono">
+              <span className="flex items-center gap-1.5 truncate">
+                <Camera className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Screenshot captured: {state.latest_screenshot.file_name}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleViewScreenshot(state.latest_screenshot!.file_name!)}
+                className="text-white hover:underline text-[9px] uppercase font-bold cursor-pointer shrink-0 ml-2"
+              >
+                View Screenshot →
+              </button>
+            </div>
+          )}
+
+          {/* Tabbed Media Drawer: Clips vs Screenshots */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between border-b border-white/5 pb-2 text-[10px] font-black uppercase tracking-widest px-1">
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setMediaTab('videos')}
+                  className={`pb-1 transition-all cursor-pointer ${
+                    mediaTab === 'videos'
+                      ? 'text-white border-b-2 border-neon-green font-bold'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  Video Clips ({recordingsList.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMediaTab('screenshots')}
+                  className={`pb-1 transition-all cursor-pointer ${
+                    mediaTab === 'screenshots'
+                      ? 'text-white border-b-2 border-neon-green font-bold'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  Screenshots ({screenshotsList.length})
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (mediaTab === 'videos') {
+                      sendCommand('open_recordings_folder');
+                    } else {
+                      sendCommand('open_screenshots_folder');
+                    }
+                  }}
+                  className="text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                  title="Open containing folder"
+                >
+                  <FolderOpen className="w-3 h-3" />
+                  Open Folder
+                </button>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sendCommand('get_recordings');
+                    sendCommand('get_screenshots');
+                  }}
+                  className="hover:text-neon-green transition-colors cursor-pointer"
+                >
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+            {mediaTab === 'videos' ? (
+              recordingsList.length === 0 ? (
+                <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center text-zinc-600 text-xs italic">
+                  No clips saved yet. Click "Record Gameplay" or "Clip Last 30s" during action!
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[180px] overflow-y-auto custom-scrollbar pr-1">
+                  {recordingsList.slice(0, 9).map((rec: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-all flex items-center justify-between gap-2 min-w-0 group"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Film className={`w-3.5 h-3.5 shrink-0 ${rec.is_highlight ? 'text-purple-400' : 'text-neon-green'}`} />
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold text-white truncate max-w-[130px] sm:max-w-[150px]" title={rec.file_name}>
+                            {rec.file_name}
+                          </div>
+                          <div className="text-[9px] text-zinc-500 flex items-center gap-2">
+                            <span>{rec.size_mb} MB</span>
+                            <span>·</span>
+                            <span>{rec.is_highlight ? 'Highlight' : 'Full Capture'}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => sendCommand('delete_recording', { filename: rec.file_name })}
+                        className="p-1.5 text-zinc-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                        title="Delete clip"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : (
+              screenshotsList.length === 0 ? (
+                <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center text-zinc-600 text-xs italic">
+                  No screenshots captured yet. Click "Screenshot" above to capture high-res frame!
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[180px] overflow-y-auto custom-scrollbar pr-1">
+                  {screenshotsList.slice(0, 24).map((shot: any, idx: number) => (
+                    <div
+                      key={shot.file_name || idx}
+                      className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-neon-green/30 transition-all flex items-center justify-between gap-2 min-w-0 group"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleViewScreenshot(shot.file_name)}
+                        className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                        title={`View ${shot.file_name}`}
+                      >
+                        {shot.preview ? (
+                          <img
+                            src={shot.preview}
+                            alt={shot.file_name}
+                            className="w-10 h-7 object-cover rounded-md border border-white/10 shrink-0 group-hover:border-neon-green/40 transition-colors"
+                          />
+                        ) : (
+                          <div className="w-10 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                            <Camera className="w-3.5 h-3.5 text-zinc-500" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold text-white group-hover:text-neon-green transition-colors truncate max-w-[120px] sm:max-w-[140px]" title={shot.file_name}>
+                            {shot.file_name}
+                          </div>
+                          <div className="text-[9px] text-zinc-500 flex items-center gap-1.5">
+                            <span>{shot.size_kb} KB</span>
+                            <span>·</span>
+                            <span>{new Date(shot.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          </div>
+                        </div>
+                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleViewScreenshot(shot.file_name)}
+                          className="p-1.5 text-zinc-500 hover:text-neon-green hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                          title="View screenshot"
+                          aria-label={`View ${shot.file_name}`}
+                        >
+                          <Eye className="w-3 h-3" />
+                        </button>
+                        {shot.preview && (
+                          <a
+                            href={shot.preview}
+                            download={shot.file_name}
+                            className="p-1.5 text-zinc-500 hover:text-cyan-400 hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                            title="Download / Export screenshot"
+                          >
+                            <Download className="w-3 h-3" />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => sendCommand('delete_screenshot', { filename: shot.file_name })}
+                          className="p-1.5 text-zinc-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title="Delete screenshot"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+
 
       {/* Model Setup Checks */}
       <div className="bg-white/[0.04] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_0_15px_rgba(118, 185, 0,0.02)] min-w-0">
