@@ -10,7 +10,28 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.4 (Latest) — Stability Lab, Vision & Packaging Responsive UI Fixes
+## 🌟 Version v4.2.5 (Latest) — Universal Multi-Game Collection HUD Resolution
+
+### 🛠️ Key Highlights
+1. **Resolved active game titles for multi-game collections (e.g. Uncharted: Legacy of Thieves Collection, Mass Effect Legendary Edition, BioShock Collection, GTA Trilogy, Crysis Remastered Trilogy, and more)**
+2. **Added universal dynamic fallback using live window title and PE FileDescription/ProductName metadata**
+3. **Deduplicated PE metadata extraction between ProcessWatcher and GameScanner**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A[Developer Push / Publish Pipeline] --> B[Version Stamping & AI Changelog Enforcer]
+    B --> C[Mission Control System Core]
+    C --> D[Website Documentation & Real-Time Sync]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.4 — Stability Lab, Vision & Packaging Responsive UI Fixes
 
 ### 🛠️ Key Highlights
 1. **Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows**

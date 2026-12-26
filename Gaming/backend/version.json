@@ -1,8 +1,18 @@
 {
-  "version": "4.2.4",
+  "version": "4.2.5",
   "release_date": "2026-12-26",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.2.5",
+      "date": "2026-12-26",
+      "title": "Universal Multi-Game Collection HUD Resolution",
+      "highlights": [
+        "Resolved active game titles for multi-game collections (e.g. Uncharted: Legacy of Thieves Collection, Mass Effect Legendary Edition, BioShock Collection, GTA Trilogy, Crysis Remastered Trilogy, and more)",
+        "Added universal dynamic fallback using live window title and PE FileDescription/ProductName metadata",
+        "Deduplicated PE metadata extraction between ProcessWatcher and GameScanner"
+      ]
+    },
     {
       "version": "4.2.4",
       "date": "2026-12-26",
@@ -572,18 +582,6 @@
         "Integrate AgentCommandProcessor into typed chat streaming pipeline",
         "Add strict Pydantic schemas for agent mode, personality, and retry commands",
         "Synchronize real-time optimization status and cooling profile to Electron bridge"
-      ]
-    },
-    {
-      "version": "3.7.9",
-      "date": "2026-09-30",
-      "title": "Comprehensive Setup Wizard Enhancements & Complete Release History",
-      "highlights": [
-        "Enriched In-App Setup Wizard with multi-stage deployment descriptions for installation and rollback",
-        "Branded Windows NSIS installer with complete EULA, Directory, and File Extraction directives",
-        "Documented automatic session flushing and %APPDATA% data preservation across upgrades",
-        "Backfilled comprehensive release notes and patch history across documentation archives",
-        "Included patchesfile.md into automated version synchronization workflow"
       ]
     }
   ]

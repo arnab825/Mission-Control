@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-26 — v4.2.5: Universal Multi-Game Collection HUD Resolution
+
+- Resolved active game titles for multi-game collections (e.g. Uncharted: Legacy of Thieves Collection, Mass Effect Legendary Edition, BioShock Collection, GTA Trilogy, Crysis Remastered Trilogy, and more)
+- Added universal dynamic fallback using live window title and PE FileDescription/ProductName metadata
+- Deduplicated PE metadata extraction between ProcessWatcher and GameScanner
+
 ### Patch: 2026-12-26 — v4.2.4: Stability Lab, Vision & Packaging Responsive UI Fixes
 
 - Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows
