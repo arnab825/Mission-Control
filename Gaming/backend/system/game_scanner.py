@@ -362,38 +362,11 @@ class GameScanner:
         """Extract official game title dynamically from Windows executable PE resource metadata.
         Works universally for 100,000+ titles without needing any hardcoded lists.
         """
-        if not exe_path or not os.path.exists(exe_path):
-            return None
         try:
-            import ctypes
-            from ctypes import wintypes
-
-            version_dll = ctypes.windll.version
-            size = version_dll.GetFileVersionInfoSizeW(str(exe_path), None)
-            if not size:
-                return None
-
-            res = ctypes.create_string_buffer(size)
-            if not version_dll.GetFileVersionInfoW(str(exe_path), 0, size, res):
-                return None
-
-            # Look up translation table or common English language code
-            translations = ["\\StringFileInfo\\040904b0\\", "\\StringFileInfo\\000004b0\\", "\\StringFileInfo\\040904e4\\"]
-            for trans in translations:
-                for prop in ["FileDescription", "ProductName"]:
-                    sub_block = f"{trans}{prop}"
-                    ptr = wintypes.LPVOID()
-                    val_len = wintypes.UINT()
-                    if version_dll.VerQueryValueW(res, sub_block, ctypes.byref(ptr), ctypes.byref(val_len)) and val_len.value > 1:
-                        val = ctypes.wstring_at(ptr)
-                        if val and val.strip():
-                            clean = val.strip()
-                            # Ensure it's not a generic engine wrapper string
-                            if clean.lower() not in ["game", "launcher", "application", "setup", "bootstrapper", "win64"]:
-                                return clean
-        except Exception:
-            pass
-        return None
+            from system.process_watcher import get_exe_product_name
+        except ImportError:
+            from .process_watcher import get_exe_product_name
+        return get_exe_product_name(exe_path)
 
     def _resolve_game_root(self, path: Path) -> Path:
         """

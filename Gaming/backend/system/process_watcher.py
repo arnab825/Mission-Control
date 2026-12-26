@@ -3,6 +3,7 @@ Process Watcher - Monitors running processes for game detection.
 Auto-starts pipeline when game detected, auto-stops when game exits.
 """
 import os
+import re
 import psutil
 import threading
 import time
@@ -13,6 +14,169 @@ from typing import Optional, Callable, Dict, Any, List
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+# Maps individual game executables inside multi-game collections to their specific title
+# when the executable name, window title, or PE metadata alone is ambiguous (e.g. u4.exe, tll.exe).
+COLLECTION_EXE_TITLE_MAP: Dict[str, str] = {
+    # Uncharted: Legacy of Thieves Collection
+    "u4.exe": "Uncharted 4: A Thief's End",
+    "u4-l.exe": "Uncharted 4: A Thief's End",
+    "tll.exe": "Uncharted: The Lost Legacy",
+    "tll-l.exe": "Uncharted: The Lost Legacy",
+    # Mass Effect Legendary Edition
+    "masseffect1.exe": "Mass Effect",
+    "masseffect2.exe": "Mass Effect 2",
+    "masseffect3.exe": "Mass Effect 3",
+    # Grand Theft Auto: The Trilogy - The Definitive Edition
+    "libertycity.exe": "Grand Theft Auto III - The Definitive Edition",
+    "vicecity.exe": "Grand Theft Auto: Vice City - The Definitive Edition",
+    "sanandreas.exe": "Grand Theft Auto: San Andreas - The Definitive Edition",
+    # BioShock: The Collection
+    "bioshockhd.exe": "BioShock Remastered",
+    "bioshock2hd.exe": "BioShock 2 Remastered",
+    "bioshockinfinite.exe": "BioShock Infinite",
+    # Ninja Gaiden: Master Collection
+    "ninja gaiden sigma.exe": "Ninja Gaiden Sigma",
+    "ninja gaiden sigma2.exe": "Ninja Gaiden Sigma 2",
+    "ninja gaiden 3re.exe": "Ninja Gaiden 3: Razor's Edge",
+    # Nioh Collection
+    "nioh.exe": "Nioh",
+    "nioh2.exe": "Nioh 2",
+    # Metal Gear Solid: Master Collection
+    "metal gear.exe": "Metal Gear & Metal Gear 2: Solid Snake",
+    "metal gear solid.exe": "Metal Gear Solid",
+    "metal gear solid 2.exe": "Metal Gear Solid 2: Sons of Liberty",
+    "metal gear solid 3.exe": "Metal Gear Solid 3: Snake Eater",
+    # Borderlands: The Handsome Collection
+    "borderlands2.exe": "Borderlands 2",
+    "borderlandspresequel.exe": "Borderlands: The Pre-Sequel",
+    # Crysis Remastered Trilogy
+    "crysisremastered.exe": "Crysis Remastered",
+    "crysis2remastered.exe": "Crysis 2 Remastered",
+    "crysis3remastered.exe": "Crysis 3 Remastered",
+    # Metro Redux / Saga
+    "metro2033.exe": "Metro 2033 Redux",
+    "metroll.exe": "Metro: Last Light Redux",
+    # Batman: Arkham Collection
+    "shippingpc-bmgame.exe": "Batman: Arkham Asylum",
+    "batmanac.exe": "Batman: Arkham City",
+    "batmanak.exe": "Batman: Arkham Knight",
+}
+
+_COLLECTION_TITLE_PATTERN = re.compile(
+    r"(\b(collection|trilogy|anthology|bundle|saga|quadrilogy|duology|"
+    r"legendary edition|master chief|handsome collection|master collection|"
+    r"hd remix|1\.5\s*\+\s*2\.5|legacy of thieves)\b|"
+    r"\b(?:I|II|III|IV|V|[1-9])\s*[-–/&+]\s*(?:I|II|III|IV|V|[1-9])\b)",
+    re.IGNORECASE,
+)
+
+_GENERIC_PE_OR_WINDOW_NAMES = {
+    "game", "launcher", "application", "setup", "bootstrapper", "win64",
+    "unreal engine", "unrealengine", "unrealwindow", "unity", "unityplayer",
+    "unitywndclass", "bootstrap packaged game", "bootstrappackagedgame",
+}
+
+
+def _normalize_title_cmp(text: str) -> str:
+    """Normalize a game title for loose equality comparison (strips ™/® and punctuation)."""
+    cleaned = re.sub(r"[™®©]", "", text or "")
+    return re.sub(r"[^a-z0-9]+", " ", cleaned.lower()).strip()
+
+
+def is_collection_title(title: Optional[str]) -> bool:
+    """Return True if a title appears to be a multi-game collection or bundle."""
+    return bool(title and _COLLECTION_TITLE_PATTERN.search(title))
+
+
+def get_exe_product_name(exe_path: Optional[str]) -> Optional[str]:
+    """Extract official game title dynamically from Windows executable PE resource metadata."""
+    if not exe_path or not os.path.exists(exe_path):
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        version_dll = ctypes.windll.version
+        size = version_dll.GetFileVersionInfoSizeW(str(exe_path), None)
+        if not size:
+            return None
+
+        res = ctypes.create_string_buffer(size)
+        if not version_dll.GetFileVersionInfoW(str(exe_path), 0, size, res):
+            return None
+
+        translations = [
+            "\\StringFileInfo\\040904b0\\",
+            "\\StringFileInfo\\000004b0\\",
+            "\\StringFileInfo\\040904e4\\",
+        ]
+        for trans in translations:
+            for prop in ("FileDescription", "ProductName"):
+                sub_block = f"{trans}{prop}"
+                ptr = wintypes.LPVOID()
+                val_len = wintypes.UINT()
+                if (
+                    version_dll.VerQueryValueW(res, sub_block, ctypes.byref(ptr), ctypes.byref(val_len))
+                    and val_len.value > 1
+                ):
+                    val = ctypes.wstring_at(ptr)
+                    if val and val.strip():
+                        clean = val.strip()
+                        if clean.lower() not in _GENERIC_PE_OR_WINDOW_NAMES:
+                            return clean
+    except Exception:
+        pass
+    return None
+
+
+def _is_specific_subgame_title(candidate: Optional[str], collection_name: str) -> bool:
+    """Return True if candidate is a valid, non-generic title distinct from the collection name."""
+    if not candidate:
+        return False
+    clean = candidate.strip()
+    if not clean or clean.lower() in _GENERIC_PE_OR_WINDOW_NAMES:
+        return False
+    if is_collection_title(clean):
+        return False
+    return _normalize_title_cmp(clean) != _normalize_title_cmp(collection_name)
+
+
+def resolve_collection_game_name(
+    exe_name: Optional[str],
+    fallback_name: str = "",
+    exe_path: Optional[str] = None,
+    hwnd: Optional[int] = None,
+    window_title: Optional[str] = None,
+) -> str:
+    """Resolve the active game title when a multi-game collection executable is running.
+
+    Resolution order:
+      1. Explicit exe-to-title map for known collections with cryptic exe names (e.g. u4.exe, tll.exe).
+      2. If fallback_name is a collection/bundle, check the live window title, then PE metadata
+         (FileDescription / ProductName) of the running executable.
+      3. Fall back to fallback_name.
+    """
+    if exe_name:
+        normalized = Path(exe_name).name.lower()
+        if normalized in COLLECTION_EXE_TITLE_MAP:
+            return COLLECTION_EXE_TITLE_MAP[normalized]
+
+    if is_collection_title(fallback_name):
+        live_title = window_title
+        if not live_title and hwnd:
+            try:
+                live_title = win32gui.GetWindowText(hwnd)
+            except Exception:
+                live_title = None
+        if _is_specific_subgame_title(live_title, fallback_name):
+            return live_title.strip()
+
+        pe_name = get_exe_product_name(exe_path)
+        if _is_specific_subgame_title(pe_name, fallback_name):
+            return pe_name.strip()
+
+    return fallback_name
 
 
 class ProcessWatcher:
@@ -347,7 +511,12 @@ class ProcessWatcher:
                                 
                         return {
                             **game,
-                            "name": game.get("name", "Unknown Game"),
+                            "name": resolve_collection_game_name(
+                                exe_name,
+                                game.get("name", "Unknown Game"),
+                                exe_path=exe_path,
+                                hwnd=hwnd,
+                            ),
                             "exe_path": exe_path,
                             "exe_name": exe_name,
                             "pid": pid,
@@ -376,7 +545,12 @@ class ProcessWatcher:
                                         
                                 return {
                                     **game,
-                                    "name": game.get("name", "Unknown Game"),
+                                    "name": resolve_collection_game_name(
+                                        pname,
+                                        game.get("name", "Unknown Game"),
+                                        exe_path=proc_exe,
+                                        hwnd=hwnd,
+                                    ),
                                     "exe_path": proc_exe,
                                     "exe_name": pname,
                                     "pid": pid,
@@ -413,9 +587,15 @@ class ProcessWatcher:
                                 break
                     
                     if matched_in_registry:
+                        fallback_name = matched_in_registry.get("name", exe_name.replace(".exe", "").title())
                         return {
                             **matched_in_registry,
-                            "name": matched_in_registry.get("name", exe_name.replace(".exe", "").title()),
+                            "name": resolve_collection_game_name(
+                                exe_name,
+                                fallback_name,
+                                exe_path=matched_in_registry.get("exe_path"),
+                                hwnd=hwnd,
+                            ),
                             "exe_name": exe_name,
                             "pid": pid,
                             "hwnd": hwnd,
@@ -426,7 +606,11 @@ class ProcessWatcher:
                     # 2. Strict heuristic fallback: must be foreground window and > 1000MB VRAM
                     if gp["memory_mb"] >= 1000 and hwnd and fg_hwnd and hwnd == fg_hwnd:
                         return {
-                            "name": exe_name.replace(".exe", "").title(),
+                            "name": resolve_collection_game_name(
+                                exe_name,
+                                exe_name.replace(".exe", "").title(),
+                                hwnd=hwnd,
+                            ),
                             "exe_name": exe_name,
                             "pid": pid,
                             "hwnd": hwnd,
@@ -512,9 +696,16 @@ class ProcessWatcher:
                                     
                                 if is_game:
                                     pid = fg_pid
+                                    proc_exe_path = proc.exe()
                                     return {
-                                        "name": fg_title,
-                                        "exe_path": proc.exe(),
+                                        "name": resolve_collection_game_name(
+                                            exe_name,
+                                            fg_title,
+                                            exe_path=proc_exe_path,
+                                            hwnd=fg_hwnd,
+                                            window_title=fg_title,
+                                        ),
+                                        "exe_path": proc_exe_path,
                                         "exe_name": exe_name,
                                         "pid": pid,
                                         "hwnd": self._get_hwnd_for_pid(pid),

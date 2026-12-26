@@ -1529,24 +1529,35 @@ class GamingAssistantPipeline:
                 exe_match = bool(active_proc_name and g_exe and active_proc_name == g_exe)
 
                 if title_match or exe_match:
-                    if "id" not in g:
-                        g["id"] = g_name.lower().replace(" ", "-")
+                    from system.process_watcher import resolve_collection_game_name
+                    resolved_name = resolve_collection_game_name(
+                        active_proc_name or g_exe,
+                        g_name,
+                        exe_path=g.get("exe_path"),
+                        window_title=active_title,
+                    )
+                    game_entry = dict(g)
+                    game_entry["name"] = resolved_name
+                    if "id" not in game_entry:
+                        game_entry["id"] = resolved_name.lower().replace(" ", "-")
                     
                     if sys.platform == "win32" and getattr(self, "_last_fg_pid", None):
-                        g["pid"] = self._last_fg_pid
+                        game_entry["pid"] = self._last_fg_pid
                         
                     with self._state_lock:
-                        self._game_state["game_info"] = g
+                        self._game_state["game_info"] = game_entry
                     return True, True, active_title
 
         # 4.6 Fallback to dynamic game registry title matching
         if not is_running:
             try:
                 from ai_brain.game_knowledge import get_knowledge_base
+                from system.process_watcher import resolve_collection_game_name
                 _kb = get_knowledge_base()
                 _detected_key = _kb.identify_game(active_title, config=self.config)
                 if _detected_key:
-                    g = {"name": active_title, "id": active_title.lower().replace(" ", "-")}
+                    resolved_title = resolve_collection_game_name(active_proc_name, active_title)
+                    g = {"name": resolved_title, "id": resolved_title.lower().replace(" ", "-")}
                     if sys.platform == "win32" and getattr(self, "_last_fg_pid", None):
                         g["pid"] = self._last_fg_pid
                     with self._state_lock:
@@ -1555,7 +1566,7 @@ class GamingAssistantPipeline:
                     try:
                         if self._config_watcher:
                             self._config_watcher.watch_game(
-                                game_name=active_title,
+                                game_name=resolved_title,
                                 game_key=_detected_key,
                             )
                     except Exception:

@@ -5,7 +5,7 @@ from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from system.process_watcher import ProcessWatcher
+from system.process_watcher import ProcessWatcher, resolve_collection_game_name
 
 class TestProcessWatcher(unittest.TestCase):
     def setUp(self):
@@ -154,6 +154,96 @@ class TestProcessWatcher(unittest.TestCase):
         
         watcher.stop()
         self.assertFalse(watcher._running)
+
+    def test_resolve_collection_game_name(self):
+        self.assertEqual(
+            resolve_collection_game_name("u4.exe", "UNCHARTED: Legacy of Thieves Collection"),
+            "Uncharted 4: A Thief's End",
+        )
+        self.assertEqual(
+            resolve_collection_game_name("C:\\Games\\Uncharted\\u4-l.exe", "UNCHARTED: Legacy of Thieves Collection"),
+            "Uncharted 4: A Thief's End",
+        )
+        self.assertEqual(
+            resolve_collection_game_name("tll.exe", "UNCHARTED: Legacy of Thieves Collection"),
+            "Uncharted: The Lost Legacy",
+        )
+        self.assertEqual(
+            resolve_collection_game_name("tll-l.exe", "UNCHARTED: Legacy of Thieves Collection"),
+            "Uncharted: The Lost Legacy",
+        )
+        self.assertEqual(
+            resolve_collection_game_name("eldenring.exe", "Elden Ring"),
+            "Elden Ring",
+        )
+
+    def test_resolve_collection_universal_window_and_pe_fallback(self):
+        # Unknown collection should resolve via live window title when distinct from bundle name
+        with patch("win32gui.GetWindowText", return_value="Tomb Raider II Remastered"):
+            self.assertEqual(
+                resolve_collection_game_name(
+                    "tomb123.exe",
+                    "Tomb Raider I-III Remastered",
+                    hwnd=999,
+                ),
+                "Tomb Raider II Remastered",
+            )
+
+        # Generic window title is ignored and falls back to PE ProductName/FileDescription
+        with patch("win32gui.GetWindowText", return_value="UnrealWindow"), patch(
+            "system.process_watcher.get_exe_product_name",
+            return_value="Spyro 2: Ripto's Rage!",
+        ):
+            self.assertEqual(
+                resolve_collection_game_name(
+                    "Spyro-Win64-Shipping.exe",
+                    "Spyro Reignited Trilogy",
+                    exe_path="C:\\Games\\Spyro\\Spyro-Win64-Shipping.exe",
+                    hwnd=999,
+                ),
+                "Spyro 2: Ripto's Rage!",
+            )
+
+        # Non-collection games must keep their registry name even if window title differs
+        with patch("win32gui.GetWindowText", return_value="ELDEN RING™"):
+            self.assertEqual(
+                resolve_collection_game_name("eldenring.exe", "Elden Ring", hwnd=999),
+                "Elden Ring",
+            )
+
+    @patch("psutil.process_iter")
+    def test_detect_uncharted_collection_resolves_actual_game(self, mock_iter):
+        uncharted_registry = [
+            {
+                "name": "UNCHARTED: Legacy of Thieves Collection",
+                "exe_path": "C:\\Games\\UNCHARTED Legacy of Thieves Collection\\u4.exe",
+                "install_path": "C:\\Games\\UNCHARTED Legacy of Thieves Collection",
+            }
+        ]
+
+        # Case 1: u4.exe running -> Uncharted 4: A Thief's End (registry match)
+        proc_u4 = MagicMock()
+        proc_u4.info = {"name": "u4.exe"}
+        proc_u4.pid = 7001
+        mock_iter.return_value = [proc_u4]
+
+        watcher = ProcessWatcher(game_registry=uncharted_registry)
+        game_info = watcher._detect_running_game()
+        self.assertIsNotNone(game_info)
+        self.assertEqual(game_info["name"], "Uncharted 4: A Thief's End")
+        self.assertEqual(game_info["source"], "registry")
+
+        # Case 2: tll.exe running -> Uncharted: The Lost Legacy (registry_path match)
+        proc_tll = MagicMock()
+        proc_tll.info = {"name": "tll.exe"}
+        proc_tll.exe.return_value = "C:\\Games\\UNCHARTED Legacy of Thieves Collection\\tll.exe"
+        proc_tll.pid = 7002
+        mock_iter.return_value = [proc_tll]
+
+        game_info = watcher._detect_running_game()
+        self.assertIsNotNone(game_info)
+        self.assertEqual(game_info["name"], "Uncharted: The Lost Legacy")
+        self.assertEqual(game_info["source"], "registry_path")
 
 if __name__ == "__main__":
     unittest.main()
