@@ -130,7 +130,7 @@ const BenchmarkSchema = new Schema<IBenchmark>(
       {
         src: { type: String, required: true },
         title: { type: String, required: true },
-        desc: { type: String, required: true },
+        desc: { type: String, default: "" },
       },
     ],
 

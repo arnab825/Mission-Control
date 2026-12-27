@@ -95,8 +95,12 @@ export async function PUT(
       { returnDocument: "after", upsert: true }
     ).lean();
 
-    revalidatePath("/games-tested");
-    revalidatePath("/");
+    try {
+      revalidatePath("/games-tested");
+      revalidatePath("/");
+    } catch {
+      // Cache revalidation should not fail a successful DB update
+    }
 
     return NextResponse.json({
       benchmark: {
@@ -153,8 +157,12 @@ export async function DELETE(
       return NextResponse.json({ error: "Benchmark not found." }, { status: 404 });
     }
 
-    revalidatePath("/games-tested");
-    revalidatePath("/");
+    try {
+      revalidatePath("/games-tested");
+      revalidatePath("/");
+    } catch {
+      // Cache revalidation should not fail a successful DB update
+    }
 
     return NextResponse.json({ success: true, deleted: true, id: slug });
   } catch (error) {
