@@ -34,6 +34,56 @@ const TABS: Array<{ id: EditorTab; label: string; icon: typeof FileText }> = [
   { id: "features", label: "Features", icon: Sliders },
 ];
 
+const MAX_IMAGE_WIDTH = 1920;
+const WEBP_QUALITY = 0.82;
+
+/**
+ * Downscale oversized raster images (PNG/JPEG/WebP) to <=1920px wide WebP
+ * client-side so uploads and MongoDB saves are fast. Skips GIFs and videos.
+ */
+async function compressImageForUpload(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/gif") {
+    return file;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = bitmap.width > MAX_IMAGE_WIDTH ? MAX_IMAGE_WIDTH / bitmap.width : 1;
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", WEBP_QUALITY)
+    );
+    if (!blob || blob.size >= file.size) {
+      return file;
+    }
+    const stem = file.name.replace(/\.[^/.]+$/, "") || "screenshot";
+    return new File([blob], `${stem}.webp`, { type: "image/webp" });
+  } catch {
+    return file;
+  }
+}
+
+function titleFromFilename(filename: string, fallback: string): string {
+  return (
+    filename
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[_-]+/g, " ")
+      .trim() || fallback
+  );
+}
+
 export default function BenchmarkEditorModal({
   initial,
   isNew,
@@ -50,6 +100,7 @@ export default function BenchmarkEditorModal({
   const [error, setError] = useState<string>("");
   const [notice, setNotice] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const batchFileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingUploadTargetRef = useRef<{
     type: "coverImage" | "gameplayGif" | "screenshot";
     index?: number;
@@ -61,6 +112,18 @@ export default function BenchmarkEditorModal({
       name,
       id: isNew && !slugLocked ? slugifyGameName(name) : prev.id,
     }));
+  };
+
+  const uploadSingleMedia = async (rawFile: File): Promise<{ url: string; name: string }> => {
+    const file = await compressImageForUpload(rawFile);
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || `Failed to upload ${rawFile.name}.`);
+    }
+    return { url: data.url, name: data.name || file.name };
   };
 
   const triggerUpload = (type: "coverImage" | "gameplayGif" | "screenshot", index?: number) => {
@@ -81,25 +144,17 @@ export default function BenchmarkEditorModal({
     setNotice("");
 
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error || "Failed to upload media.");
-        return;
-      }
+      const data = await uploadSingleMedia(file);
 
       if (target.type === "coverImage") {
         setForm((prev) => ({ ...prev, coverImage: data.url }));
       } else if (target.type === "gameplayGif") {
         setForm((prev) => ({ ...prev, gameplayGif: data.url }));
       } else if (target.type === "screenshot" && typeof target.index === "number") {
-        const defaultTitle =
-          (data.name || file.name || "")
-            .replace(/\.[^/.]+$/, "")
-            .replace(/[_-]+/g, " ")
-            .trim() || `Screenshot ${target.index + 1}`;
+        const defaultTitle = titleFromFilename(
+          data.name || file.name || "",
+          `Screenshot ${target.index + 1}`
+        );
         setForm((prev) => {
           const next = [...prev.screenshots];
           const current = next[target.index!];
@@ -111,12 +166,44 @@ export default function BenchmarkEditorModal({
           return { ...prev, screenshots: next };
         });
       }
-      setNotice(`Uploaded "${data.name || file.name}" successfully.`);
-    } catch {
-      setError("Network error while uploading file.");
+      setNotice(`Uploaded "${data.name}" successfully.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error while uploading file.");
     } finally {
       setUploadingField(null);
       pendingUploadTargetRef.current = null;
+    }
+  };
+
+  const handleBatchScreenshotsSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setUploadingField("screenshots-batch");
+    setError("");
+    setNotice("");
+
+    try {
+      const uploaded = await Promise.all(
+        files.map(async (file, idx) => {
+          const data = await uploadSingleMedia(file);
+          return {
+            src: data.url,
+            title: titleFromFilename(file.name, `Screenshot ${idx + 1}`),
+            desc: "",
+          };
+        })
+      );
+      setForm((prev) => ({
+        ...prev,
+        screenshots: [...prev.screenshots, ...uploaded],
+      }));
+      setNotice(`Uploaded ${uploaded.length} screenshot${uploaded.length > 1 ? "s" : ""} (WebP-optimized).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload screenshots.");
+    } finally {
+      setUploadingField(null);
     }
   };
 
@@ -276,6 +363,14 @@ export default function BenchmarkEditorModal({
         type="file"
         accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
         onChange={handleFileSelected}
+        className="hidden"
+      />
+      <input
+        ref={batchFileInputRef}
+        type="file"
+        multiple
+        accept="image/png,image/jpeg,image/webp"
+        onChange={handleBatchScreenshotsSelected}
         className="hidden"
       />
 
@@ -821,22 +916,37 @@ export default function BenchmarkEditorModal({
 
               {/* Screenshots */}
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between gap-2">
                   <label className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                     Screenshots ({form.screenshots.length})
                   </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm((p) => ({
-                        ...p,
-                        screenshots: [...p.screenshots, { src: "", title: "", desc: "" }],
-                      }))
-                    }
-                    className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-xs text-zinc-300 hover:border-neon-green/50 hover:text-neon-green"
-                  >
-                    <Plus className="h-3 w-3" /> Add Screenshot
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => batchFileInputRef.current?.click()}
+                      disabled={uploadingField === "screenshots-batch"}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-neon-green/40 bg-neon-green/10 px-2.5 py-1 text-xs font-semibold text-neon-green hover:bg-neon-green/20 disabled:opacity-60"
+                    >
+                      {uploadingField === "screenshots-batch" ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Upload className="h-3 w-3" />
+                      )}
+                      {uploadingField === "screenshots-batch" ? "Uploading..." : "Upload Multiple"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((p) => ({
+                          ...p,
+                          screenshots: [...p.screenshots, { src: "", title: "", desc: "" }],
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-xs text-zinc-300 hover:border-neon-green/50 hover:text-neon-green"
+                    >
+                      <Plus className="h-3 w-3" /> Add Empty
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-3">
                   {form.screenshots.map((shot, idx) => (
