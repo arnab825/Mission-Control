@@ -61,6 +61,11 @@ export default function GamesTestedClient() {
       }
       if (data.testedGames && data.testedGames.length > 0) {
         setGamesList(data.testedGames);
+        const params =
+          typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+        if (!params?.get("game")) {
+          setSelectedGameId(data.testedGames[0].id);
+        }
       }
     } catch (e) {
       console.warn("Failed to fetch live benchmarks from API:", e);

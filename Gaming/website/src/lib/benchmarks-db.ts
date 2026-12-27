@@ -236,12 +236,24 @@ export async function getBenchmarksFromDB(): Promise<{
         }
       });
 
-      // Sort testedGames according to the canonical order of TESTED_GAMES_LIST
+      // Place newly added (non-seed) benchmarks at the top (newest first),
+      // followed by the canonical TESTED_GAMES_LIST order.
       const orderMap = new Map(TESTED_GAMES_LIST.map((g, idx) => [g.id, idx]));
+      const createdAtMap = new Map(
+        dbProfiles.map((doc: any) => [
+          doc.id,
+          doc.createdAt ? new Date(doc.createdAt).getTime() : 0,
+        ])
+      );
       testedGames.sort((a, b) => {
-        const orderA = orderMap.has(a.id) ? orderMap.get(a.id)! : 999;
-        const orderB = orderMap.has(b.id) ? orderMap.get(b.id)! : 999;
-        return orderA - orderB;
+        const inA = orderMap.has(a.id);
+        const inB = orderMap.has(b.id);
+        if (!inA && !inB) {
+          return (createdAtMap.get(b.id) || 0) - (createdAtMap.get(a.id) || 0);
+        }
+        if (!inA) return -1;
+        if (!inB) return 1;
+        return orderMap.get(a.id)! - orderMap.get(b.id)!;
       });
 
       return { profiles, testedGames };
