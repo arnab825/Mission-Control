@@ -1,8 +1,18 @@
 {
-  "version": "4.2.5",
-  "release_date": "2026-12-26",
+  "version": "4.2.6",
+  "release_date": "2026-12-27",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.2.6",
+      "date": "2026-12-27",
+      "title": "Benchmark Ordering, Media Upload Validation & DPO Trainer Windows Fix",
+      "highlights": [
+        "Ordered newly added non-seed benchmarks (including Uncharted 4) at the top of the Games Tested page and homepage",
+        "Allowed base64 data URI media uploads in benchmark admin validation when Blob storage is not configured",
+        "Disabled Hub kernelization in agent_dpo_trainer.py to prevent Triton ModuleNotFoundError on Windows"
+      ]
+    },
     {
       "version": "4.2.5",
       "date": "2026-12-26",
