@@ -3,6 +3,7 @@ import re
 from nvidia.perf_advisor import PerformanceAdvisor
 from nvidia.capabilities import GPUCapabilities
 from nvidia.gpu_monitor import GPUMonitor
+from voice.intent_classifier import VoiceIntentClassifier
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +17,7 @@ class CommandHandler:
         self.gpu_monitor = GPUMonitor()
         self.gpu_caps = GPUCapabilities()
         self.advisor = PerformanceAdvisor(capabilities=self.gpu_caps)
+        self.intent_classifier = VoiceIntentClassifier.load_or_default()
 
     def handle_command(self, text):
         """Process a natural language command."""
@@ -49,6 +51,24 @@ class CommandHandler:
 
         # 6. Voice Macro Listing
         if any(phrase in text for phrase in ["list macros", "macro list", "available macros", "show macros", "what macros"]):
+            return self._list_macros()
+
+        # 7. Trained Voice Intent Classifier fallback for natural-language phrasing
+        intent, conf = self.intent_classifier.predict(text, threshold=0.45)
+        if intent == "enable_streaming":
+            return self._enable_streaming_mode()
+        if intent == "start_recording":
+            return self._start_recording()
+        if intent == "stop_recording":
+            return self._stop_recording()
+        if intent == "save_highlight":
+            return self._record_highlight()
+        if intent == "take_screenshot":
+            return self._take_screenshot()
+        if intent == "gpu_status":
+            metrics = self.gpu_monitor.poll_once()
+            return f"GPU is at {metrics['gpu_util']}% utilization and {metrics['temperature']} degrees."
+        if intent == "list_macros":
             return self._list_macros()
 
         return "I'm sorry, I don't recognize that command."

@@ -108,3 +108,11 @@ The **Agentic Mode** toggle in the sidebar navigation controls the AI co-pilot's
 ## 🧪 6. Stability Lab & Benchmarks
 - Automated stress tests and crash diagnostics.
 - Post-session performance summaries: average FPS, 1% lows, GPU utilization peaks, and thermal curves after closing a game.
+
+---
+
+## 🎙️ 7. Voice Co-Pilot, Local Piper TTS & Trainable Intent Engine
+- **Multi-Provider TTS Synthesis:** Supports **Aero (Cloud - Google)**, **Microsoft Edge Neural (`edge_tts`)**, **ElevenLabs (High-Fidelity)**, and **Piper (Local Neural Offline ONNX)**.
+- **Voice Profiles:** Includes `Aero (Cloud)`, `Nova (Neural)`, `Echo (Standard)`, `Rachel (Pro)`, `Adam (Deep)`, `Antoni (Tactical)`, `Tactical (Male)`, `Valkyrie (Agile)`, `Intel (Synthetic)`, and `Overwatch (Heavy)`.
+- **Gaming Pronunciation Lexicon:** Automatically normalizes gaming acronyms (`FPS`, `VRAM`, `dGPU`, `iGPU`, `DLSS`, `FSR`, `DXVK`, `NVENC`, `MUX`, `RPCS3`, `PCSX2`) for natural speech synthesis.
+- **Local Whisper STT & Trainable Intent Classifier:** Supports local offline Whisper transcription (`ggml-tiny.bin`) alongside Google STT, and uses a trained TF-IDF voice intent classifier (`voice/intent_classifier.py`) to map natural-language voice commands to system actions, recording, benchmarks, and in-game macros.

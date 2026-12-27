@@ -22,10 +22,15 @@ import queue
 import time
 import requests
 import os
+import json
 import tempfile
+import wave
+import shutil
+import subprocess
 import pygame
 import re
-from typing import Optional
+from pathlib import Path
+from typing import Optional, Dict
 
 import warnings
 with warnings.catch_warnings():
@@ -119,6 +124,27 @@ PROFILES = {
 }
 DEFAULT_PROFILE = "aero (cloud)"
 
+PIPER_VOICE_MAP = {
+    "tactical (male)":   "en_US-ryan-medium.onnx",
+    "valkyrie (agile)":  "en_US-amy-medium.onnx",
+    "intel (synthetic)": "en_US-lessac-medium.onnx",
+    "overwatch (heavy)": "en_US-danny-low.onnx",
+}
+
+DEFAULT_TTS_LEXICON = {
+    r"\bFPS\b": "frames per second",
+    r"\bdGPU\b": "discrete GPU",
+    r"\biGPU\b": "integrated GPU",
+    r"\bVRAM\b": "video RAM",
+    r"\bNVENC\b": "N-VENC",
+    r"\bDLSS\b": "D-L-S-S",
+    r"\bDXVK\b": "D-X-V-K",
+    r"\bRPCS3\b": "R-P-C-S-3",
+    r"\bPCSX2\b": "P-C-S-X-2",
+    r"\bMUX\b": "mux",
+    r"(\d+(?:\.\d+)?)°C": r"\1 degrees Celsius",
+}
+
 
 
 
@@ -142,9 +168,12 @@ class VoiceManager:
         self.chat_tts_muted = False
         self.voice_profile = DEFAULT_PROFILE
         self.speech_provider = "google"
+        self.stt_provider = "auto"
         self.nvidia_api_key = ""
         self.elevenlabs_api_key = ""
         self.elevenlabs_voice_id = "21m00Tcm4TlvDq8ikWAM"
+        self._piper_voices: Dict[str, object] = {}
+        self._tts_lexicon = self._load_tts_lexicon()
         
         self.bridge = None # For frontend telemetry
 
@@ -203,6 +232,7 @@ class VoiceManager:
             self.start()
             
         self.speech_provider = agent_cfg.get("speech_provider", "google")
+        self.stt_provider = agent_cfg.get("stt_provider", "auto")
         self.elevenlabs_api_key = os.environ.get("ELEVENLABS_API_KEY", "")
         self.elevenlabs_voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM")
         
@@ -358,7 +388,31 @@ class VoiceManager:
         if not clean_text:
             return
 
+        clean_text = self._normalize_tts_pronunciation(clean_text)
         self.speech_queue.put(clean_text)
+
+    def _load_tts_lexicon(self) -> Dict[str, str]:
+        lexicon = dict(DEFAULT_TTS_LEXICON)
+        lexicon_path = Path(__file__).resolve().parent.parent / "data" / "tts_lexicon.json"
+        if lexicon_path.exists():
+            try:
+                custom = json.loads(lexicon_path.read_text(encoding="utf-8"))
+                if isinstance(custom, dict):
+                    for k, v in custom.items():
+                        if isinstance(k, str) and isinstance(v, str):
+                            lexicon[k] = v
+            except Exception as e:
+                logger.debug(f"Failed to load custom TTS lexicon: {e}")
+        return lexicon
+
+    def _normalize_tts_pronunciation(self, text: str) -> str:
+        out = text
+        for pattern, replacement in self._tts_lexicon.items():
+            try:
+                out = re.sub(pattern, replacement, out)
+            except re.error:
+                continue
+        return out
 
     def _tts_loop(self):
         try:
@@ -398,6 +452,8 @@ class VoiceManager:
                         spoken = self._speak_elevenlabs(text)
                     elif active_provider == "edge":
                         spoken = self._speak_edge(text)
+                    elif active_provider == "piper":
+                        spoken = self._speak_piper(text)
                     elif active_provider == "google":
                         spoken = self._speak_google(text)
                     
@@ -406,7 +462,8 @@ class VoiceManager:
                         logger.warning(f"No TTS output for text: {text}")
                         if self.elevenlabs_api_key and pref_provider == "elevenlabs":
                             spoken = self._speak_elevenlabs(text)
-                        
+                        if not spoken and pref_provider == "piper":
+                            spoken = self._speak_piper(text)
                         if not spoken:
                             spoken = self._speak_google(text)
                         
@@ -475,7 +532,7 @@ class VoiceManager:
             
             token, rate, vol, pitch, provider = self._profile_params(self.voice_profile)
             # Use male voice if profile is male, else female
-            voice = "en-US-ChristopherNeural" if token == self._david_token else "en-US-AriaNeural"
+            voice = "en-US-ChristopherNeural" if token == "male" else "en-US-AriaNeural"
             
             rate_str = "+0%"
             if rate != 0:
@@ -515,6 +572,98 @@ class VoiceManager:
         except Exception as e:
             logger.error(f"Edge TTS speak failed: {e}")
             return False
+
+    def _resolve_piper_model(self) -> Optional[Path]:
+        """Find a local Piper .onnx voice model matching the active profile or any available .onnx."""
+        vc = self.config.get("voice", {}) if hasattr(self, "config") and self.config else {}
+        explicit = vc.get("piper_model_path")
+        if explicit and Path(explicit).exists():
+            return Path(explicit)
+
+        candidate_dirs = [Path(__file__).resolve().parent.parent / "models" / "piper"]
+        local_appdata = os.environ.get("LOCALAPPDATA")
+        if local_appdata:
+            candidate_dirs.insert(0, Path(local_appdata) / "MissionControl" / "models" / "piper")
+
+        profile_key = (self.voice_profile or DEFAULT_PROFILE).lower().strip()
+        target_name = None
+        for k, fname in PIPER_VOICE_MAP.items():
+            if profile_key in k or k in profile_key:
+                target_name = fname
+                break
+
+        for d in candidate_dirs:
+            if not d.is_dir():
+                continue
+            if target_name and (d / target_name).exists():
+                return d / target_name
+            onnx_files = sorted(d.glob("*.onnx"))
+            if onnx_files:
+                return onnx_files[0]
+        return None
+
+    def _speak_piper(self, text: str) -> bool:
+        """Synthesize speech locally using Piper neural ONNX voices."""
+        model_path = self._resolve_piper_model()
+        if not model_path:
+            logger.warning("Piper TTS model (.onnx) not found in models/piper; skipping Piper.")
+            return False
+
+        _, rate, vol, _, _ = self._profile_params(self.voice_profile)
+        length_scale = max(0.6, min(1.6, 1.0 - (rate * 0.08)))
+        volume_scale = max(0.1, min(1.0, vol / 100.0))
+
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
+            tmp_path = tmp.name
+
+        try:
+            synthesized = False
+            try:
+                from piper import PiperVoice, SynthesisConfig
+
+                key = str(model_path)
+                voice = self._piper_voices.get(key)
+                if voice is None:
+                    voice = PiperVoice.load(key)
+                    self._piper_voices[key] = voice
+
+                syn_cfg = SynthesisConfig(length_scale=length_scale, volume=volume_scale)
+                with wave.open(tmp_path, "wb") as wav_file:
+                    voice.synthesize_wav(text, wav_file, syn_config=syn_cfg)
+                synthesized = True
+            except Exception as py_err:
+                logger.debug(f"Piper Python API failed ({py_err}), trying piper CLI...")
+                piper_exe = shutil.which("piper") or str(Path(os.sys.executable).parent / "piper.exe")
+                if Path(piper_exe).exists() or shutil.which("piper"):
+                    proc = subprocess.run(
+                        [piper_exe, "--model", str(model_path), "--output_file", tmp_path, "--length_scale", str(length_scale)],
+                        input=text.encode("utf-8"),
+                        capture_output=True,
+                        timeout=15,
+                    )
+                    synthesized = proc.returncode == 0 and Path(tmp_path).exists()
+
+            if not synthesized:
+                return False
+
+            pygame.mixer.music.load(tmp_path)
+            pygame.mixer.music.play()
+            while pygame.mixer.music.get_busy() and self._running and self.enabled and not self.chat_tts_muted:
+                time.sleep(0.05)
+            return True
+        except Exception as e:
+            logger.error(f"Piper TTS speak failed: {e}")
+            return False
+        finally:
+            try:
+                pygame.mixer.music.unload()
+            except Exception:
+                pass
+            try:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+            except Exception:
+                pass
 
 
 
@@ -587,8 +736,86 @@ class VoiceManager:
                         time.sleep(2.0)
         except: self._stt_ready = False
 
+    def _resolve_whisper_model(self) -> Optional[Path]:
+        """Locate local ggml-tiny.bin (or any ggml*.bin) Whisper model if installed."""
+        candidate_dirs = [Path(__file__).resolve().parent.parent / "models"]
+        local_appdata = os.environ.get("LOCALAPPDATA")
+        if local_appdata:
+            candidate_dirs.insert(0, Path(local_appdata) / "MissionControl" / "models")
+        for d in candidate_dirs:
+            if not d.is_dir():
+                continue
+            tiny = d / "ggml-tiny.bin"
+            if tiny.exists():
+                return tiny
+            bins = sorted(d.glob("ggml*.bin"))
+            if bins:
+                return bins[0]
+        return None
+
+    def _transcribe_whisper(self, audio_data) -> Optional[str]:
+        """Attempt local offline Whisper transcription via faster-whisper, openai-whisper, or whisper-cli."""
+        wav_bytes = audio_data.get_wav_data(convert_rate=16000, convert_width=2)
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
+            tmp.write(wav_bytes)
+            tmp_path = tmp.name
+
+        try:
+            try:
+                from faster_whisper import WhisperModel  # type: ignore
+
+                if not hasattr(self, "_faster_whisper_model"):
+                    self._faster_whisper_model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+                segments, _ = self._faster_whisper_model.transcribe(tmp_path, beam_size=1)
+                text = " ".join(seg.text.strip() for seg in segments).strip()
+                if text:
+                    return text
+            except ImportError:
+                pass
+
+            try:
+                import whisper  # type: ignore
+
+                if not hasattr(self, "_openai_whisper_model"):
+                    self._openai_whisper_model = whisper.load_model("tiny.en")
+                res = self._openai_whisper_model.transcribe(tmp_path, fp16=False)
+                text = str(res.get("text", "")).strip()
+                if text:
+                    return text
+            except ImportError:
+                pass
+
+            model_bin = self._resolve_whisper_model()
+            whisper_cli = shutil.which("whisper-cli") or shutil.which("main")
+            if model_bin and whisper_cli:
+                proc = subprocess.run(
+                    [whisper_cli, "-m", str(model_bin), "-f", tmp_path, "-nt"],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    return proc.stdout.strip()
+        except Exception as e:
+            logger.debug(f"Local Whisper STT failed: {e}")
+        finally:
+            try:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+            except Exception:
+                pass
+        return None
+
     def _transcribe(self, audio_data) -> Optional[str]:
-        try: 
+        provider = (getattr(self, "stt_provider", "auto") or "auto").lower()
+        if provider in ("whisper", "auto"):
+            local_text = self._transcribe_whisper(audio_data)
+            if local_text:
+                return local_text
+            if provider == "whisper":
+                return None
+
+        try:
             return self.recognizer.recognize_google(audio_data, language="en-US")
         except Exception as e:
             # Sphinx fallback is disabled because it severely hallucinates random text from background noise

@@ -1,0 +1,42 @@
+{"text": "enable streaming mode", "intent": "enable_streaming"}
+{"text": "start streaming mode", "intent": "enable_streaming"}
+{"text": "turn on stream mode", "intent": "enable_streaming"}
+{"text": "prepare for twitch stream", "intent": "enable_streaming"}
+{"text": "switch to streaming profile", "intent": "enable_streaming"}
+{"text": "start recording", "intent": "start_recording"}
+{"text": "record gameplay", "intent": "start_recording"}
+{"text": "begin recording", "intent": "start_recording"}
+{"text": "capture my gameplay video", "intent": "start_recording"}
+{"text": "start video capture", "intent": "start_recording"}
+{"text": "stop recording", "intent": "stop_recording"}
+{"text": "end recording", "intent": "stop_recording"}
+{"text": "finish recording", "intent": "stop_recording"}
+{"text": "stop video capture", "intent": "stop_recording"}
+{"text": "halt gameplay recording", "intent": "stop_recording"}
+{"text": "record highlight", "intent": "save_highlight"}
+{"text": "save highlight", "intent": "save_highlight"}
+{"text": "save clip", "intent": "save_highlight"}
+{"text": "instant replay", "intent": "save_highlight"}
+{"text": "clip that", "intent": "save_highlight"}
+{"text": "clip that last play", "intent": "save_highlight"}
+{"text": "save the last 30 seconds", "intent": "save_highlight"}
+{"text": "take screenshot", "intent": "take_screenshot"}
+{"text": "capture screenshot", "intent": "take_screenshot"}
+{"text": "save screenshot", "intent": "take_screenshot"}
+{"text": "screenshot", "intent": "take_screenshot"}
+{"text": "grab a screenshot", "intent": "take_screenshot"}
+{"text": "snap a picture of the screen", "intent": "take_screenshot"}
+{"text": "status", "intent": "gpu_status"}
+{"text": "how is my gpu", "intent": "gpu_status"}
+{"text": "check gpu temperature", "intent": "gpu_status"}
+{"text": "what is my graphics card usage", "intent": "gpu_status"}
+{"text": "hardware status", "intent": "gpu_status"}
+{"text": "system thermals and gpu load", "intent": "gpu_status"}
+{"text": "list macros", "intent": "list_macros"}
+{"text": "macro list", "intent": "list_macros"}
+{"text": "available macros", "intent": "list_macros"}
+{"text": "show macros", "intent": "list_macros"}
+{"text": "what macros do i have", "intent": "list_macros"}
+{"text": "show voice macros", "intent": "list_macros"}
+{"text": "finish capturing gameplay", "intent": "stop_recording"}
+{"text": "stop capturing gameplay video", "intent": "stop_recording"}

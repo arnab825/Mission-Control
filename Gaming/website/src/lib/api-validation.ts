@@ -519,9 +519,27 @@ const BenchmarkFeatureSchema = z
   })
   .strict();
 
+const DATA_MEDIA_URI_RE = /^data:(?:image\/(?:png|jpeg|jpg|webp|gif)|video\/(?:mp4|webm));base64,[A-Za-z0-9+/=]+$/;
+const MAX_MEDIA_DATA_URI_CHARS = 8_000_000;
+
+function isValidMediaSrc(val: string): boolean {
+  if (!val) return true;
+  if (val.startsWith("data:")) {
+    return val.length <= MAX_MEDIA_DATA_URI_CHARS && DATA_MEDIA_URI_RE.test(val);
+  }
+  return val.length <= 2000;
+}
+
+const mediaSrcError =
+  "Media URL/path must be <=2000 chars, or a valid base64 image/video data URI (<=8M chars).";
+
 const BenchmarkScreenshotSchema = z
   .object({
-    src: z.string().trim().min(1, "Screenshot URL or path is required").max(2000),
+    src: z
+      .string()
+      .trim()
+      .min(1, "Screenshot URL or path is required")
+      .refine(isValidMediaSrc, mediaSrcError),
     title: z.string().trim().min(1, "Screenshot title is required").max(120),
     desc: z.string().trim().max(500).default(""),
   })
@@ -544,8 +562,18 @@ export const BenchmarkUpsertSchema = z
     status: z.string().trim().max(60).default("VERIFIED BENCHMARK"),
     preset: z.string().trim().max(120).default("Ultra / DLSS Quality"),
     overview: z.string().trim().min(1, "Overview is required").max(1000),
-    coverImage: z.string().trim().max(2000).optional().default(""),
-    gameplayGif: z.string().trim().max(2000).optional().default(""),
+    coverImage: z
+      .string()
+      .trim()
+      .refine(isValidMediaSrc, mediaSrcError)
+      .optional()
+      .default(""),
+    gameplayGif: z
+      .string()
+      .trim()
+      .refine(isValidMediaSrc, mediaSrcError)
+      .optional()
+      .default(""),
     dlssVersion: z.string().trim().max(60).optional().default("DLSS 4"),
     aiVisionStatus: z.string().trim().max(120).optional().default(""),
     storeRating: z.string().trim().max(60).optional().default(""),

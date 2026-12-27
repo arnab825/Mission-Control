@@ -84,7 +84,8 @@ export const HUD_TARGET_DISPLAY_OPTIONS: OptionItem[] = [
 export const SPEECH_PROVIDER_OPTIONS: OptionItem[] = [
   { value: 'google', label: 'Aero (Cloud - Google)' },
   { value: 'elevenlabs', label: 'ElevenLabs (High-Fidelity)' },
-  { value: 'edge', label: 'Microsoft Edge (Cloud - Free)' }
+  { value: 'edge', label: 'Microsoft Edge (Cloud - Free)' },
+  { value: 'piper', label: 'Piper (Local Neural - Offline)' }
 ];
 
 export interface DlssGuideItem {
