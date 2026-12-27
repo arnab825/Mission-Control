@@ -183,6 +183,7 @@ export async function getBenchmarksFromDB(): Promise<{
           presets: doc.presets,
           features: doc.features,
           screenshots: doc.screenshots,
+          coverImage: doc.coverImage,
           gameplayGif: doc.gameplayGif,
           storeRating: formattedRating,
           dlssVersion: doc.dlssVersion,

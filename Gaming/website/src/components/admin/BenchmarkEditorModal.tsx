@@ -95,9 +95,19 @@ export default function BenchmarkEditorModal({
       } else if (target.type === "gameplayGif") {
         setForm((prev) => ({ ...prev, gameplayGif: data.url }));
       } else if (target.type === "screenshot" && typeof target.index === "number") {
+        const defaultTitle =
+          (data.name || file.name || "")
+            .replace(/\.[^/.]+$/, "")
+            .replace(/[_-]+/g, " ")
+            .trim() || `Screenshot ${target.index + 1}`;
         setForm((prev) => {
           const next = [...prev.screenshots];
-          next[target.index!] = { ...next[target.index!], src: data.url };
+          const current = next[target.index!];
+          next[target.index!] = {
+            ...current,
+            src: data.url,
+            title: current.title.trim() ? current.title : defaultTitle,
+          };
           return { ...prev, screenshots: next };
         });
       }
@@ -224,8 +234,12 @@ export default function BenchmarkEditorModal({
         .filter((f) => f.name.trim() && f.desc.trim())
         .map((f) => ({ name: f.name.trim(), desc: f.desc.trim(), active: Boolean(f.active) })),
       screenshots: form.screenshots
-        .filter((s) => s.src.trim() && s.title.trim())
-        .map((s) => ({ src: s.src.trim(), title: s.title.trim(), desc: s.desc.trim() })),
+        .filter((s) => s.src.trim())
+        .map((s, idx) => ({
+          src: s.src.trim(),
+          title: s.title.trim() || `Screenshot ${idx + 1}`,
+          desc: s.desc.trim(),
+        })),
     };
 
     setSaving(true);

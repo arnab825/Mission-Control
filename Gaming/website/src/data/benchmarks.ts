@@ -52,6 +52,7 @@ export interface BenchmarkProfile {
   presets: PresetRecommendations;
   features: VerifiedFeature[];
   screenshots: BenchmarkScreenshot[];
+  coverImage?: string;
   gameplayGif?: string;
   storeRating?: string;
   dlssVersion?: string;
