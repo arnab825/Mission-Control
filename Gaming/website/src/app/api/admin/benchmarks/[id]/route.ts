@@ -73,24 +73,35 @@ export async function PUT(
 
     const { id } = await context.params;
     const slug = cleanSlugParam(id);
-    const rawBody = await request.json();
+
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
     const validation = validateRequestBody(BenchmarkUpsertSchema, {
-      ...rawBody,
+      ...(typeof rawBody === "object" && rawBody !== null ? rawBody : {}),
       id: slug,
     });
     if (!validation.success) {
       return validation.response;
     }
 
-    const data = validation.data;
+    const { id: _omitId, ...setFields } = validation.data;
     const updated = await BenchmarkModel.findOneAndUpdate(
       { id: slug },
       {
         $set: {
-          ...data,
-          coverImage: data.coverImage || `/games/${slug}.webp`,
-          avgReportedFps: parseInt(data.testedSpecs?.avgFps || "60", 10) || 60,
+          ...setFields,
+          coverImage: setFields.coverImage || `/games/${slug}.webp`,
+          avgReportedFps: parseInt(setFields.testedSpecs?.avgFps || "60", 10) || 60,
         },
+        $setOnInsert: { id: slug },
       },
       { returnDocument: "after", upsert: true }
     ).lean();
@@ -108,7 +119,27 @@ export async function PUT(
         isSeeded: Boolean(BENCHMARK_PROFILES[slug]),
       },
     });
-  } catch (error) {
+  } catch (error: unknown) {
+    const errObj = error as { name?: string; code?: number; message?: string };
+    const msg = errObj?.message || "";
+    if (
+      errObj?.code === 10334 ||
+      /too large|exceeds.*size|BSONObj|DocumentTooLarge|RequestSizeTooLarge/i.test(msg)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Benchmark payload exceeds the database document size limit. Try fewer or smaller screenshots.",
+        },
+        { status: 413 }
+      );
+    }
+    if (errObj?.name === "ValidationError" || errObj?.name === "CastError") {
+      return NextResponse.json(
+        { error: "Benchmark data failed database schema validation." },
+        { status: 400 }
+      );
+    }
     return handleApiError(
       "PUT /api/admin/benchmarks/[id]",
       error,
