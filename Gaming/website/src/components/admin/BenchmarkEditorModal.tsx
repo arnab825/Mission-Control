@@ -34,12 +34,13 @@ const TABS: Array<{ id: EditorTab; label: string; icon: typeof FileText }> = [
   { id: "features", label: "Features", icon: Sliders },
 ];
 
-const MAX_IMAGE_WIDTH = 1920;
-const WEBP_QUALITY = 0.82;
+const MAX_IMAGE_WIDTH = 1600;
+const WEBP_QUALITY = 0.78;
+const OVERSIZED_DATA_URI_CHARS = 250_000;
 
 /**
- * Downscale oversized raster images (PNG/JPEG/WebP) to <=1920px wide WebP
- * client-side so uploads and MongoDB saves are fast. Skips GIFs and videos.
+ * Downscale oversized raster images (PNG/JPEG/WebP) to <=1600px wide WebP
+ * client-side so uploads and MongoDB saves stay well under proxy/DB limits.
  */
 async function compressImageForUpload(file: File): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") {
@@ -72,6 +73,37 @@ async function compressImageForUpload(file: File): Promise<File> {
     return new File([blob], `${stem}.webp`, { type: "image/webp" });
   } catch {
     return file;
+  }
+}
+
+/**
+ * Shrinks any existing oversized raster data URI (e.g. legacy uncompressed PNGs)
+ * to WebP before sending the save payload so the request body stays compact.
+ */
+async function compressOversizedDataUri(src: string): Promise<string> {
+  if (
+    !src.startsWith("data:image/") ||
+    src.startsWith("data:image/gif") ||
+    src.length <= OVERSIZED_DATA_URI_CHARS
+  ) {
+    return src;
+  }
+  try {
+    const res = await fetch(src);
+    const blob = await res.blob();
+    const compressed = await compressImageForUpload(
+      new File([blob], "image.png", { type: blob.type || "image/png" })
+    );
+    if (compressed.size >= blob.size) return src;
+    return await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () =>
+        resolve(typeof reader.result === "string" ? reader.result : src);
+      reader.onerror = () => resolve(src);
+      reader.readAsDataURL(compressed);
+    });
+  } catch {
+    return src;
   }
 }
 
@@ -331,13 +363,28 @@ export default function BenchmarkEditorModal({
 
     setSaving(true);
     try {
+      const [compactCover, compactScreenshots] = await Promise.all([
+        compressOversizedDataUri(payload.coverImage),
+        Promise.all(
+          payload.screenshots.map(async (s) => ({
+            ...s,
+            src: await compressOversizedDataUri(s.src),
+          }))
+        ),
+      ]);
+      const compactPayload = {
+        ...payload,
+        coverImage: compactCover,
+        screenshots: compactScreenshots,
+      };
+
       const url = isNew
         ? "/api/admin/benchmarks"
         : `/api/admin/benchmarks/${encodeURIComponent(initial.id)}`;
       const res = await fetch(url, {
         method: isNew ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(compactPayload),
       });
       const data = await res.json();
       if (!res.ok) {
