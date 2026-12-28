@@ -389,8 +389,11 @@ def push_to_hub(
         raise RuntimeError("HF_TOKEN is required in environment or .env to push to Hugging Face Hub.")
     if not target_repo:
         raise RuntimeError("HF_AGENT_REPO or --repo-id is required.")
-    if not model_dir.exists():
-        raise FileNotFoundError(f"Trained adapter directory not found at {model_dir}. Run --train first.")
+    if not model_dir.exists() or not any(model_dir.iterdir()):
+        raise FileNotFoundError(
+            f"No trained adapter files found in {model_dir}. "
+            "Run --train to completion first before pushing."
+        )
 
     api = HfApi(token=hf_token)
     api.create_repo(repo_id=target_repo, repo_type="model", exist_ok=True)
