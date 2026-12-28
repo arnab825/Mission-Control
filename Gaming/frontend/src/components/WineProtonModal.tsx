@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import {
@@ -14,6 +14,11 @@ import {
   ExternalLink,
   Save,
   Info,
+  Trash2,
+  Copy,
+  Check,
+  Terminal,
+  Sparkles,
 } from 'lucide-react';
 import type {
   WineDiagnosticReport,
@@ -62,14 +67,60 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
   const [form, setForm] = useState(DEFAULT_FORM);
   const [diagTitle, setDiagTitle] = useState('');
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     sendCommand('get_wine_state');
+    return () => {
+      if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    };
   }, [sendCommand]);
+
+  const showNotice = (msg: string) => {
+    setSavedNotice(msg);
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setSavedNotice(null), 2500);
+  };
+
+  const copyText = (key: string, text: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1800);
+  };
 
   const runners = wineState?.runners || [];
   const gameConfigs = wineState?.game_configs || [];
   const isLinux = wineState?.is_linux ?? false;
+
+  const commandPreview = useMemo(() => {
+    const slug = (form.game_title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'default-game').slice(0, 64);
+    const baseDir = wineState?.prefixes_dir || '~/.local/share/mission-control/prefixes';
+    const sep = baseDir.includes('\\') ? '\\' : '/';
+    const prefixPath = `${baseDir}${sep}${slug}`;
+    const selectedRunner = runners.find((r) => r.id === form.runner_id);
+    const runnerBin = selectedRunner?.exe_path || form.runner_id;
+    const isProton = (selectedRunner?.kind ?? (form.runner_id.includes('wine') ? 'wine' : 'proton')) === 'proton';
+
+    const envParts: string[] = [`WINEPREFIX="${prefixPath}"`];
+    if (!form.esync) envParts.push('PROTON_NO_ESYNC=1');
+    if (!form.fsync) envParts.push('PROTON_NO_FSYNC=1');
+    if (form.dxvk_enabled) {
+      envParts.push(form.dxvk_async ? 'DXVK_ASYNC=1' : 'DXVK_ASYNC=0');
+    } else {
+      envParts.push('PROTON_USE_WINED3D=1');
+    }
+    if (form.nvapi) envParts.push('PROTON_ENABLE_NVAPI=1');
+    if (form.dll_overrides.trim()) envParts.push(`WINEDLLOVERRIDES="${form.dll_overrides.trim()}"`);
+
+    const targetExe = form.exe_path.trim() || '<game.exe>';
+    const args = form.launch_args.trim();
+    const cmdParts = isProton
+      ? [runnerBin, 'run', `"${targetExe}"`, args].filter(Boolean)
+      : [runnerBin, `"${targetExe}"`, args].filter(Boolean);
+
+    return `${envParts.join(' ')} ${cmdParts.join(' ')}`;
+  }, [form, runners, wineState?.prefixes_dir]);
 
   const loadConfigIntoForm = (cfg: WineGameConfig) => {
     setForm({
@@ -89,25 +140,71 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
     setActiveTab('prefixes');
   };
 
-  const handleSaveRunnerPath = (runnerId: string) => {
-    const path = (runnerPathInputs[runnerId] ?? '').trim();
+  const handleSaveRunnerPath = (runnerId: string, overridePath?: string) => {
+    const path = (overridePath ?? runnerPathInputs[runnerId] ?? '').trim();
     sendCommand('configure_wine_runner', { runner_id: runnerId, exe_path: path });
-    setSavedNotice(`Saved custom path for ${runnerId}.`);
-    setTimeout(() => setSavedNotice(null), 2500);
+    if (overridePath !== undefined) {
+      setRunnerPathInputs((prev) => ({ ...prev, [runnerId]: overridePath }));
+    }
+    showNotice(path ? `Saved custom path for ${runnerId}.` : `Cleared custom path for ${runnerId}.`);
   };
 
   const handleSaveGameConfig = () => {
     if (!form.game_title.trim()) return;
     sendCommand('configure_wine_game', { ...form, game_title: form.game_title.trim() });
-    setSavedNotice(`Saved compatibility profile for ${form.game_title.trim()}.`);
-    setTimeout(() => setSavedNotice(null), 2500);
+    showNotice(`Saved compatibility profile for ${form.game_title.trim()}.`);
   };
 
   const handleCreatePrefix = () => {
     if (!form.game_title.trim()) return;
     sendCommand('create_wine_prefix', { game_title: form.game_title.trim() });
-    setSavedNotice(`Created isolated prefix for ${form.game_title.trim()}.`);
-    setTimeout(() => setSavedNotice(null), 2500);
+    showNotice(`Created isolated prefix for ${form.game_title.trim()}.`);
+  };
+
+  const handleDeleteGameConfig = (gameTitle: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    sendCommand('delete_wine_game', { game_title: gameTitle });
+    if (form.game_title.trim().toLowerCase() === gameTitle.trim().toLowerCase()) {
+      setForm(DEFAULT_FORM);
+    }
+    showNotice(`Removed profile for ${gameTitle}.`);
+  };
+
+  const applyPreset = (preset: 'ge-async' | 'exp-nvapi' | 'wine-standalone') => {
+    if (preset === 'ge-async') {
+      setForm((f) => ({
+        ...f,
+        runner_id: 'ge-proton',
+        dxvk_enabled: true,
+        vkd3d_enabled: true,
+        dxvk_async: true,
+        esync: true,
+        fsync: true,
+        nvapi: false,
+      }));
+    } else if (preset === 'exp-nvapi') {
+      setForm((f) => ({
+        ...f,
+        runner_id: 'proton-exp',
+        dxvk_enabled: true,
+        vkd3d_enabled: true,
+        dxvk_async: true,
+        esync: true,
+        fsync: true,
+        nvapi: true,
+      }));
+    } else {
+      setForm((f) => ({
+        ...f,
+        runner_id: 'wine-ge',
+        dxvk_enabled: true,
+        vkd3d_enabled: false,
+        dxvk_async: true,
+        esync: true,
+        fsync: false,
+        nvapi: false,
+      }));
+    }
   };
 
   const handleLaunchGame = () => {
@@ -271,7 +368,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                         {runner.is_installed ? (
                           <span className="flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                             <CheckCircle2 className="w-3 h-3" />
-                            Installed
+                            Installed{runner.version ? ` · ${runner.version}` : ''}
                           </span>
                         ) : (
                           <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zinc-500/15 text-zinc-400 border border-zinc-500/30">
@@ -286,16 +383,28 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                         </p>
                       )}
                     </div>
-                    {runner.website && (
-                      <a
-                        href={runner.website}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200 transition-colors"
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForm((f) => ({ ...f, runner_id: runner.id }));
+                          setActiveTab('prefixes');
+                        }}
+                        className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-200 cursor-pointer transition-colors"
                       >
-                        Docs <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
+                        Use in Profile
+                      </button>
+                      {runner.website && (
+                        <a
+                          href={runner.website}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200 transition-colors"
+                        >
+                          Docs <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2 min-w-0">
@@ -308,13 +417,25 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                       placeholder={`Custom path to ${runner.name} binary or folder`}
                       className="w-full min-w-0 flex-1 px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
                     />
-                    <button
-                      type="button"
-                      onClick={() => handleSaveRunnerPath(runner.id)}
-                      className="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors shrink-0"
-                    >
-                      Save Path
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {(runnerPathInputs[runner.id] ?? runner.custom_exe_path ?? '') && (
+                        <button
+                          type="button"
+                          onClick={() => handleSaveRunnerPath(runner.id, '')}
+                          className="px-2.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                          title="Clear custom path"
+                        >
+                          Clear
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleSaveRunnerPath(runner.id)}
+                        className="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                      >
+                        Save Path
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -331,20 +452,48 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {gameConfigs.map((cfg) => (
-                      <button
+                      <div
                         key={cfg.slug}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => loadConfigIntoForm(cfg)}
-                        className="text-left p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition-colors cursor-pointer"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') loadConfigIntoForm(cfg);
+                        }}
+                        className="text-left p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition-colors cursor-pointer group"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-white truncate">{cfg.game_title}</span>
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">
-                            {cfg.runner_id}
-                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span
+                              className={`px-1.5 py-0.5 text-[9px] font-bold uppercase rounded border ${
+                                cfg.prefix_exists
+                                  ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                                  : 'bg-zinc-500/10 text-zinc-400 border-zinc-500/25'
+                              }`}
+                            >
+                              {cfg.prefix_exists ? 'Prefix' : 'No Prefix'}
+                            </span>
+                            {cfg.log_exists && (
+                              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                                Log
+                              </span>
+                            )}
+                            <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                              {cfg.runner_id}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteGameConfig(cfg.game_title, e)}
+                              className="p-1 rounded hover:bg-red-500/20 text-zinc-500 hover:text-red-300 transition-colors cursor-pointer"
+                              title="Delete profile"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
                         </div>
                         <p className="text-[10px] font-mono text-zinc-500 truncate mt-1">{cfg.prefix_path}</p>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -352,9 +501,37 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
 
               {/* Editor */}
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
-                <h3 className="text-xs font-black uppercase tracking-wider text-white">
-                  Configure Game Compatibility Profile
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-white">
+                    Configure Game Compatibility Profile
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="flex items-center gap-1 text-[10px] text-zinc-400 mr-1">
+                      <Sparkles className="w-3 h-3 text-rose-400" /> Presets:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset('ge-async')}
+                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] text-zinc-200 cursor-pointer transition-colors"
+                    >
+                      GE-Proton + Async
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset('exp-nvapi')}
+                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] text-zinc-200 cursor-pointer transition-colors"
+                    >
+                      Proton Exp + NVAPI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset('wine-standalone')}
+                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] text-zinc-200 cursor-pointer transition-colors"
+                    >
+                      Wine-GE Standalone
+                    </button>
+                  </div>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -510,6 +687,27 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                   </button>
                 </div>
 
+                {/* Live Command Preview */}
+                <div className="p-2.5 rounded-lg bg-black/50 border border-white/10 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                      <Terminal className="w-3 h-3 text-rose-400" />
+                      Linux / Steam Deck Launch Command Preview
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyText('cmd-preview', commandPreview)}
+                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] text-zinc-300 cursor-pointer transition-colors"
+                    >
+                      {copiedKey === 'cmd-preview' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      {copiedKey === 'cmd-preview' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className="text-[11px] font-mono text-zinc-300 break-all leading-relaxed">
+                    {commandPreview}
+                  </p>
+                </div>
+
                 {launchStatus && (
                   <div
                     className={`mt-2 p-3 rounded-lg border text-xs ${
@@ -536,6 +734,29 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
 
           {activeTab === 'diagnostics' && (
             <div className="space-y-4">
+              {gameConfigs.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mr-1">
+                    Configured Games:
+                  </span>
+                  {gameConfigs.map((cfg) => (
+                    <button
+                      key={cfg.slug}
+                      type="button"
+                      onClick={() => handleDiagnose(cfg.game_title)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] border cursor-pointer transition-colors ${
+                        diagTitle === cfg.game_title
+                          ? 'bg-rose-500/20 border-rose-500/40 text-rose-200 font-bold'
+                          : 'bg-white/5 hover:bg-white/10 border-white/10 text-zinc-300'
+                      }`}
+                    >
+                      {cfg.game_title}
+                      {cfg.log_exists ? ' •' : ''}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
@@ -579,12 +800,33 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                           </div>
                           <p className="text-xs text-zinc-300">{finding.recommendation}</p>
                           {finding.winetricks_hint && (
-                            <p className="text-[11px] font-mono text-rose-300">
-                              winetricks {finding.winetricks_hint}
-                            </p>
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <p className="text-[11px] font-mono text-rose-300">
+                                winetricks {finding.winetricks_hint}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => copyText(`wt-${idx}`, `winetricks ${finding.winetricks_hint}`)}
+                                className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] text-zinc-200 cursor-pointer transition-colors shrink-0"
+                              >
+                                {copiedKey === `wt-${idx}` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                                {copiedKey === `wt-${idx}` ? 'Copied' : 'Copy'}
+                              </button>
+                            </div>
                           )}
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {diagnosticReport.log_tail && diagnosticReport.log_tail.length > 0 && (
+                    <div className="space-y-1 pt-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        Latest Log Tail ({diagnosticReport.log_tail.length} lines)
+                      </p>
+                      <pre className="p-3 rounded-lg bg-black/50 border border-white/10 text-[11px] font-mono text-zinc-300 overflow-x-auto max-h-48 leading-relaxed">
+                        {diagnosticReport.log_tail.join('\n')}
+                      </pre>
                     </div>
                   )}
                 </div>

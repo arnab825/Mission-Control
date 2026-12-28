@@ -621,6 +621,7 @@ export interface WineDiagnosticReport {
   log_path: string;
   has_log: boolean;
   findings: WineDiagnosticFinding[];
+  log_tail?: string[];
   message: string;
 }
 

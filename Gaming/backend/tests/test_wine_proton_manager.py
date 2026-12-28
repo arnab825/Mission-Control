@@ -131,3 +131,44 @@ def test_launch_game_linux_spawns_process_with_log(tmp_path):
         assert res["success"] is True
         assert res["launched"] is True
         assert mock_popen.called
+
+
+def test_quoted_launch_args_and_validation(tmp_path):
+    import pytest
+
+    mgr = WineProtonManager(
+        config_dir=str(tmp_path / "cfg"),
+        prefixes_dir=str(tmp_path / "prefixes"),
+    )
+    mgr.set_game_config("Skyrim", launch_args='-profile "My Profile" -fullscreen')
+    plan = mgr.build_launch_command("Skyrim", exe_path="/games/skyrim.exe")
+    assert plan["command"][-3:] == ["-profile", "My Profile", "-fullscreen"]
+
+    with pytest.raises(ValueError):
+        mgr.set_game_config("Skyrim", dll_overrides="bad\nvalue")
+
+    with pytest.raises(ValueError):
+        mgr.set_game_config("Skyrim", launch_args='-unclosed "quote')
+
+
+def test_delete_game_config_and_new_diagnostics(tmp_path):
+    mgr = WineProtonManager(
+        config_dir=str(tmp_path / "cfg"),
+        prefixes_dir=str(tmp_path / "prefixes"),
+    )
+    mgr.set_game_config("Apex", runner_id="ge-proton")
+    assert len(mgr.list_game_configs()) == 1
+    assert mgr.delete_game_config("Apex") is True
+    assert mgr.delete_game_config("Apex") is False
+    assert len(mgr.list_game_configs()) == 0
+
+    mgr.ensure_prefix("Apex")
+    mgr.get_log_path("Apex").write_text(
+        "err:eac:EasyAntiCheat init failed\nerr:vulkan:vkAllocateMemory failed\n",
+        encoding="utf-8",
+    )
+    report = mgr.diagnose_game_log("Apex")
+    categories = {f["category"] for f in report["findings"]}
+    assert "Anti-Cheat Runtime" in categories
+    assert "Memory / VRAM Allocation" in categories
+    assert len(report["log_tail"]) == 2

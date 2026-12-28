@@ -330,6 +330,8 @@ def dispatch_bridge_command(
         game_handler.handle_launch_wine_game(payload, pipeline, bridge, config)
     elif cmd_type == "diagnose_wine_log":
         game_handler.handle_diagnose_wine_log(payload, pipeline, bridge, config)
+    elif cmd_type == "delete_wine_game":
+        game_handler.handle_delete_wine_game(payload, pipeline, bridge, config)
     elif cmd_type == "launch_game":
         game_handler.handle_launch_game(payload, pipeline, bridge, config, library_session)
     elif cmd_type == "logout_user":

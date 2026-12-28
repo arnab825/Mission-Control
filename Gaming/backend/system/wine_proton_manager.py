@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -126,6 +127,20 @@ _RUNTIME_DIAGNOSTIC_RULES: List[Dict[str, Any]] = [
         "recommendation": "Switch to GE-Proton which includes built-in Media Foundation video codec patches.",
         "winetricks_hint": "mf",
     },
+    {
+        "category": "Anti-Cheat Runtime",
+        "severity": "error",
+        "pattern": re.compile(r"(EasyAntiCheat|EAC.*failed|BattlEye|BEDaisy|vgk\.sys)", re.IGNORECASE),
+        "recommendation": "Install the Proton EasyAntiCheat / BattlEye Runtime in Steam and ensure the game enables Linux anti-cheat support.",
+        "winetricks_hint": "",
+    },
+    {
+        "category": "Memory / VRAM Allocation",
+        "severity": "warning",
+        "pattern": re.compile(r"(vkAllocateMemory|ERROR_NOT_ENOUGH_MEMORY|out of memory|VirtualAlloc.*failed)", re.IGNORECASE),
+        "recommendation": "Enable DXVK Async, lower texture quality, or verify sufficient system RAM/swap and GPU VRAM.",
+        "winetricks_hint": "",
+    },
 ]
 
 _DEFAULT_GAME_SETTINGS: Dict[str, Any] = {
@@ -149,6 +164,16 @@ def slugify_game(game_title: str) -> str:
     if not slug:
         slug = "default-game"
     return slug[:64]
+
+
+def _validate_clean_str(value: str, field_name: str, max_len: int = 512) -> str:
+    """Reject control characters, null bytes, and oversized strings."""
+    cleaned = str(value).strip()
+    if len(cleaned) > max_len:
+        raise ValueError(f"{field_name} exceeds maximum length of {max_len} characters.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+        raise ValueError(f"{field_name} contains invalid control characters.")
+    return cleaned
 
 
 def _normalize_runner_id(runner_id: Optional[str]) -> str:
@@ -241,9 +266,7 @@ class WineProtonManager:
         rid = _normalize_runner_id(runner_id)
         entry = self._data["runners"].setdefault(rid, {})
         if exe_path is not None:
-            cleaned = str(exe_path).strip().strip("'\"")
-            if len(cleaned) > 512:
-                raise ValueError("Runner executable path is too long.")
+            cleaned = _validate_clean_str(str(exe_path).strip().strip("'\""), "Runner executable path")
             entry["custom_exe_path"] = cleaned
         if enabled is not None:
             entry["enabled"] = bool(enabled)
@@ -366,9 +389,7 @@ class WineProtonManager:
         if runner_id is not None:
             existing["runner_id"] = _normalize_runner_id(runner_id)
         if exe_path is not None:
-            cleaned_exe = str(exe_path).strip().strip("'\"")
-            if len(cleaned_exe) > 512:
-                raise ValueError("Executable path is too long.")
+            cleaned_exe = _validate_clean_str(str(exe_path).strip().strip("'\""), "Executable path")
             existing["exe_path"] = cleaned_exe
         if dxvk_enabled is not None:
             existing["dxvk_enabled"] = bool(dxvk_enabled)
@@ -383,14 +404,14 @@ class WineProtonManager:
         if nvapi is not None:
             existing["nvapi"] = bool(nvapi)
         if dll_overrides is not None:
-            ov = str(dll_overrides).strip()
-            if len(ov) > 512:
-                raise ValueError("DLL overrides string is too long.")
-            existing["dll_overrides"] = ov
+            existing["dll_overrides"] = _validate_clean_str(dll_overrides, "DLL overrides")
         if launch_args is not None:
-            la = str(launch_args).strip()
-            if len(la) > 512:
-                raise ValueError("Launch arguments string is too long.")
+            la = _validate_clean_str(launch_args, "Launch arguments")
+            # Validate shell quoting early so launch never fails on unmatched quotes.
+            try:
+                shlex.split(la)
+            except ValueError as exc:
+                raise ValueError(f"Invalid launch arguments quoting: {exc}") from exc
             existing["launch_args"] = la
 
         existing["updated_at"] = time.time()
@@ -398,13 +419,28 @@ class WineProtonManager:
         self._save_config()
         return self.get_game_config(title)
 
+    def delete_game_config(self, game_title: str) -> bool:
+        """Remove a saved per-game compatibility profile without deleting prefix files."""
+        slug = slugify_game(game_title)
+        if slug in self._data["games"]:
+            del self._data["games"][slug]
+            self._save_config()
+            return True
+        return False
+
+    def _resolve_steam_install_path(self) -> str:
+        for candidate in (Path.home() / ".steam" / "steam", Path.home() / ".local" / "share" / "Steam"):
+            if candidate.is_dir():
+                return str(candidate)
+        return str(Path.home() / ".steam" / "steam")
+
     def build_environment(self, game_title: str) -> Dict[str, str]:
         cfg = self.get_game_config(game_title)
         prefix = cfg["prefix_path"]
         env: Dict[str, str] = {
             "WINEPREFIX": prefix,
             "STEAM_COMPAT_DATA_PATH": prefix,
-            "STEAM_COMPAT_CLIENT_INSTALL_PATH": str(Path.home() / ".steam" / "steam"),
+            "STEAM_COMPAT_CLIENT_INSTALL_PATH": self._resolve_steam_install_path(),
         }
         if not cfg.get("esync", True):
             env["PROTON_NO_ESYNC"] = "1"
@@ -441,7 +477,11 @@ class WineProtonManager:
         runner = runners.get(cfg["runner_id"]) or runners["ge-proton"]
         runner_exe = runner["exe_path"] or runner["id"]
 
-        extra_args = [a for a in str(cfg.get("launch_args") or "").split() if a]
+        raw_args = str(cfg.get("launch_args") or "").strip()
+        try:
+            extra_args = shlex.split(raw_args) if raw_args else []
+        except ValueError:
+            extra_args = [a for a in raw_args.split() if a]
         if runner["kind"] == "proton":
             cmd = [runner_exe, "run", target_exe, *extra_args]
         else:
@@ -487,11 +527,13 @@ class WineProtonManager:
         try:
             text = log_path.read_text(encoding="utf-8", errors="replace")[-100_000:]
             findings = self.diagnose_log(text)
+            tail_lines = [line for line in text.splitlines()[-25:] if line.strip()]
             return {
                 "game_title": game_title,
                 "log_path": str(log_path),
                 "has_log": True,
                 "findings": findings,
+                "log_tail": tail_lines,
                 "message": (
                     f"Found {len(findings)} potential runtime issue(s)."
                     if findings

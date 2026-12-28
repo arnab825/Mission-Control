@@ -1067,6 +1067,23 @@ def handle_diagnose_wine_log(payload: dict, pipeline, bridge, config) -> None:
         bridge.update_state({"wine_proton_error": "Unable to scan launch log."})
 
 
+def handle_delete_wine_game(payload: dict, pipeline, bridge, config) -> None:
+    """Removes a saved per-game Wine/Proton compatibility profile."""
+    try:
+        from system.wine_proton_manager import wine_proton_manager
+        game_title = str(payload.get("game_title") or "").strip()
+        if not game_title:
+            return
+        wine_proton_manager.delete_game_config(game_title)
+        bridge.update_state({
+            "wine_proton_state": wine_proton_manager.get_state(),
+            "wine_proton_error": None,
+        })
+    except Exception as e:
+        logger.error("Failed to delete Wine game config: %s", e, exc_info=True)
+        bridge.update_state({"wine_proton_error": "Unable to remove game compatibility profile."})
+
+
 def handle_get_gaming_news(payload: dict, pipeline, bridge, config) -> None:
     """Fetches real-time live gaming news dispatches from top RSS feeds and synchronizes with bridge."""
     import time
