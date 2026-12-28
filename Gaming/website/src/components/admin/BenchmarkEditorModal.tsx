@@ -107,13 +107,22 @@ async function compressOversizedDataUri(src: string): Promise<string> {
   }
 }
 
-function titleFromFilename(filename: string, fallback: string): string {
-  return (
-    filename
-      .replace(/\.[^/.]+$/, "")
-      .replace(/[_-]+/g, " ")
-      .trim() || fallback
-  );
+function titleFromFilename(
+  filename: string,
+  fallback: string,
+  gameName?: string
+): string {
+  const stem = filename
+    .replace(/\.[^/.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  const isGeneric =
+    !stem ||
+    /^(screenshot|screen shot|capture|image|img|dsc|photo)\s*(\(\d+\)|\d+)?$/i.test(stem);
+  if (isGeneric) {
+    return gameName?.trim() ? `${gameName.trim()} — ${fallback}` : fallback;
+  }
+  return stem;
 }
 
 export default function BenchmarkEditorModal({
@@ -185,7 +194,8 @@ export default function BenchmarkEditorModal({
       } else if (target.type === "screenshot" && typeof target.index === "number") {
         const defaultTitle = titleFromFilename(
           data.name || file.name || "",
-          `Screenshot ${target.index + 1}`
+          `Telemetry Capture ${target.index + 1}`,
+          form.name
         );
         setForm((prev) => {
           const next = [...prev.screenshots];
@@ -217,13 +227,24 @@ export default function BenchmarkEditorModal({
     setNotice("");
 
     try {
+      const defaultDesc = [
+        form.testedSpecs.avgFps,
+        form.testedSpecs.resolution,
+        form.testedSpecs.vramUsed ? `VRAM ${form.testedSpecs.vramUsed}` : "",
+      ]
+        .filter(Boolean)
+        .join(" • ");
       const uploaded = await Promise.all(
         files.map(async (file, idx) => {
           const data = await uploadSingleMedia(file);
           return {
             src: data.url,
-            title: titleFromFilename(file.name, `Screenshot ${idx + 1}`),
-            desc: "",
+            title: titleFromFilename(
+              file.name,
+              `Telemetry Capture ${form.screenshots.length + idx + 1}`,
+              form.name
+            ),
+            desc: defaultDesc,
           };
         })
       );

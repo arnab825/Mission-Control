@@ -239,9 +239,16 @@ export const FeaturedBenchmarkCard: React.FC<FeaturedBenchmarkCardProps> = ({
                         className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent flex items-end p-2 sm:p-3">
-                        <div className="text-white font-mono text-[10px] sm:text-[11px] font-bold truncate flex items-center gap-1 sm:gap-1.5">
-                          <Maximize2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-neon-green shrink-0" />
-                          <span className="truncate">{ss.title}</span>
+                        <div className="w-full min-w-0">
+                          <div className="text-white font-mono text-[10px] sm:text-[11px] font-bold truncate flex items-center gap-1 sm:gap-1.5">
+                            <Maximize2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-neon-green shrink-0" />
+                            <span className="truncate">{ss.title}</span>
+                          </div>
+                          {ss.desc && (
+                            <div className="text-gray-400 font-mono text-[9px] line-clamp-1">
+                              {ss.desc}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
