@@ -51,7 +51,19 @@ export default function GamesTestedClient() {
   const [os, setOs] = useState<OS>(null);
 
   const featuredGame = profiles[selectedGameId] || getBenchmarkProfileById(selectedGameId);
-  const screenshots = featuredGame.screenshots || [];
+  const rawScreenshots = featuredGame.screenshots || [];
+  const screenshots =
+    featuredGame.coverImage &&
+    !rawScreenshots.some((s) => s.src === featuredGame.coverImage)
+      ? [
+          ...rawScreenshots,
+          {
+            src: featuredGame.coverImage,
+            title: `${featuredGame.name} — Cover`,
+            desc: featuredGame.overview,
+          },
+        ]
+      : rawScreenshots;
 
   const fetchBenchmarks = async () => {
     try {
