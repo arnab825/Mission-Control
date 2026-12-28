@@ -1,3 +1,11 @@
+param(
+  [ValidateSet("all", "win", "linux")]
+  [string]$Target = "all",
+  [string]$Formats = "",
+  [switch]$SkipBuild,
+  [switch]$PublishOnly
+)
+
 $ErrorActionPreference = 'Stop'
 
 # Store caller's directory and switch to script root to ensure paths resolve correctly
@@ -74,16 +82,53 @@ if (-not $tag) {
   $env:CI_COMMIT_TAG = $tag
 }
 
-Write-Host "Running Woodpecker CI pipeline locally using local backend..."
-# Run woodpecker-cli exec with correct local engine parameters, event type, git ref, and secrets mapping
+Write-Host "Target: $Target | Formats: $(if ($Formats) { $Formats } else { 'default' }) | SkipBuild: $SkipBuild | PublishOnly: $PublishOnly" -ForegroundColor Cyan
 try {
-  & $cliPath exec --backend-engine local --local --pipeline-event tag --commit-ref "refs/tags/$tag" --secrets github_token="$env:GITHUB_TOKEN" .woodpecker/release.yml
+  if ($Target -eq "all" -and -not $Formats -and -not $SkipBuild -and -not $PublishOnly) {
+    Write-Host "Running full Woodpecker CI pipeline locally..."
+    & $cliPath exec --backend-engine local --local --pipeline-event tag --commit-ref "refs/tags/$tag" --secrets github_token="$env:GITHUB_TOKEN" .woodpecker/release.yml
+  } else {
+    $env:BUILD_TARGET = $Target
+    if ($Formats) {
+      $env:LINUX_FORMATS = $Formats
+    } else {
+      $env:LINUX_FORMATS = $null
+    }
+
+    if (-not $PublishOnly) {
+      if (-not $SkipBuild) {
+        & (Join-Path $PSScriptRoot ".woodpecker\scripts\stamp_version.ps1")
+        & (Join-Path $PSScriptRoot ".woodpecker\scripts\compile_backend.ps1")
+        & (Join-Path $PSScriptRoot ".woodpecker\scripts\move_backend.ps1")
+        & (Join-Path $PSScriptRoot ".woodpecker\scripts\clean_frontend.ps1")
+        Push-Location (Join-Path $PSScriptRoot "Gaming\frontend")
+        try {
+          npm run build
+          if ($Target -eq "all" -or $Target -eq "win") {
+            npm run package
+            node patch-nsis.mjs
+          }
+        } finally {
+          Pop-Location
+        }
+      } else {
+        $env:SKIP_LINUX_DIR = "1"
+      }
+
+      & (Join-Path $PSScriptRoot ".woodpecker\scripts\build_nsis.ps1")
+    }
+
+    & (Join-Path $PSScriptRoot ".woodpecker\scripts\publish_release.ps1")
+  }
 } finally {
   # Automatically restore local build-stamped files so Git working tree remains clean
   try {
     git checkout -- Gaming/backend/version.json Gaming/frontend/package.json 2>&1 | Out-Null
   } catch {}
-  # Clear the commit tag environment variable so subsequent runs in the same PowerShell session will prompt again
+  # Clear environment variables so subsequent runs in the same PowerShell session start clean
   $env:CI_COMMIT_TAG = $null
+  $env:BUILD_TARGET = $null
+  $env:LINUX_FORMATS = $null
+  $env:SKIP_LINUX_DIR = $null
   Pop-Location
 }

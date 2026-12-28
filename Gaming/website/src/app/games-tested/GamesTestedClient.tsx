@@ -63,7 +63,13 @@ export default function GamesTestedClient() {
         setGamesList(data.testedGames);
         const params =
           typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-        if (!params?.get("game")) {
+        const gameParam = params?.get("game");
+        if (
+          gameParam &&
+          (data.profiles?.[gameParam] || data.testedGames.some((g) => g.id === gameParam))
+        ) {
+          setSelectedGameId(gameParam);
+        } else if (!gameParam) {
           setSelectedGameId(data.testedGames[0].id);
         }
       }
