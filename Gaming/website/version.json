@@ -1,8 +1,18 @@
 {
-    "version":  "4.2.6",
-    "release_date":  "2026-12-27",
+    "version":  "4.2.7",
+    "release_date":  "2026-12-28",
     "update_check_url":  "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
     "changelog":  [
+                      {
+                          "version":  "4.2.7",
+                          "date":  "2026-12-28",
+                          "title":  "Wine \u0026 Proton Launcher Refinements, Benchmark Editor \u0026 DPO Training",
+                          "highlights":  [
+                                             "Refined Wine \u0026 Proton Launcher with strict input/quoting validation, profile deletion, quick presets, live Linux/Steam Deck command preview, and expanded Anti-Cheat/VRAM log diagnostics",
+                                             "Added interactive BenchmarkEditorModal, FeaturedBenchmarkCard, GamesTestedClient, and admin benchmark API routes",
+                                             "Added cross-platform RPM packager, NSIS build script, and Aero Agent LoRA DPO trainer script"
+                                         ]
+                      },
                       {
                           "version":  "4.2.6",
                           "date":  "2026-12-27",
