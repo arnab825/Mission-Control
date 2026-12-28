@@ -56,12 +56,12 @@ export default function GamesTestedClient() {
     featuredGame.coverImage &&
     !rawScreenshots.some((s) => s.src === featuredGame.coverImage)
       ? [
-          ...rawScreenshots,
           {
             src: featuredGame.coverImage,
             title: `${featuredGame.name} — Cover`,
             desc: featuredGame.overview,
           },
+          ...rawScreenshots,
         ]
       : rawScreenshots;
 
