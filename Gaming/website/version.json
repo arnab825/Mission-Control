@@ -244,7 +244,7 @@
                           "title":  "Gameplay Video Recording, Screenshot Capture Suite \u0026 Universal Benchmark Reporting",
                           "highlights":  [
                                              "Implemented high-performance zero-lag Gameplay Video Recorder with OpenCV background thread encoding and hardware acceleration fallback (NVENC/AVC1/H264/MP4V)",
-                                             "Engineered rolling in-memory highlight clip buffer (15sÃ¢â‚¬â€œ90s) enabling 30-second instant replay capture during high-action gaming moments",
+                                             "Engineered rolling in-memory highlight clip buffer (15sÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“90s) enabling 30-second instant replay capture during high-action gaming moments",
                                              "Built comprehensive Screenshot Capture Engine with automatic desktop capture fallback, base64 thumbnail generation, and multi-format export (PNG/JPEG)",
                                              "Added tabbed Recent Media drawer in Vision Control Center supporting video clip playback, screenshot previews, folder navigation, and instant downloads",
                                              "Universalized Benchmark Reporting with persistent localStorage caching, global event dispatching, and dedicated Stability Lab Frametime Suite featuring one-click JSON and Markdown exports"
@@ -450,8 +450,8 @@
                           "title":  "1440p/1600p QHD+ Display Optimization \u0026 ROM Scanning Schema Validation Fix",
                           "highlights":  [
                                              "Resolved Pydantic schema validation rejection on scan_roms and set_rom_paths commands when dispatched with authenticated user session context",
-                                             "Engineered ultra-responsive layouts for 1440p (2560Ãƒâ€”1440) and 1600p (2560Ãƒâ€”1600 QHD+) displays across the Emulators \u0026 ROMs Hub and Game Intelligence Library",
-                                             "Expanded Emulators \u0026 ROMs Hub modal geometry with dynamic widescreen scaling up to max-w-7xl, multi-column emulator grids (3Ã¢â‚¬â€œ4 columns), and side-by-side ROM directory cards",
+                                             "Engineered ultra-responsive layouts for 1440p (2560ÃƒÆ’Ã¢â‚¬â€1440) and 1600p (2560ÃƒÆ’Ã¢â‚¬â€1600 QHD+) displays across the Emulators \u0026 ROMs Hub and Game Intelligence Library",
+                                             "Expanded Emulators \u0026 ROMs Hub modal geometry with dynamic widescreen scaling up to max-w-7xl, multi-column emulator grids (3ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“4 columns), and side-by-side ROM directory cards",
                                              "Upgraded Game Intelligence grid scaling seamlessly across 1 to 6 columns for ultrawide and high-DPI displays with proportional card aspect ratios",
                                              "Redesigned widescreen empty states with responsive vertical centering, refined typography, and instant action triggers for Full Scan, Emulators \u0026 ROMs Hub, and Web Discovery"
                                          ]

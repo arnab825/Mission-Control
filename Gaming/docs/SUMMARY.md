@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.2.6 (Latest)** | **Benchmark Ordering, Media Upload Validation & DPO Trainer Windows Fix** — Ordered newly added non-seed benchmarks (including Uncharted 4) at the top of the Games Tested page and homepage |
+| **v4.2.7 (Latest)** | **Wine & Proton Launcher Refinements, Benchmark Editor & DPO Training** — Refined Wine & Proton Launcher with strict input/quoting validation, profile deletion, quick presets, live Linux/Steam Deck command preview, and expanded Anti-Cheat/VRAM log diagnostics |
+| **v4.2.6** | **Benchmark Ordering, Media Upload Validation & DPO Trainer Windows Fix** — Ordered newly added non-seed benchmarks (including Uncharted 4) at the top of the Games Tested page and homepage |
 | **v4.2.5** | **Universal Multi-Game Collection HUD Resolution** — Resolved active game titles for multi-game collections (e.g. Uncharted: Legacy of Thieves Collection, Mass Effect Legendary Edition, BioShock Collection, GTA Trilogy, Crysis Remastered Trilogy, and more). |
 | **v4.2.4** | **Stability Lab, Vision & Packaging Responsive UI Fixes** — Fixed Stability Lab One-Click Game Mode and Benchmark Session text squeezing across restored and full-screen windows. |
 | **v4.2.3** | **Library AI, Account Security Isolation, Memory Engine & UI Fixes** — Fixed Library classification and excluded UnityCrashHandler, BootstrapPackagedGame, and repack installers. |
