@@ -1915,10 +1915,10 @@ async function createWindow() {
     width: 600,
     height: 400,
     transparent: false,
-    backgroundColor: '#0d0f14',
+    backgroundColor: '#050508',
     frame: false,
     alwaysOnTop: true,
-    show: false, // Wait for ready-to-show so no blank black frame flashes before logo renders
+    show: true,
     icon: getWindowIcon(),
     webPreferences: {
       nodeIntegration: false,

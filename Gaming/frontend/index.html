@@ -7,7 +7,10 @@
     <title>Mission Control — Agentic Gaming Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <style>
+      html, body { margin: 0; padding: 0; background: #040406; overflow: hidden; }
+    </style>
     <script>
       (function() {
         try {
@@ -48,8 +51,8 @@
   </head>
   <body>
     <div id="root">
-      <div style="min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#040406;color:#fff;font-family:Inter,system-ui,sans-serif;gap:14px;">
-        <img src="./logo.png" alt="Mission Control" style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(118,185,0,0.45));" />
+      <div style="height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#040406;color:#fff;font-family:Inter,system-ui,sans-serif;gap:14px;">
+        <img src="./logo.png" alt="Mission Control" style="width:56px;height:56px;border-radius:14px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(118,185,0,0.45));" />
         <div style="font-size:12px;font-weight:800;letter-spacing:0.28em;text-transform:uppercase;color:#a1a1aa;">
           Mission <span style="color:#76b900;">Control</span>
         </div>
