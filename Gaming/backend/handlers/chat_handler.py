@@ -44,20 +44,40 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
 
     def _do_execute():
         full_response = ""
+        start_ts = _time.monotonic()
+        first_token_ts = None
+        active_model = (
+            getattr(pipeline, "active_model_name", None)
+            or getattr(getattr(pipeline, "ai_router", None), "active_model", None)
+            or (config.get("ai", {}) or {}).get("model")
+            or "Auto"
+        )
+        short_model = str(active_model).split("/")[-1]
+
+        def _build_engine_telemetry(streaming: bool) -> dict:
+            now_m = _time.monotonic()
+            elapsed = max(0.05, now_m - (first_token_ts or start_ts))
+            est_tokens = max(0, int(len(full_response) / 4))
+            tps = round(est_tokens / elapsed, 1) if est_tokens > 0 else 0.0
+            lat_ms = round(((first_token_ts or now_m) - start_ts) * 1000)
+            return {
+                "tokens_per_sec": tps,
+                "latency_ms": lat_ms,
+                "model": short_model,
+                "streaming": streaming,
+                "updated_at": _time.time(),
+            }
+
         try:
+            bridge.update_state({"ai_engine_telemetry": _build_engine_telemetry(True)})
             generator = pipeline.handle_directive_stream(directive, user_id=user_id)
 
-            # ── Token broadcast throttling ──────────────────────────────────────────
-            # Sending every individual token as a separate WebSocket message causes
-            # hundreds of near-simultaneous React re-renders (agent_response is a
-            # CRITICAL_KEY that bypasses all throttling in useBridge).  Instead we
-            # accumulate tokens for up to BATCH_MS milliseconds and then flush the
-            # accumulated text as a single broadcast.  This cuts WS messages from
-            # ~200+ per response down to ~20-30 with zero perceptible latency change.
             BATCH_MS = 80  # ms between progressive frontend updates
             last_flush = _time.monotonic()
 
             for chunk in generator:
+                if first_token_ts is None and chunk:
+                    first_token_ts = _time.monotonic()
                 full_response += chunk
                 now = _time.monotonic()
                 if (now - last_flush) * 1000 >= BATCH_MS:
@@ -68,7 +88,10 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
                         flags=re.IGNORECASE
                     ).strip()
                     if clean_preview:
-                        bridge.update_state({"agent_response": clean_preview})
+                        bridge.update_state({
+                            "agent_response": clean_preview,
+                            "ai_engine_telemetry": _build_engine_telemetry(True),
+                        })
                     last_flush = now
         except Exception as err:
             logger.error("Error during agent stream execution: %s", err)
@@ -104,7 +127,10 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
         if pipeline and pipeline.memory:
             pipeline.memory.add_chat_message(session_id, "agent", full_response, user_id=user_id)
 
-        state_updates = {"agent_response": full_response}
+        state_updates = {
+            "agent_response": full_response,
+            "ai_engine_telemetry": _build_engine_telemetry(False),
+        }
         if "🎮 **Agentic Launcher**" in full_response:
             state_updates["launch_status"] = {"success": True, "game_name": "Application", "trigger": "agent"}
         if "🖥️ **Agentic Navigation**" in full_response:

@@ -35,15 +35,17 @@ const cleanElectronBuildPlugin = () => ({
     try {
       const src = path.resolve('electron/splash.html');
       const dest = path.resolve('dist-electron/splash.html');
-      fs.copyFileSync(src, dest);
-      console.log('✓ Copied splash.html to dist-electron');
-
       const srcLogo = path.resolve('public/logo.png');
       const destLogo = path.resolve('dist-electron/logo.png');
+      let splashHtml = fs.readFileSync(src, 'utf-8');
       if (fs.existsSync(srcLogo)) {
         fs.copyFileSync(srcLogo, destLogo);
-        console.log('✓ Copied logo.png to dist-electron');
+        const b64 = fs.readFileSync(srcLogo).toString('base64');
+        splashHtml = splashHtml.replace('src="logo.png"', `src="data:image/png;base64,${b64}"`);
+        console.log('✓ Copied & inlined logo.png into splash.html');
       }
+      fs.writeFileSync(dest, splashHtml, 'utf-8');
+      console.log('✓ Built dist-electron/splash.html');
     } catch (err) {
       console.error('Failed to copy splash assets:', err);
     }
@@ -450,6 +452,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  base: './',
   test: {
     globals: true,
     environment: 'jsdom',

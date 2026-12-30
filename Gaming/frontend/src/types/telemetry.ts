@@ -95,6 +95,13 @@ export interface TelemetryState {
   agent_intent?: string;
   agent_action?: string;
   agent_response?: string;
+  ai_engine_telemetry?: {
+    tokens_per_sec?: number;
+    latency_ms?: number;
+    model?: string;
+    streaming?: boolean;
+    updated_at?: number;
+  };
   voice_prompt?: string;   // last STT transcript — populated by _handle_voice_command
   mic_active?: boolean;    // true when the push-to-toggle STT mic is actively listening
   

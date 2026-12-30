@@ -2592,11 +2592,11 @@ const AgentPage: React.FC<{
                     <h3 className="text-[9px] font-black text-zinc-300 uppercase tracking-[0.15em]">Neural Status</h3>
                   </div>
                   <div className="space-y-1.5">
-                    <StatusItem label="Neural Agent" active={isAgentic} icon={BrainCircuit} />
-                    <StatusItem label="Vision" active={state?.is_game_active || false} icon={Layers} />
-                    <StatusItem label="Bridge" active={true} icon={Zap} />
-                    <StatusItem label="IO Hook" active={true} icon={Cpu} />
-                    <StatusItem label="Voice" active={isListening} icon={Mic} />
+                    <StatusItem label="Neural Agent" active={Boolean(isAgentic || state?.ai_engine_telemetry?.streaming)} icon={BrainCircuit} />
+                    <StatusItem label="Vision" active={Boolean(state?.is_game_active || (state as any)?.vision_pipeline_active)} icon={Layers} />
+                    <StatusItem label="Bridge" active={Boolean(state)} icon={Zap} />
+                    <StatusItem label="IO Hook" active={Boolean(state)} icon={Cpu} />
+                    <StatusItem label="Voice" active={Boolean(isListening || state?.mic_active)} icon={Mic} />
                     <StatusItem label="Library Server" active={libraryServerOnline} icon={Server} />
                   </div>
                 </div>
@@ -2614,25 +2614,43 @@ const AgentPage: React.FC<{
                   </div>
                 </div>
 
-                {/* Reasoning Engine */}
+                {/* Reasoning Engine (Live Backend Telemetry) */}
                 <div className="pt-4 border-t border-white/4">
                   <div className="p-3 rounded-xl bg-white/[0.06] border border-white/15 shadow-[0_0_15px_rgba(118, 185, 0,0.03)] relative">
                     <div className="absolute top-2.5 right-2.5">
-                      <div className="w-1.5 h-1.5 rounded-full bg-neon-yellow shadow-[0_0_6px_#10b981]" />
+                      <div
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          state?.ai_engine_telemetry?.streaming
+                            ? 'bg-neon-green animate-ping shadow-[0_0_8px_#76b900]'
+                            : state?.ai_engine_telemetry
+                            ? 'bg-neon-yellow shadow-[0_0_6px_#10b981]'
+                            : 'bg-zinc-600'
+                        }`}
+                      />
                     </div>
                     <p className="text-[8px] font-black text-neon-green/50 uppercase tracking-[0.15em] mb-2">Engine</p>
                     <div className="space-y-1.5 font-mono text-[9px]">
                       <div className="flex justify-between">
                         <span className="text-zinc-600">T/S</span>
-                        <span className="text-zinc-400 font-bold">1,402</span>
+                        <span className="text-zinc-300 font-bold">
+                          {state?.ai_engine_telemetry?.tokens_per_sec != null
+                            ? state.ai_engine_telemetry.tokens_per_sec.toFixed(1)
+                            : '0.0'}
+                        </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-zinc-600">LAT</span>
-                        <span className="text-zinc-400 font-bold">42ms</span>
+                        <span className="text-zinc-300 font-bold">
+                          {state?.ai_engine_telemetry?.latency_ms != null
+                            ? `${state.ai_engine_telemetry.latency_ms}ms`
+                            : '---'}
+                        </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-zinc-600">MDL</span>
-                        <span className="text-zinc-400 font-bold">Nemotron</span>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-zinc-600 shrink-0">MDL</span>
+                        <span className="text-zinc-300 font-bold truncate">
+                          {state?.ai_engine_telemetry?.model || 'Auto'}
+                        </span>
                       </div>
                     </div>
                   </div>
