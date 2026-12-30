@@ -1318,9 +1318,28 @@ class GamingAssistantPipeline:
             while self.running:
                 start = time.perf_counter()
                 
-                frame = self.capture.get_frame()
-                
                 is_active, is_focused, title = self._is_game_active()
+                with self._state_lock:
+                    is_manual_vision = self._game_state.get("vision_manual_override", False)
+
+                if not is_active and not is_manual_vision:
+                    if not hasattr(self, "_last_is_focused"):
+                        self._last_is_focused = None
+                    self._last_is_focused = None
+                    with self._state_lock:
+                        self._game_state["is_game_active"] = False
+                        self._game_state["is_game_focused"] = False
+                        self._game_state["health"] = 100.0
+                        self._game_state["is_low_health"] = False
+                        self._game_state["detections_count"] = 0
+                        self._game_state["detections"] = []
+                        self._game_state["scene_type"] = "waiting"
+                        self._game_state["scene_confidence"] = 1.0
+                        self._game_state["brain_advice"] = {"priority": "low", "advice": f"Waiting for game... (Active: {title})"}
+                    time.sleep(0.5)
+                    continue
+
+                frame = self.capture.get_frame()
                 if is_active:
                     if not hasattr(self, "_last_is_focused"):
                         self._last_is_focused = None
@@ -1674,21 +1693,22 @@ class GamingAssistantPipeline:
                 continue
             start = time.perf_counter()
             
-            # Throttle capture loop when game is inactive to save CPU/GPU resources,
-            # unless gameplay recording is actively running.
+            # Pause capture loop completely when game, recording, and manual vision are inactive
+            # to keep idle CPU/GPU usage near 0% and prevent laptop fan spin-up.
             with self._state_lock:
                 is_active = self._game_state.get("is_game_active", False)
+                is_manual_vision = self._game_state.get("vision_manual_override", False)
             is_recording = bool(hasattr(self, "video_recorder") and self.video_recorder and self.video_recorder.is_recording)
 
-            if is_active or is_recording:
+            if is_active or is_recording or is_manual_vision:
                 current_hz = max(self.capture_hz, self.video_recorder.target_fps) if is_recording and hasattr(self, "video_recorder") and self.video_recorder else self.capture_hz
                 interval = 1.0 / current_hz if current_hz > 0 else 0.0
             else:
-                current_hz = 10.0
-                interval = 0.1
                 _consecutive_none_frames = 0  # Reset when no game is active
                 _dxgi_failover_count = 0      # Reset failover state for next game session
                 _window_fallback_tried = False # Reset window-backend attempt flag
+                time.sleep(0.5)
+                continue
             
             try:
                 frame = self.capture.get_frame()
