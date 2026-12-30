@@ -2,6 +2,11 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-30 — v4.2.8: Settings UI & GPU Pipeline Overhaul
+
+- Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection
+- Balanced DLSS 5 Neural Studio grids & layered Live Hardware Status bar
+
 ### Patch: 2026-12-26 — v4.2.5: Universal Multi-Game Collection HUD Resolution
 
 - Resolved active game titles for multi-game collections (e.g. Uncharted: Legacy of Thieves Collection, Mass Effect Legendary Edition, BioShock Collection, GTA Trilogy, Crysis Remastered Trilogy, and more)

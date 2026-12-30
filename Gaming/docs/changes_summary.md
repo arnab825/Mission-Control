@@ -10,7 +10,28 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.5 (Latest) — Universal Multi-Game Collection HUD Resolution
+## 🌟 Version v4.2.8 (Latest) — Settings UI & GPU Pipeline Overhaul
+
+### 🛠️ Key Highlights
+1. **Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection**
+2. **Balanced DLSS 5 Neural Studio grids & layered Live Hardware Status bar**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.5 — Universal Multi-Game Collection HUD Resolution
 
 ### 🛠️ Key Highlights
 1. **Resolved active game titles for multi-game collections (e.g. Uncharted: Legacy of Thieves Collection, Mass Effect Legendary Edition, BioShock Collection, GTA Trilogy, Crysis Remastered Trilogy, and more)**
