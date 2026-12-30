@@ -1,6 +1,16 @@
 {
-  "timestamp": 1798616321.3801122,
+  "timestamp": 1798621901.1761432,
   "items": [
+    {
+      "id": "https://www.polygon.com/best-far-side-polar-bear-comics/",
+      "title": "5 Hilariously Dark \u2018Far Side\u2019 Comics Starring Polar Bears",
+      "link": "https://www.polygon.com/best-far-side-polar-bear-comics/",
+      "description": "Gary Larson gave polar bears a wonderfully sinister sense of humor in The Far Side. Here are five of his funniest polar bear comics.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Wed, 30 Dec 2026 09:00:20 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/screen-shot-2026-12-29-at-4-50-00-pm-ce6fb552c9f73613ce866f3d247703e7.jpg"
+    },
     {
       "id": "https://www.polygon.com/6-modern-fantasy-books-like-lord-of-the-rings/",
       "title": "6 Modern Fantasy Books That Rival The Lord of the Rings",
@@ -232,16 +242,6 @@
       "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/marvel-doomsday-concept-art-2.jpg"
     },
     {
-      "id": "https://www.polygon.com/gta-6-boobie-mike-forbs-actor-threats-george-anthony-richardson-lawsuit/",
-      "title": "An Unexpected 'GTA 6' Character Can't Seem To Stay Out Of The Headlines",
-      "link": "https://www.polygon.com/gta-6-boobie-mike-forbs-actor-threats-george-anthony-richardson-lawsuit/",
-      "description": "GTA 6's Boobie has attracted fan backlash and is now at the heart of a lawsuit between a voice actor and Rockstar Games",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Tue, 29 Dec 2026 17:12:31 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/grand-theft-auto-6-boobie-ike.jpg"
-    },
-    {
       "id": "https://kotaku.com/an-interesting-detail-about-avengers-doomsday-is-only-explained-in-a-random-lego-video-2001014449",
       "title": "An Interesting Detail From Avengers: Doomsday Is Only Explained In A Random Lego Video",
       "link": "https://kotaku.com/an-interesting-detail-about-avengers-doomsday-is-only-explained-in-a-random-lego-video-2001014449",
@@ -412,16 +412,6 @@
       "imageUrl": "https://assetsio.gnwcdn.com/Screenshot-2026-12-29-at-14.24.59.png?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
     },
     {
-      "id": "https://www.pcgamer.com/hardware/having-correctly-predicted-every-beat-of-pc-gaming-in-2026-i-am-once-more-using-my-prophetic-powers-to-manifest-a-banging-2027/",
-      "title": "Having correctly predicted every beat of PC gaming in 2026* I am once more using my prophetic powers to manifest a banging 2027",
-      "link": "https://www.pcgamer.com/hardware/having-correctly-predicted-every-beat-of-pc-gaming-in-2026-i-am-once-more-using-my-prophetic-powers-to-manifest-a-banging-2027/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Tue, 29 Dec 2026 14:00:00 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/vQ5Ey7aPB7EvPNAj3wLaBS-1920-80.png"
-    },
-    {
       "id": "https://www.pcgamer.com/hardware/vr-hardware/pc-gamer-hardware-awards-the-best-vr-headset-of-2026-is-the-steam-frame/",
       "title": "PC Gamer Hardware Awards: The best VR headset of 2026 is... the Steam Frame",
       "link": "https://www.pcgamer.com/hardware/vr-hardware/pc-gamer-hardware-awards-the-best-vr-headset-of-2026-is-the-steam-frame/",
@@ -430,6 +420,16 @@
       "category": "PC Gaming",
       "pubDate": "Tue, 29 Dec 2026 14:00:00 +0000",
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/sQm2j4mxgdmFJDcFd94i3U-1920-80.png"
+    },
+    {
+      "id": "https://www.pcgamer.com/hardware/having-correctly-predicted-every-beat-of-pc-gaming-in-2026-i-am-once-more-using-my-prophetic-powers-to-manifest-a-banging-2027/",
+      "title": "Having correctly predicted every beat of PC gaming in 2026* I am once more using my prophetic powers to manifest a banging 2027",
+      "link": "https://www.pcgamer.com/hardware/having-correctly-predicted-every-beat-of-pc-gaming-in-2026-i-am-once-more-using-my-prophetic-powers-to-manifest-a-banging-2027/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Tue, 29 Dec 2026 14:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/vQ5Ey7aPB7EvPNAj3wLaBS-1920-80.png"
     },
     {
       "id": "https://www.pcgamer.com/games/pc-gamer-survival-dweeb-christopher-livingstons-top-10-games-of-the-year/",

@@ -235,15 +235,22 @@ $changesFormatted
             # 2. Build Linux dir with Defender EPERM retry loop
             $linuxBuilt = $false
             for ($attempt = 1; $attempt -le 3; $attempt++) {
-                Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp" -ErrorAction SilentlyContinue
-                Remove-Item -Force -Recurse "$PSScriptRoot/../frontend/out/dist/linux-unpacked" -ErrorAction SilentlyContinue
+                $tmpDir = "$PSScriptRoot/../frontend/out/dist/linux-unpacked.tmp"
+                $outDir = "$PSScriptRoot/../frontend/out/dist/linux-unpacked"
+                foreach ($dir in @($tmpDir, $outDir)) {
+                    if (Test-Path $dir) {
+                        Remove-Item -Force -Recurse $dir -ErrorAction SilentlyContinue
+                        if (Test-Path $dir) { cmd /c "rmdir /s /q `"$dir`"" 2>$null }
+                    }
+                }
+                Start-Sleep -Seconds 2
                 npx electron-builder --linux dir --publish never
                 if ($LASTEXITCODE -eq 0) {
                     $linuxBuilt = $true
                     break
                 }
-                Write-Warning "Linux dir build attempt $attempt failed (Windows Defender EPERM lock). Waiting 5s before retry..."
-                Start-Sleep -Seconds 5
+                Write-Warning "Linux dir build attempt $attempt failed (Windows Defender EPERM lock). Waiting 8s before retry..."
+                Start-Sleep -Seconds 8
             }
             if (-not $linuxBuilt) {
                 throw "Linux electron-builder failed after 3 attempts with exit code $LASTEXITCODE"
