@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { emojify } from 'node-emoji';
 import {
   Terminal,
   Send,
@@ -136,6 +137,43 @@ const ChatBubble: React.FC<{
   onActionConfirm?: (actionId: string, confirmed: boolean) => void;
 }> = React.memo(({ role, text, time, isTyping, isThinking, id, isPopup, isCompact, onTypingComplete, onRetry, onToggleTTS, isTTSEnabled, searchStatus, onFeedback, onActionConfirm }) => {
   const { user, isSignedIn } = useUser();
+  const [cachedAuthUser, setCachedAuthUser] = useState<any>(() => {
+    try {
+      const raw = typeof window !== 'undefined' ? window.localStorage?.getItem('mc_authenticated_user') : null;
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const syncAuth = () => {
+      try {
+        const raw = window.localStorage?.getItem('mc_authenticated_user');
+        setCachedAuthUser(raw ? JSON.parse(raw) : null);
+      } catch (_) {}
+    };
+    window.addEventListener('mc-auth-state-changed', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('mc-auth-state-changed', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
+
+  const effectiveSignedIn = Boolean(isSignedIn || cachedAuthUser);
+  const effectiveAvatarUrl =
+    (isSignedIn && user?.imageUrl) ||
+    cachedAuthUser?.imageUrl ||
+    cachedAuthUser?.avatarUrl ||
+    '';
+  const effectiveUserLabel =
+    (isSignedIn && (user?.fullName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.username || user?.firstName)) ||
+    cachedAuthUser?.fullName ||
+    `${cachedAuthUser?.firstName || ''} ${cachedAuthUser?.lastName || ''}`.trim() ||
+    cachedAuthUser?.username ||
+    cachedAuthUser?.firstName ||
+    'You';
   const [displayedText, setDisplayedText] = useState(isTyping ? '' : text);
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(text);
@@ -249,10 +287,12 @@ const ChatBubble: React.FC<{
   const renderFormattedText = (rawText: string) => {
     if (!rawText) return null;
     const cleanText = rawText.split('\u200b')[0];
-    const sanitizedText = cleanText
-      .replace(/\[ACTION_CARD:(\{[\s\S]*?\})\]/gi, '')
-      .replace(/\[\s*(?:SYSTEM_COMMAND|LAUNCH_COMMAND|TOOL_CALL|WebSearchTrigger|[A-Z_]{3,}):[^\]]*\]?/gi, '')
-      .trim();
+    const sanitizedText = emojify(
+      cleanText
+        .replace(/\[ACTION_CARD:(\{[\s\S]*?\})\]/gi, '')
+        .replace(/\[\s*(?:SYSTEM_COMMAND|LAUNCH_COMMAND|TOOL_CALL|WebSearchTrigger|[A-Z_]{3,}):[^\]]*\]?/gi, '')
+        .trim()
+    );
 
     // Split text into lines
     const lines = sanitizedText.split('\n');
@@ -443,9 +483,13 @@ const ChatBubble: React.FC<{
               : 'bg-white/5 border border-white/10'
               }`}>
               {role === 'agent' ? (
-                <img src="/logo.png" alt="Mission Control" className={`w-full h-full object-contain p-0.5 ${isThinking ? 'animate-pulse' : ''}`} />
-              ) : isSignedIn && user?.imageUrl ? (
-                <img src={user.imageUrl} className="w-full h-full object-cover" alt="User" />
+                <img src="./logo.png" alt="Mission Control" className={`w-full h-full object-contain p-0.5 ${isThinking ? 'animate-pulse' : ''}`} />
+              ) : effectiveSignedIn && effectiveAvatarUrl ? (
+                <img src={effectiveAvatarUrl} className="w-full h-full object-cover" alt={effectiveUserLabel} referrerPolicy="no-referrer" />
+              ) : effectiveSignedIn ? (
+                <span className="text-[9px] font-black text-neon-green uppercase">
+                  {effectiveUserLabel.charAt(0)}
+                </span>
               ) : (
                 <div className="w-1 h-1 rounded-full bg-zinc-400" />
               )}
@@ -453,9 +497,7 @@ const ChatBubble: React.FC<{
             <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-widest">
               {role === 'agent'
                 ? isThinking ? 'Agent is thinking' : 'Agent'
-                : isSignedIn && user
-                  ? (user.username || user.firstName || 'You')
-                  : 'You'}
+                : effectiveUserLabel}
             </span>
             <span className="text-[8px] font-medium text-zinc-700">{time}</span>
           </div>
@@ -1695,7 +1737,13 @@ const AgentPage: React.FC<{
           { role: 'agent', text: '', time, timestamp: nowSec, isThinking: true, id: `msg_${Date.now()}_thinking` }
         ]
       }));
-      onCommand('execute', { input, sessionId, userId, isAgentic });
+      const resolvedUserName =
+        (isSignedIn && (user?.fullName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.username)) ||
+        cachedUserState?.fullName ||
+        `${cachedUserState?.firstName || ''} ${cachedUserState?.lastName || ''}`.trim() ||
+        cachedUserState?.username ||
+        '';
+      onCommand('execute', { input, sessionId, userId, userName: resolvedUserName, isAgentic });
       setInput('');
     };
 

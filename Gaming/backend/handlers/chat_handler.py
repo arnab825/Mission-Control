@@ -14,9 +14,12 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
     directive = payload.get("input", "")
     session_id = payload.get("sessionId") or "default"
     user_id = payload.get("userId", "guest")
+    user_name = str(payload.get("userName") or "").strip()
     is_agentic = payload.get("isAgentic")
     if pipeline:
         pipeline.active_chat_session_id = session_id
+        if user_name:
+            pipeline.active_user_name = user_name
         if is_agentic is not None:
             pipeline.agentic_mode_active = bool(is_agentic)
             bridge.update_state({"agent_intent": "autonomous" if is_agentic else "observing"})
