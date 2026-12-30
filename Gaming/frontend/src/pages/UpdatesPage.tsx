@@ -35,6 +35,21 @@ const compareSemVer = (a: string, b: string): number => {
   return 0;
 };
 
+type NativeUpdateState = {
+  status: 'idle' | 'checking' | 'available' | 'downloading' | 'paused' | 'up-to-date' | 'downloaded' | 'installed' | 'error' | 'not-supported' | 'cancelled';
+  version?: string;
+  date?: string;
+  notes?: string;
+  message?: string;
+  percent?: number;
+};
+
+// Module-level cache so navigating away from Updates and switching back never loses current/next release state
+let cachedNativeUpdate: NativeUpdateState | null = null;
+let cachedElectronVersion = '';
+let cachedUpdateState: any = null;
+let cachedChangelogsData: any = null;
+
 export const UpdatesPage: React.FC<UpdatesPageProps> = ({ 
   state, 
   sendCommand,
@@ -43,21 +58,14 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
   const [activeTab, setActiveTab] = React.useState<'check' | 'rollback' | 'changelogs'>(defaultTab);
   const [expandedVersions, setExpandedVersions] = React.useState<Record<string, boolean>>({});
   const logEndRef = useRef<HTMLDivElement>(null);
-  const [nativeUpdate, setNativeUpdate] = React.useState<{
-    status: 'idle' | 'checking' | 'available' | 'downloading' | 'paused' | 'up-to-date' | 'downloaded' | 'installed' | 'error' | 'not-supported' | 'cancelled';
-    version?: string;
-    date?: string;
-    notes?: string;
-    message?: string;
-    percent?: number;
-  }>({ status: 'idle' });
+  const [nativeUpdate, setNativeUpdate] = React.useState<NativeUpdateState>(() => cachedNativeUpdate || { status: 'idle' });
   const [isManualChecking, setIsManualChecking] = React.useState(false);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const manualCheckStatusRef = useRef<'idle' | 'checking'>('idle');
   const [rollbackInfo, setRollbackInfo] = React.useState<{ exists: boolean; version?: string } | null>(null);
   const [rollbackConfirm, setRollbackConfirm] = React.useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = React.useState(false);
-  const [electronVersion, setElectronVersion] = React.useState<string>('');
+  const [electronVersion, setElectronVersion] = React.useState<string>(() => cachedElectronVersion);
   const [releaseHealth, setReleaseHealth] = React.useState<{ status?: string; stable?: boolean; crashes?: number; crashCount?: number } | null>(null);
   const [preflightRisks, setPreflightRisks] = React.useState<{ riskLevel: string; warnings: string[] } | null>(null);
   const [isSetupModalOpen, setIsSetupModalOpen] = React.useState(false);
@@ -66,25 +74,36 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
   useEffect(() => {
     if (window.electronAPI?.getAppVersion) {
       window.electronAPI.getAppVersion().then((v: string) => {
-        if (v) setElectronVersion(v);
+        if (v) {
+          cachedElectronVersion = v;
+          setElectronVersion(v);
+        }
       }).catch(() => {});
     }
   }, []);
 
+  useEffect(() => {
+    if (nativeUpdate && nativeUpdate.status !== 'idle') {
+      cachedNativeUpdate = nativeUpdate;
+    } else if (nativeUpdate?.status === 'idle') {
+      cachedNativeUpdate = null;
+    }
+  }, [nativeUpdate]);
 
   useEffect(() => {
     setActiveTab(defaultTab);
+  }, [defaultTab]);
+
+  useEffect(() => {
     sendCommand('get_changelogs');
-    if (defaultTab === 'check') {
+    if (activeTab === 'check') {
       sendCommand('check_updates');
-      // Load persisted update state (pause/resume support)
+      // Load persisted update state (pause/resume + available/up-to-date support)
       if (window.electronAPI?.getElectronUpdateState) {
         window.electronAPI.getElectronUpdateState().then((savedState: any) => {
-          // Only restore in-progress states (downloading, available, downloaded).
-          // Discard paused/cancelled states on fresh launch — the user already exited
-          // during those states and they have no meaning after a restart.
-          const RESTORABLE_STATUSES = new Set(['downloading', 'available', 'downloaded']);
+          const RESTORABLE_STATUSES = new Set(['downloading', 'paused', 'available', 'downloaded', 'up-to-date']);
           if (savedState && savedState.status && RESTORABLE_STATUSES.has(savedState.status)) {
+            cachedNativeUpdate = savedState;
             setNativeUpdate(savedState);
           } else {
             window.electronAPI?.checkElectronUpdates?.();
@@ -100,12 +119,18 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
         }).catch(() => {});
       }
     }
-  }, [defaultTab]);
+  }, [activeTab]);
 
+  if (state?.update_state && state.update_state.status && state.update_state.status !== 'idle') {
+    cachedUpdateState = state.update_state;
+  }
+  if (state?.changelogs) {
+    cachedChangelogsData = state.changelogs;
+  }
 
-  const updateState = state?.update_state || { status: 'idle' };
+  const updateState = (state?.update_state && state.update_state.status !== 'idle' ? state.update_state : cachedUpdateState) || state?.update_state || { status: 'idle' };
   const installState = state?.update_install_state;
-  const changelogsData = state?.changelogs;
+  const changelogsData = state?.changelogs || cachedChangelogsData;
 
   useEffect(() => {
     if (window.electronAPI?.onElectronUpdateStatus) {
@@ -583,14 +608,20 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
                         style={{ width: `${nativeUpdate.percent || 0}%` }}
                       />
                     </div>
-                    <p className="text-[9px] text-zinc-600 font-mono">Note: download will restart from the beginning when resumed (HTTP resume not supported)</p>
+                    <p className="text-[9px] text-zinc-500 font-mono">Progress is saved on disk — resume anytime, even after restarting Mission Control.</p>
                   </div>
 
                   <div className="flex items-center gap-3 pt-1">
                     <button aria-label="Resume" type="button"
                       onClick={() => {
+                        const resumePct = nativeUpdate.percent || 0;
                         window.electronAPI?.downloadElectronUpdate?.();
-                        setNativeUpdate(prev => ({ ...prev, status: 'downloading', percent: 0, message: 'Restarting download...' }));
+                        setNativeUpdate(prev => ({
+                          ...prev,
+                          status: 'downloading',
+                          percent: resumePct,
+                          message: resumePct > 0 ? `Resuming download from ${resumePct}%...` : 'Starting download...'
+                        }));
                       }}
                       className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-neon-green hover:bg-neon-green/90 text-black text-[9px] font-black uppercase tracking-widest rounded-xl transition-all hover:scale-[1.02] cursor-pointer"
                     >
@@ -598,7 +629,10 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
                       Resume Download
                     </button>
                     <button aria-label="Cancel" type="button"
-                      onClick={() => setNativeUpdate({ status: 'idle' })}
+                      onClick={() => {
+                        window.electronAPI?.cancelElectronUpdate?.();
+                        setNativeUpdate({ status: 'idle' });
+                      }}
                       className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer"
                     >
                       Cancel

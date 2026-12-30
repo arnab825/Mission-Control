@@ -1918,7 +1918,7 @@ async function createWindow() {
     backgroundColor: '#050508',
     frame: false,
     alwaysOnTop: true,
-    show: true,
+    show: false, // Wait for splash.html ready-to-show so no blank black frame flashes before logo renders
     icon: getWindowIcon(),
     webPreferences: {
       nodeIntegration: false,
@@ -3853,6 +3853,9 @@ function setupAutoUpdater() {
   let directUpdateInfo: GitHubReleaseFallback | null = null;
   let directDownloadRequest: http.ClientRequest | null = null;
   let directDownloadAborted = false;
+  let directDownloadPaused = false;
+  let activeDirectPartPath: string | null = null;
+  let activeDirectTotalBytes = 0;
   let activeDirectInstallerPath: string | null = null;
 
   function isNewerSemver(remote: string, local: string): boolean {
@@ -4040,71 +4043,152 @@ function setupAutoUpdater() {
   function downloadDirectUpdatePayload(downloadUrl: string, version: string, expectedSize?: number): Promise<string> {
     return new Promise((resolve, reject) => {
       directDownloadAborted = false;
+      directDownloadPaused = false;
       const localAppData = process.env.LOCALAPPDATA || '';
       const updaterDir = (process.platform === 'win32' && localAppData)
         ? path.join(localAppData, 'mission-control-updater', 'pending')
         : path.join(app.getPath('userData'), '../mission-control-updater/pending');
       try { fs.mkdirSync(updaterDir, { recursive: true }); } catch (_) { }
 
-      // Clean up any stale or partial installer files in updaterDir before starting fresh download
-      try {
-        const existingFiles = fs.readdirSync(updaterDir);
-        for (const f of existingFiles) {
-          try { fs.unlinkSync(path.join(updaterDir, f)); } catch (_) { }
-        }
-      } catch (_) { }
-
       const ext = path.extname(downloadUrl.split('?')[0]) || '.exe';
       const targetFileName = `MissionControl-Setup-${version}${ext}`;
       const targetFile = path.join(updaterDir, targetFileName);
-      const tempFile = path.join(updaterDir, `MissionControl-Setup-${version}.tmp`);
+      const partFileName = `MissionControl-Setup-${version}.part`;
+      const tempFile = path.join(updaterDir, partFileName);
+      activeDirectPartPath = tempFile;
 
+      // Clean up stale files from OTHER versions only — preserve .part for this version so Pause/Resume works across restarts
+      try {
+        const existingFiles = fs.readdirSync(updaterDir);
+        for (const f of existingFiles) {
+          if (f !== partFileName && f !== targetFileName && f !== 'installer_meta.json') {
+            try { fs.unlinkSync(path.join(updaterDir, f)); } catch (_) { }
+          }
+        }
+      } catch (_) { }
+
+      let existingBytes = 0;
       if (fs.existsSync(tempFile)) {
-        try { fs.unlinkSync(tempFile); } catch (_) { }
+        try {
+          const stat = fs.statSync(tempFile);
+          if (expectedSize && expectedSize > 0 && stat.size > expectedSize) {
+            fs.unlinkSync(tempFile);
+            existingBytes = 0;
+          } else {
+            existingBytes = stat.size;
+          }
+        } catch (_) {
+          existingBytes = 0;
+        }
       }
 
-      sendToAllWindows('electron-update-status', {
-        status: 'downloading',
-        version: version,
-        percent: 0,
-        message: 'Starting installer package download from GitHub...'
-      });
+      const initialTotal = expectedSize && expectedSize > 0 ? expectedSize : 0;
+      activeDirectTotalBytes = initialTotal;
+      const initialPercent = initialTotal > 0 ? Math.min(99, Math.round((existingBytes / initialTotal) * 100)) : 0;
 
-      const startDownload = (currentUrl: string, redirectCount = 0) => {
+      // If the .part file already reached 100% of expectedSize, finalize immediately without re-downloading
+      if (initialTotal > 0 && existingBytes === initialTotal) {
+        try {
+          if (fs.existsSync(targetFile)) fs.unlinkSync(targetFile);
+          fs.renameSync(tempFile, targetFile);
+        } catch (_) { }
+        const finalPath = fs.existsSync(targetFile) ? targetFile : tempFile;
+        const downloadedState = {
+          status: 'downloaded',
+          version,
+          date: directUpdateInfo?.releaseDate || new Date().toISOString(),
+          notes: directUpdateInfo?.releaseNotes || '',
+          message: `Update v${version} downloaded and verified (${(existingBytes / (1024 * 1024)).toFixed(1)} MB). Ready to install.`,
+          percent: 100,
+          downloadedBytes: existingBytes,
+          totalBytes: initialTotal,
+        };
+        saveUpdateState(downloadedState);
+        sendToAllWindows('electron-update-status', downloadedState);
+        activeDirectInstallerPath = finalPath;
+        return resolve(finalPath);
+      }
+
+      const resumeState = {
+        status: 'downloading',
+        version,
+        percent: initialPercent,
+        downloadedBytes: existingBytes,
+        totalBytes: initialTotal,
+        message: existingBytes > 0
+          ? `Resuming v${version} from ${initialPercent}% (${(existingBytes / (1024 * 1024)).toFixed(1)} MB)...`
+          : 'Starting installer package download from GitHub...',
+      };
+      saveUpdateState(resumeState);
+      sendToAllWindows('electron-update-status', resumeState);
+
+      const startDownload = (currentUrl: string, redirectCount = 0, byteOffset = existingBytes) => {
         if (redirectCount > 5) {
           return reject(new Error('Too many redirects while downloading update payload.'));
+        }
+        if (directDownloadPaused) {
+          return resolve(tempFile);
         }
         if (directDownloadAborted) {
           return reject(new Error('Download cancelled by user.'));
         }
 
+        const headers: Record<string, string> = {
+          'User-Agent': 'MissionControl-Desktop-Updater',
+          'Accept': 'application/octet-stream',
+        };
+        if (byteOffset > 0) {
+          headers['Range'] = `bytes=${byteOffset}-`;
+        }
+
         const client = currentUrl.startsWith('https:') ? https : http;
-        const req = client.get(currentUrl, {
-          headers: {
-            'User-Agent': 'MissionControl-Desktop-Updater',
-            'Accept': 'application/octet-stream'
-          }
-        }, (res) => {
+        const req = client.get(currentUrl, { headers }, (res) => {
           if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-            return startDownload(res.headers.location, redirectCount + 1);
+            res.resume();
+            return startDownload(res.headers.location, redirectCount + 1, byteOffset);
           }
-          if (res.statusCode !== 200) {
+
+          // Handle 416 Range Not Satisfiable by restarting cleanly from byte 0
+          if (res.statusCode === 416 && byteOffset > 0) {
+            res.resume();
+            try { fs.unlinkSync(tempFile); } catch (_) { }
+            return startDownload(currentUrl, redirectCount, 0);
+          }
+
+          const isPartial = res.statusCode === 206;
+          if (res.statusCode !== 200 && !isPartial) {
+            res.resume();
             return reject(new Error(`Download failed with server status ${res.statusCode}`));
           }
 
           const headerContentLength = parseInt(res.headers['content-length'] || '0', 10);
-          const targetTotalSize = (expectedSize && expectedSize > 0) ? expectedSize : headerContentLength;
-          let downloadedBytes = 0;
+          let targetTotalSize = (expectedSize && expectedSize > 0) ? expectedSize : 0;
+          if (!targetTotalSize && isPartial && res.headers['content-range']) {
+            const match = /\/(\d+)$/.exec(String(res.headers['content-range']));
+            if (match) targetTotalSize = parseInt(match[1], 10);
+          }
+          if (!targetTotalSize) {
+            targetTotalSize = isPartial ? byteOffset + headerContentLength : headerContentLength;
+          }
+          activeDirectTotalBytes = targetTotalSize;
+
+          let downloadedBytes = isPartial ? byteOffset : 0;
           let lastReportedPercent = -1;
           let lastReportTime = 0;
 
-          const fileStream = fs.createWriteStream(tempFile);
+          const fileStream = fs.createWriteStream(tempFile, { flags: isPartial ? 'a' : 'w' });
 
           res.on('data', (chunk) => {
+            if (directDownloadPaused) {
+              req.destroy();
+              fileStream.end();
+              return;
+            }
             if (directDownloadAborted) {
               req.destroy();
-              fileStream.close();
-              try { fs.unlinkSync(tempFile); } catch (_) { }
+              fileStream.close(() => {
+                try { fs.unlinkSync(tempFile); } catch (_) { }
+              });
               return;
             }
             downloadedBytes += chunk.length;
@@ -4119,6 +4203,8 @@ function setupAutoUpdater() {
                 status: 'downloading',
                 version: version,
                 percent: percent,
+                downloadedBytes,
+                totalBytes: targetTotalSize,
                 message: `Downloading update… ${percent}% (${downloadedMB} MB / ${totalMB} MB)`
               };
               saveUpdateState(progressState);
@@ -4130,6 +4216,9 @@ function setupAutoUpdater() {
 
           fileStream.on('finish', () => {
             fileStream.close(() => {
+              if (directDownloadPaused) {
+                return resolve(tempFile);
+              }
               if (directDownloadAborted) {
                 try { fs.unlinkSync(tempFile); } catch (_) { }
                 return reject(new Error('Download cancelled by user.'));
@@ -4208,8 +4297,27 @@ function setupAutoUpdater() {
         directDownloadRequest = req;
 
         req.on('error', (err) => {
+          if (directDownloadPaused) {
+            return resolve(tempFile);
+          }
           if (!directDownloadAborted) {
-            try { fs.unlinkSync(tempFile); } catch (_) { }
+            // Preserve partial .part file on transient network drop so user can resume instead of losing progress
+            const current = loadUpdateState();
+            let savedBytes = 0;
+            try { if (fs.existsSync(tempFile)) savedBytes = fs.statSync(tempFile).size; } catch (_) { }
+            const totalForResume = activeDirectTotalBytes || initialTotal;
+            if (savedBytes > 0 && totalForResume > 0) {
+              const pct = Math.min(99, Math.round((savedBytes / totalForResume) * 100));
+              saveUpdateState({
+                ...current,
+                status: 'paused',
+                version,
+                percent: pct,
+                downloadedBytes: savedBytes,
+                totalBytes: totalForResume,
+                message: `Connection interrupted at ${pct}% — progress saved, click Resume.`
+              });
+            }
             reject(err);
           }
         });
@@ -4802,8 +4910,19 @@ function setupAutoUpdater() {
   ipcMain.on('download-electron-update', async () => {
     console.log('[AutoUpdater] User manually triggered download-electron-update');
     try {
-      // Fix 4: Don't send 'checking' status — go straight to 'downloading' to avoid UI flash
-      sendToAllWindows('electron-update-status', { status: 'downloading', percent: 0, message: 'Initializing update download...' });
+      const savedBefore = loadUpdateState();
+      const resumePct = savedBefore.status === 'paused' ? (savedBefore.percent || 0) : 0;
+      const resumeBytes = savedBefore.status === 'paused' ? (savedBefore.downloadedBytes || 0) : 0;
+      sendToAllWindows('electron-update-status', {
+        status: 'downloading',
+        version: savedBefore.version,
+        percent: resumePct,
+        downloadedBytes: resumeBytes,
+        totalBytes: savedBefore.totalBytes || 0,
+        message: resumePct > 0
+          ? `Resuming update download from ${resumePct}%...`
+          : 'Initializing update download...'
+      });
 
       // Fix 2: Always re-fetch from GitHub to verify we have the latest version URL.
       // The cached directUpdateInfo may be stale if the user skipped versions.
@@ -4863,18 +4982,31 @@ function setupAutoUpdater() {
       updateCancellationToken = null;
     }
     if (directDownloadRequest) {
-      console.log('[AutoUpdater] User paused direct GitHub download.');
-      directDownloadAborted = true;
+      console.log('[AutoUpdater] User paused direct GitHub download (preserving .part file).');
+      directDownloadPaused = true;
       directDownloadRequest.destroy();
       directDownloadRequest = null;
     }
     const currentState = loadUpdateState();
-    const pausedPercent = currentState.percent || 0;
+    let diskBytes = currentState.downloadedBytes || 0;
+    if (activeDirectPartPath && fs.existsSync(activeDirectPartPath)) {
+      try { diskBytes = fs.statSync(activeDirectPartPath).size; } catch (_) { }
+    }
+    const totalBytes = activeDirectTotalBytes || currentState.totalBytes || 0;
+    const pausedPercent = totalBytes > 0
+      ? Math.min(99, Math.round((diskBytes / totalBytes) * 100))
+      : (currentState.percent || 0);
+    const downloadedMB = (diskBytes / (1024 * 1024)).toFixed(1);
+    const totalMB = totalBytes > 0 ? (totalBytes / (1024 * 1024)).toFixed(1) : '?';
     const state = {
       ...currentState,
       status: 'paused',
       percent: pausedPercent,
-      message: `Download paused at ${pausedPercent}%.`
+      downloadedBytes: diskBytes,
+      totalBytes,
+      message: diskBytes > 0 && totalBytes > 0
+        ? `Paused at ${pausedPercent}% (${downloadedMB} MB / ${totalMB} MB) — Resume anytime.`
+        : `Download paused at ${pausedPercent}%.`
     };
     saveUpdateState(state);
     sendToAllWindows('electron-update-status', state);
@@ -4889,12 +5021,19 @@ function setupAutoUpdater() {
     if (directDownloadRequest) {
       console.log('[AutoUpdater] User cancelled direct GitHub download.');
       directDownloadAborted = true;
+      directDownloadPaused = false;
       directDownloadRequest.destroy();
       directDownloadRequest = null;
     }
+    if (activeDirectPartPath && fs.existsSync(activeDirectPartPath)) {
+      try { fs.unlinkSync(activeDirectPartPath); } catch (_) { }
+    }
+    activeDirectPartPath = null;
     const state = {
       status: 'idle',
       percent: 0,
+      downloadedBytes: 0,
+      totalBytes: 0,
       message: 'Download cancelled.'
     };
     saveUpdateState(state);
