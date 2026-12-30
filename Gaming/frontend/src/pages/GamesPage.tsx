@@ -1598,114 +1598,115 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
       ) : (
         <>
           {/* HUD Tactical Filters Console */}
-          <div className="relative z-30 bg-white/3 backdrop-blur-xl border border-white/5 rounded-2xl p-3 space-y-3">
-            {/* Tier 1: Quick Type Toggle, Platform Pills & Search */}
-            <div className="flex flex-col gap-3">
-              {/* Type Switcher & Platform Pills */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                {/* Quick Type Filter */}
-                <div className="flex items-center gap-1 p-1 bg-black/40 rounded-xl border border-white/5 shrink-0">
-                  <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest px-2 flex items-center gap-1">
-                    <Layers className="w-3 h-3 text-zinc-500" />
-                    View:
-                  </span>
-                  {[
-                    { id: 'All', label: 'All', count: games.length },
-                    { id: 'GAME', label: 'Games', count: gamesOnlyCount },
-                    { id: 'EMULATION', label: 'Emulation', count: emulatedCount },
-                    { id: 'LAUNCHER', label: 'Launchers', count: launchersCount },
-                    { id: 'FAVORITES', label: 'Favorites', count: games.filter(g => favoriteIds.includes(String(g.id || g.name))).length },
-                    { id: 'RECENTLY_PLAYED', label: 'Recent', count: games.filter(g => recentPlayedIds.includes(String(g.id || g.name))).length },
-                  ].map(t => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => handleTypeChange(t.id)}
-                      className={`px-3 py-1 rounded-lg text-[8.5px] font-black uppercase tracking-widest transition-all cursor-pointer ${
-                        selectedType === t.id
-                          ? 'bg-neon-green/15 text-neon-green border border-neon-green/30 shadow-[0_0_10px_rgba(118,185,0,0.15)]'
-                          : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
-                      }`}
-                    >
-                      {t.label} ({t.count})
-                    </button>
-                  ))}
-                </div>
-
-                {/* Platform pills */}
-                <div className="flex flex-nowrap gap-1.5 items-center overflow-x-auto no-scrollbar shrink-0 max-w-full">
-                  <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mr-1 shrink-0">Platform:</span>
+          <div className="relative z-30 bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-3.5 space-y-3 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+            {/* Row 1: Primary View Tabs (Underline Navigation) */}
+            <div className="flex items-center gap-1 sm:gap-2 border-b border-white/10 overflow-x-auto no-scrollbar">
+              {[
+                { id: 'All', label: 'All', count: games.length },
+                { id: 'GAME', label: 'Games', count: gamesOnlyCount },
+                { id: 'EMULATION', label: 'Emulation', count: emulatedCount },
+                { id: 'LAUNCHER', label: 'Launchers', count: launchersCount },
+                { id: 'FAVORITES', label: 'Favorites', count: games.filter(g => favoriteIds.includes(String(g.id || g.name))).length },
+                { id: 'RECENTLY_PLAYED', label: 'Recent', count: games.filter(g => recentPlayedIds.includes(String(g.id || g.name))).length },
+              ].map(t => {
+                const isActive = selectedType === t.id;
+                return (
                   <button
-                    aria-label="button"
+                    key={t.id}
                     type="button"
-                    onClick={() => handlePlatformChange('All')}
-                    className={`shrink-0 px-2.5 py-1 rounded-xl text-[8.5px] font-black uppercase tracking-widest transition-all border cursor-pointer ${filter === 'All'
-                      ? 'bg-white/10 text-white border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.05)]'
-                      : 'text-zinc-400 border-transparent hover:text-zinc-200 hover:bg-white/5'
-                      }`}
+                    onClick={() => handleTypeChange(t.id)}
+                    className={`shrink-0 px-3 pb-2.5 pt-1 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                      isActive
+                        ? 'border-neon-green text-neon-green'
+                        : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                    }`}
                   >
-                    All ({games.length})
+                    <span>{t.label}</span>
+                    <span className={`px-1.5 py-0.5 rounded-md text-[8.5px] font-mono ${
+                      isActive ? 'bg-neon-green/15 text-neon-green' : 'bg-white/5 text-zinc-500'
+                    }`}>
+                      {t.count}
+                    </span>
                   </button>
-                  {platforms.map(p => {
-                    const style = getPlatformStyle(p);
-                    const count = games.filter(g => g.platform === p).length;
-                    return (
-                      <button
-                        aria-label="button"
-                        type="button"
-                        key={p}
-                        onClick={() => handlePlatformChange(p)}
-                        className={`shrink-0 px-2.5 py-1 rounded-xl text-[8.5px] font-black uppercase tracking-widest transition-all border cursor-pointer ${filter === p
-                          ? `${style.bg} ${style.text} ${style.border} shadow-lg`
-                          : 'text-zinc-400 border-transparent hover:text-zinc-200 hover:bg-white/5'
-                          }`}
-                      >
-                        {getPlatformLabel(p)} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
+                );
+              })}
+            </div>
+
+            {/* Row 2: Search + Filters */}
+            <div className="flex items-center gap-2.5 w-full">
+              <div className="flex-1 relative min-w-0">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
+                <input
+                  type="text"
+                  placeholder="Search neural game archive, platforms, tags, engine types..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full h-9 bg-black/45 border border-white/10 rounded-xl pl-9 pr-8 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-neon-green/50 transition-all font-medium"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
-              {/* Search & Toggle Filters */}
-              <div className="flex items-center gap-3 w-full">
-                <div className="flex-1 relative min-w-0">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
-                  <input
-                    type="text"
-                    placeholder="Search neural game archive, platforms, tags, engine types..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-neon-green/50 transition-all font-medium"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
+              <button
+                type="button"
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                className={`h-9 shrink-0 px-3.5 rounded-xl border text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                  showAdvanced || selectedGenre !== 'All' || selectedFeature !== 'All'
+                    ? 'bg-neon-green/15 border-neon-green/40 text-neon-green'
+                    : 'bg-black/40 border-white/10 text-zinc-300 hover:text-white hover:border-white/20'
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5" />
+                <span>Filters</span>
+                {(selectedGenre !== 'All' || selectedFeature !== 'All') && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
+                )}
+              </button>
+            </div>
 
-                {/* Filter Toggle Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanced(!showAdvanced)}
-                  className={`flex items-center gap-1.5 px-3 py-2 border rounded-xl text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
-                    showAdvanced || selectedGenre !== 'All' || selectedFeature !== 'All'
-                      ? 'bg-neon-green/10 text-neon-green border-neon-green/30 shadow-[0_0_15px_rgba(118,185,0,0.15)]'
-                      : 'bg-black/40 text-zinc-400 border-white/5 hover:border-white/20 hover:text-white'
-                  }`}
-                >
-                  <Filter className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Filters</span>
-                  {(selectedGenre !== 'All' || selectedFeature !== 'All') && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
-                  )}
-                </button>
-              </div>
+            {/* Row 3: Compact Store / Platform Filter Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+              <span className="text-[8.5px] font-black text-zinc-500 uppercase tracking-widest mr-1.5 shrink-0">
+                Store:
+              </span>
+              <button
+                aria-label="All stores"
+                type="button"
+                onClick={() => handlePlatformChange('All')}
+                className={`shrink-0 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap ${
+                  filter === 'All'
+                    ? 'bg-white/12 text-white border-white/25'
+                    : 'bg-white/[0.03] text-zinc-400 border-white/10 hover:text-zinc-200 hover:bg-white/[0.06]'
+                }`}
+              >
+                All Stores
+              </button>
+              {platforms.map(p => {
+                const style = getPlatformStyle(p);
+                const count = games.filter(g => g.platform === p).length;
+                return (
+                  <button
+                    aria-label={p}
+                    type="button"
+                    key={p}
+                    onClick={() => handlePlatformChange(p)}
+                    className={`shrink-0 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap ${
+                      filter === p
+                        ? `${style.bg} ${style.text} ${style.border} shadow-md`
+                        : 'bg-white/[0.03] text-zinc-400 border-white/10 hover:text-zinc-200 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    {getPlatformLabel(p)} ({count})
+                  </button>
+                );
+              })}
             </div>
 
             {/* Tier 2: Collapsible Filters */}

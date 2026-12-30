@@ -274,6 +274,8 @@ export interface PresetDetail {
   icon: React.ElementType;
 }
 
+export type GpuVendor = 'nvidia' | 'amd' | 'intel';
+
 export const PRESET_DETAILS: PresetDetail[] = [
   {
     key: 'auto',
@@ -339,6 +341,130 @@ export const PRESET_DETAILS: PresetDetail[] = [
     icon: Sliders
   }
 ];
+
+export function getVendorPresetDetails(vendor: GpuVendor): PresetDetail[] {
+  if (vendor === 'amd') {
+    return [
+      PRESET_DETAILS[0],
+      {
+        key: 'quality',
+        title: 'Radeon Ultra Quality',
+        desc: 'Maximum visual fidelity with FSR Native AA & Radeon Ray Tracing.',
+        powerLimit: '100% GPU Power',
+        powerPlan: 'Max Performance',
+        features: ['FSR 3.1 / Native AA', 'Radeon Ray Tracing', 'Radeon Anti-Lag+', 'HDR Color'],
+        icon: Sparkles
+      },
+      {
+        key: 'performance',
+        title: 'Radeon High FPS',
+        desc: 'Maximum fluid motion via FSR 3.1 + Fluid Motion Frames (AFMF 2).',
+        powerLimit: '100% GPU Power',
+        powerPlan: 'Max Performance',
+        features: ['FSR 3.1 Frame Generation', 'Fluid Motion Frames 2', 'HYPR-RX Turbo', 'HDR Color'],
+        icon: Zap
+      },
+      {
+        key: 'balanced',
+        title: 'Radeon Balanced',
+        desc: 'Optimal visual clarity and thermals with FSR Quality scaling.',
+        powerLimit: '95% GPU Power',
+        powerPlan: 'Balanced Mode',
+        features: ['FSR 3 Quality Upscaling', 'Radeon Super Resolution', 'Radeon Anti-Lag', 'HDR Color'],
+        icon: Cpu
+      },
+      {
+        key: 'latency',
+        title: 'Esports Anti-Lag',
+        desc: 'Competitively tuned input latency & frame pacing.',
+        powerLimit: '95% GPU Power',
+        powerPlan: 'Max Performance',
+        features: ['Radeon Anti-Lag+ Boost', 'Reduced Thermal Jitter', 'No Upscaling Overhead', 'HDR Disabled'],
+        icon: Target
+      },
+      {
+        key: 'off',
+        title: 'Standard',
+        desc: 'Stock Radeon driver behavior with Radeon Chill thermals.',
+        powerLimit: 'Dynamic',
+        powerPlan: 'Balanced Mode',
+        features: ['Direct Rendering', 'Radeon Chill Thermals', 'Standard Preset'],
+        icon: Shield
+      },
+      {
+        key: 'custom',
+        title: 'Custom Profile',
+        desc: 'Granular manual configuration of FSR, Anti-Lag & power limits.',
+        powerLimit: 'Configurable',
+        powerPlan: 'Configurable',
+        features: ['Manual Feature Control', 'Custom FSR / AFMF / RT Scales'],
+        icon: Sliders
+      }
+    ];
+  }
+
+  if (vendor === 'intel') {
+    return [
+      PRESET_DETAILS[0],
+      {
+        key: 'quality',
+        title: 'Arc Ultra Quality',
+        desc: 'Maximum visual fidelity with Intel XeSS Ultra Quality & Ray Tracing.',
+        powerLimit: '100% GPU Power',
+        powerPlan: 'Max Performance',
+        features: ['Intel XeSS Ultra Quality', 'Hardware Ray Tracing', 'Xe Low Latency (XeLL)', 'HDR Color'],
+        icon: Sparkles
+      },
+      {
+        key: 'performance',
+        title: 'Arc High FPS',
+        desc: 'High frame rates powered by Intel XeSS 2 + Frame Generation.',
+        powerLimit: '100% GPU Power',
+        powerPlan: 'Max Performance',
+        features: ['Intel XeSS 2 Frame Gen', 'XeSS Performance Mode', 'Xe Low Latency (XeLL)', 'HDR Color'],
+        icon: Zap
+      },
+      {
+        key: 'balanced',
+        title: 'Arc Balanced',
+        desc: 'Smooth everyday gaming balancing XeSS clarity and power efficiency.',
+        powerLimit: '95% GPU Power',
+        powerPlan: 'Balanced Mode',
+        features: ['Intel XeSS Balanced', 'Standard Ray Tracing (Off)', 'Xe Low Latency (XeLL)', 'HDR Color'],
+        icon: Cpu
+      },
+      {
+        key: 'latency',
+        title: 'Esports XeLL',
+        desc: 'Competitive responsiveness with Intel Xe Low Latency enabled.',
+        powerLimit: '95% GPU Power',
+        powerPlan: 'Max Performance',
+        features: ['Xe Low Latency (XeLL) Boost', 'Reduced Thermal Jitter', 'No Upscaling Overhead', 'HDR Disabled'],
+        icon: Target
+      },
+      {
+        key: 'off',
+        title: 'Standard',
+        desc: 'Stock Intel Arc Graphics driver defaults.',
+        powerLimit: 'Dynamic',
+        powerPlan: 'Balanced Mode',
+        features: ['Direct Rendering', 'Balanced Thermals', 'Standard Preset'],
+        icon: Shield
+      },
+      {
+        key: 'custom',
+        title: 'Custom Profile',
+        desc: 'Granular manual configuration of XeSS, XeLL & power limits.',
+        powerLimit: 'Configurable',
+        powerPlan: 'Configurable',
+        features: ['Manual Feature Control', 'Custom XeSS / XeLL / RT Scales'],
+        icon: Sliders
+      }
+    ];
+  }
+
+  return PRESET_DETAILS;
+}
 
 export const GPU_RTX_FEATURES = ['DLSS', 'FRAME_GEN', 'FRAME GEN', 'FG', 'PATH_TRACING', 'PATH TRACING', 'RAY_TRACING', 'RAY TRACING', 'RTX'];
 export const GPU_NVIDIA_FEATURES = ['REFLEX', 'PHYSX'];

@@ -239,20 +239,20 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                         }`}
                       >
                         <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-white">
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <span className="text-[10.5px] font-black uppercase tracking-wider text-white leading-snug">
                               {style.name}
                             </span>
                             <span
-                              className={`text-[7px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border ${style.accentColor}`}
+                              className={`text-[7.5px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${style.accentColor}`}
                             >
                               {style.badge}
                             </span>
                           </div>
-                          <p className="text-[8.5px] font-medium text-zinc-400 leading-relaxed mb-2">
+                          <p className="text-[9px] font-semibold text-zinc-300 leading-relaxed mb-1.5">
                             {style.subtitle}
                           </p>
-                          <p className="text-[8px] text-zinc-500 leading-normal line-clamp-2">
+                          <p className="text-[8.5px] text-zinc-500 leading-relaxed line-clamp-2">
                             {style.description}
                           </p>
                         </div>
@@ -427,8 +427,11 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {DYNAMIC_MFG_MODES.map((mode) => {
+              {(() => {
+                const dynamicModes = DYNAMIC_MFG_MODES.filter((m) => m.id.startsWith('dynamic_'));
+                const fixedModes = DYNAMIC_MFG_MODES.filter((m) => !m.id.startsWith('dynamic_'));
+
+                const renderMfgCard = (mode: (typeof DYNAMIC_MFG_MODES)[number]) => {
                   const isSelected = dynamicMfgMode === mode.id;
                   return (
                     <button
@@ -436,7 +439,6 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                       type="button"
                       onClick={() => {
                         updateFeature('dynamic_mfg_mode', mode.id);
-                        // Also sync to parent frame_gen_multiplier if applicable
                         if (mode.id === 'fixed_2x') updateFeature('frame_gen_multiplier', '2x');
                         else if (mode.id === 'fixed_3x') updateFeature('frame_gen_multiplier', '3x');
                         else if (mode.id === 'fixed_4x') updateFeature('frame_gen_multiplier', '4x');
@@ -450,11 +452,11 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                       }`}
                     >
                       <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-white">
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-white leading-snug">
                             {mode.name}
                           </span>
-                          <span className="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-500/30 text-blue-300 text-[8px] font-mono font-black uppercase">
+                          <span className="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/30 text-blue-300 text-[8px] font-mono font-black uppercase whitespace-nowrap shrink-0">
                             {mode.multiplier}
                           </span>
                         </div>
@@ -465,12 +467,34 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
 
                       <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[8px] font-mono">
                         <span className="text-zinc-500">{mode.latencyNote}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-400" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
                       </div>
                     </button>
                   );
-                })}
-              </div>
+                };
+
+                return (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <span className="text-[8.5px] font-black uppercase tracking-widest text-blue-400/90">
+                        Adaptive Pacing Modes
+                      </span>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        {dynamicModes.map(renderMfgCard)}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="text-[8.5px] font-black uppercase tracking-widest text-zinc-500">
+                        Fixed Frame Multipliers
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        {fixedModes.map(renderMfgCard)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Dynamic Telemetry Footprint */}
               <div className="p-4 rounded-xl bg-black/40 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[9px]">
@@ -560,12 +584,12 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
               </div>
 
               {/* Target Resolution Selector */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <label className="text-[9px] font-black uppercase tracking-wider text-zinc-300 flex items-center justify-between">
                   <span>Target Display Output Resolution</span>
                   <span className="font-mono text-[8px] text-zinc-500">Selected: {targetResObj.name}</span>
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                <div className="flex flex-wrap gap-2">
                   {TARGET_RESOLUTIONS.map((res) => {
                     const isSelected = targetResId === res.id;
                     return (
@@ -573,14 +597,14 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                         key={res.id}
                         type="button"
                         onClick={() => updateFeature('dlss5_target_resolution', res.id)}
-                        className={`p-2.5 rounded-xl border text-left text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-between ${
+                        className={`flex-1 min-w-[190px] px-3.5 py-2.5 rounded-xl border text-left text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-between ${
                           isSelected
-                            ? 'bg-neon-green/20 border-neon-green/50 text-neon-green shadow-[0_0_10px_rgba(118,185,0,0.15)]'
+                            ? 'bg-neon-green/15 border-neon-green/50 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)]'
                             : 'bg-white/2 border-white/5 text-zinc-400 hover:bg-white/4 hover:text-zinc-200'
                         }`}
                       >
                         <span className="truncate">{res.name}</span>
-                        {isSelected && <Check className="w-3 h-3 text-neon-green shrink-0 ml-1" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-neon-green shrink-0 ml-2" />}
                       </button>
                     );
                   })}
@@ -588,37 +612,38 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
               </div>
 
               {/* Prepare NR Input Scaling Selector */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <label className="text-[9px] font-black uppercase tracking-wider text-zinc-300 flex items-center justify-between">
                   <span>Prepare NR Input Resolution Scale (Internal Buffer)</span>
                   <span className="font-mono text-[8px] text-zinc-500">
                     Active: {nrScaleObj.name} ({nrScaleObj.scaleFraction})
                   </span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                  {NR_INPUT_SCALE_OPTIONS.map((scale) => {
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                  {NR_INPUT_SCALE_OPTIONS.map((scale, index) => {
                     const isSelected = nrInputScaleId === scale.id;
+                    const colSpanClass = index < 3 ? 'lg:col-span-2' : 'lg:col-span-3';
                     return (
                       <button
                         key={scale.id}
                         type="button"
                         onClick={() => updateFeature('dlss5_nr_input_scale', scale.id)}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        className={`${colSpanClass} p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                           isSelected
                             ? 'bg-purple-950/30 border-purple-500/50 text-white shadow-[0_0_12px_rgba(168,85,247,0.15)] ring-1 ring-purple-500/20'
                             : 'bg-white/2 border-white/5 text-zinc-400 hover:bg-white/4 hover:text-zinc-200'
                         }`}
                       >
                         <div>
-                          <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
                             <span className="text-[9.5px] font-black uppercase tracking-wider text-white">
                               {scale.name}
                             </span>
-                            <span className="text-[8px] font-mono text-purple-300 font-bold">
+                            <span className="text-[8px] font-mono text-purple-300 font-bold whitespace-nowrap shrink-0">
                               {scale.scaleFraction}
                             </span>
                           </div>
-                          <p className="text-[8px] text-zinc-400 leading-normal">
+                          <p className="text-[8.5px] text-zinc-400 leading-relaxed">
                             {scale.description}
                           </p>
                         </div>

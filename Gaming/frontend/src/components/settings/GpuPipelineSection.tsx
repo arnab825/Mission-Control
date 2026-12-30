@@ -17,7 +17,7 @@ import { SettingsField } from './common/SettingsField';
 import { CustomSelect } from './common/CustomSelect';
 import { HardwareFeatureMatrix } from './HardwareFeatureMatrix';
 import { Dlss5NeuralStudio } from './Dlss5NeuralStudio';
-import { PRESET_DETAILS } from '../../data/settingsConstants';
+import { getVendorPresetDetails, type GpuVendor } from '../../data/settingsConstants';
 import type { TelemetryState } from '../../types/telemetry';
 
 const DLSS_OPTIONS = [
@@ -84,14 +84,95 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
 
   const currentTuning = localConfig.gpu_tuning || localConfig.nvidia || {};
 
+  // Detect active GPU vendor (NVIDIA / AMD / Intel) — always prioritize discrete GPU over integrated iGPU
+  const { gpuVendor, detectedGpuName } = React.useMemo((): { gpuVendor: GpuVendor; detectedGpuName: string } => {
+    const gpus = state?.system_specs?.gpus || [];
+    const mux = state?.system_specs?.mux_switch;
+    const metricsGpuName = state?.gpu_metrics?.gpu_name || '';
+
+    const nvidiaGpu = gpus.find(
+      (g) => g.vendor === 'NVIDIA' || g.name.toLowerCase().includes('nvidia') || g.name.toLowerCase().includes('geforce') || g.name.toLowerCase().includes('rtx')
+    );
+    const amdGpu = gpus.find(
+      (g) => (g.vendor === 'AMD' || g.name.toLowerCase().includes('radeon')) && !g.name.toLowerCase().includes('graphics')
+    ) || gpus.find((g) => g.vendor === 'AMD');
+    const intelArcGpu = gpus.find((g) => g.name.toLowerCase().includes('arc'));
+    const anyIntelGpu = gpus.find((g) => g.vendor === 'Intel' || g.name.toLowerCase().includes('intel'));
+
+    // Check MUX discrete GPU name and live gpu_metrics first
+    const dgpuHint = (mux?.dgpu_name || metricsGpuName || '').toLowerCase();
+    if (dgpuHint.includes('nvidia') || dgpuHint.includes('geforce') || dgpuHint.includes('rtx') || dgpuHint.includes('gtx')) {
+      return { gpuVendor: 'nvidia', detectedGpuName: mux?.dgpu_name || metricsGpuName || nvidiaGpu?.name || 'NVIDIA GeForce GPU' };
+    }
+    if (nvidiaGpu || isCapableGpu) {
+      return { gpuVendor: 'nvidia', detectedGpuName: nvidiaGpu?.name || mux?.dgpu_name || metricsGpuName || 'NVIDIA GeForce GPU' };
+    }
+    if (dgpuHint.includes('amd') || dgpuHint.includes('radeon') || amdGpu) {
+      return { gpuVendor: 'amd', detectedGpuName: amdGpu?.name || mux?.dgpu_name || metricsGpuName || 'AMD Radeon GPU' };
+    }
+    if (intelArcGpu || dgpuHint.includes('arc')) {
+      return { gpuVendor: 'intel', detectedGpuName: intelArcGpu?.name || mux?.dgpu_name || metricsGpuName || 'Intel Arc GPU' };
+    }
+    if (anyIntelGpu || dgpuHint.includes('intel')) {
+      return { gpuVendor: 'intel', detectedGpuName: anyIntelGpu?.name || metricsGpuName || 'Intel Graphics' };
+    }
+    return { gpuVendor: 'nvidia', detectedGpuName: metricsGpuName || 'NVIDIA GeForce GPU' };
+  }, [state, isCapableGpu]);
+
+  const vendorPresets = React.useMemo(() => getVendorPresetDetails(gpuVendor), [gpuVendor]);
+  const vendorMeta = {
+    nvidia: {
+      heading: 'Global NVIDIA Preset',
+      badge: 'NVIDIA RTX / NVML',
+      apiLabel: 'NVIDIA GPU Power Limit (via NVML)',
+      advisoryLabel: 'DLSS/RT/FG',
+    },
+    amd: {
+      heading: 'Global AMD Radeon Preset',
+      badge: 'AMD RADEON / ADLX',
+      apiLabel: 'AMD Radeon GPU Power Tuning (via Driver)',
+      advisoryLabel: 'FSR/AFMF/Anti-Lag',
+    },
+    intel: {
+      heading: 'Global Intel Arc Preset',
+      badge: 'INTEL ARC / XESS',
+      apiLabel: 'Intel Arc GPU Power Limit (via Arc Control)',
+      advisoryLabel: 'XeSS/XeLL/RT',
+    },
+  }[gpuVendor];
+
   return (
     <SettingsSection
       searchQuery={searchQuery}
       title="Processing Pipeline"
       icon={Cpu}
-      searchTerms="nvidia dlss dlss5 dlss 5 rtx neural rendering aesthetic styles intensity sliders dynamic multi frame generation prepare nr input target resolution ray tracing reflex hdr gpu tuning power limit nvml preset optimizer"
+      searchTerms="nvidia amd radeon intel arc dlss fsr xess afmf xell dlss5 dlss 5 rtx neural rendering aesthetic styles intensity sliders dynamic multi frame generation prepare nr input target resolution ray tracing reflex anti-lag hdr gpu tuning power limit nvml preset optimizer"
     >
-      {!isCapableGpu ? (
+      {gpuVendor === 'amd' ? (
+        <div className="p-4 rounded-2xl bg-red-500/8 border border-red-500/20 flex items-start gap-3 select-none">
+          <Cpu className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="text-[10px] font-black text-red-400 uppercase tracking-widest block mb-0.5">
+              AMD Radeon Pipeline Active — {detectedGpuName}
+            </span>
+            <p className="text-[9px] font-bold text-zinc-400 leading-normal uppercase">
+              Presets below are tailored for AMD Radeon (FSR 3.1, Fluid Motion Frames, Anti-Lag+). NVIDIA-exclusive DLSS/NVML hardware hooks remain locked.
+            </p>
+          </div>
+        </div>
+      ) : gpuVendor === 'intel' ? (
+        <div className="p-4 rounded-2xl bg-sky-500/8 border border-sky-500/20 flex items-start gap-3 select-none">
+          <Cpu className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="text-[10px] font-black text-sky-400 uppercase tracking-widest block mb-0.5">
+              Intel Arc Pipeline Active — {detectedGpuName}
+            </span>
+            <p className="text-[9px] font-bold text-zinc-400 leading-normal uppercase">
+              Presets below are tailored for Intel Arc (XeSS 2, Xe Low Latency, Hardware RT). NVIDIA-exclusive DLSS/NVML hardware hooks remain locked.
+            </p>
+          </div>
+        </div>
+      ) : !isCapableGpu ? (
         <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-start gap-3 select-none">
           <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
           <div>
@@ -115,84 +196,204 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
         )
       )}
 
-      {/* Global NVIDIA Preset Grid */}
+      {/* Global Vendor Preset Deck */}
       <div className="flex flex-col gap-4 w-full">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-neon-green/10 border border-neon-green/20 flex items-center justify-center text-neon-green shrink-0">
-            <Sliders className="w-4 h-4" />
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-neon-green/10 border border-neon-green/20 flex items-center justify-center text-neon-green shrink-0 mt-0.5">
+              <Sliders className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-black text-zinc-200 mb-0.5 uppercase tracking-widest">{vendorMeta.heading}</p>
+              <p className="text-[10px] font-medium text-zinc-500 leading-relaxed">
+                Choose a unified preset. This <span className="text-neon-green font-bold">immediately applies</span> to your Windows Power Plan and {vendorMeta.apiLabel}. {vendorMeta.advisoryLabel} toggles below are <span className="text-amber-400 font-bold">advisory preferences</span> used by the AI assistant — they must be set inside each game&apos;s own settings menu.
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-[10px] font-black text-zinc-200 mb-0.5 uppercase tracking-widest">Global NVIDIA Preset</p>
-            <p className="text-[10px] font-medium text-zinc-500 leading-relaxed">
-              Choose a unified preset. This <span className="text-neon-green font-bold">immediately applies</span> to your Windows Power Plan and NVIDIA GPU Power Limit (via NVML). DLSS/RT/FG toggles below are <span className="text-amber-400 font-bold">advisory preferences</span> used by the AI assistant — they must be set inside each game's own settings menu.
-            </p>
-          </div>
+          <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-[9px] font-mono font-bold uppercase tracking-wider text-zinc-300 shrink-0 whitespace-nowrap">
+            {vendorMeta.badge}
+          </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 w-full mt-2">
-          {PRESET_DETAILS.map((preset) => {
-            const isActive = activePreset === preset.key;
-            const PresetIcon = preset.icon;
-            return (
-              <button
-                aria-label="button"
-                type="button"
-                key={preset.key}
-                onClick={() => handlePresetChange(preset.key)}
-                className={`p-5 rounded-2xl border transition-all flex flex-col justify-between text-left select-none outline-hidden h-full cursor-pointer relative overflow-hidden group ${
-                  isActive
-                    ? 'bg-neon-green/10 border-neon-green/40 text-neon-green shadow-[0_0_20px_rgba(118,185,0,0.15)] ring-1 ring-neon-green/20'
-                    : 'bg-white/2 border-white/5 text-zinc-400 hover:bg-white/4 hover:border-white/10 hover:text-zinc-200'
-                }`}
-              >
-                {isActive && (
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-neon-green to-blue-500" />
-                )}
+        {(() => {
+          const autoPreset = vendorPresets.find((p) => p.key === 'auto');
+          const gridPresets = vendorPresets.filter((p) => p.key !== 'auto');
+          const selectedPreset =
+            vendorPresets.find((p) => p.key === activePreset) || autoPreset || vendorPresets[0];
+          const SelectedIcon = selectedPreset?.icon;
 
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {PresetIcon && (
-                        <PresetIcon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-neon-green' : 'text-zinc-400'}`} />
-                      )}
-                      <h4 className={`text-[10px] font-black uppercase tracking-wider ${isActive ? 'text-white' : 'text-zinc-300'}`}>
-                        {preset.title}
-                      </h4>
-                    </div>
-                    {isActive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-neon-green shadow-[0_0_8px_rgba(118,185,0,0.8)] mt-1.5 shrink-0" />
-                    )}
-                  </div>
-                  <p className="text-[10px] font-medium leading-relaxed opacity-80 min-h-[32px]">
-                    {preset.desc}
-                  </p>
-                </div>
-
-                <div className="space-y-2.5 mt-4 pt-3 border-t border-white/5 w-full">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider">
-                      <span className="text-zinc-500">GPU Power</span>
-                      <span className={isActive ? 'text-neon-green' : 'text-zinc-400'}>{preset.powerLimit}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider">
-                      <span className="text-zinc-500">Power Plan</span>
-                      <span className={isActive ? 'text-neon-green' : 'text-zinc-400'}>{preset.powerPlan}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest block mb-0.5">Pipeline:</span>
-                    {preset.features.map((feat, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-wide opacity-90">
-                        <span className={`w-1 h-1 rounded-full ${isActive ? 'bg-neon-green' : 'bg-zinc-600'}`} />
-                        <span className="truncate">{feat}</span>
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full mt-1 items-stretch">
+              {/* Left: Compact Preset Selector Deck */}
+              <div className="lg:col-span-7 flex flex-col gap-2.5">
+                {autoPreset && (() => {
+                  const isActive = activePreset === autoPreset.key;
+                  const AutoIcon = autoPreset.icon;
+                  return (
+                    <button
+                      aria-label="Auto-Configure Preset"
+                      type="button"
+                      onClick={() => handlePresetChange(autoPreset.key)}
+                      className={`w-full px-4 py-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 text-left select-none outline-hidden cursor-pointer relative overflow-hidden group ${
+                        isActive
+                          ? 'bg-neon-green/10 border-neon-green/40 text-neon-green shadow-[0_0_20px_rgba(118,185,0,0.12)] ring-1 ring-neon-green/20'
+                          : 'bg-white/[0.025] border-white/10 text-zinc-400 hover:bg-white/[0.045] hover:border-white/15 hover:text-zinc-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                            isActive
+                              ? 'bg-neon-green/15 border-neon-green/30 text-neon-green'
+                              : 'bg-white/5 border-white/10 text-zinc-400 group-hover:text-zinc-200'
+                          }`}
+                        >
+                          {AutoIcon && <AutoIcon className="w-4 h-4" />}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h4 className={`text-[11px] font-black uppercase tracking-wider ${isActive ? 'text-white' : 'text-zinc-200'}`}>
+                              {autoPreset.title}
+                            </h4>
+                            <span
+                              className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border whitespace-nowrap ${
+                                isActive
+                                  ? 'bg-neon-green/15 border-neon-green/30 text-neon-green'
+                                  : 'bg-white/5 border-white/10 text-zinc-400'
+                              }`}
+                            >
+                              Recommended
+                            </span>
+                          </div>
+                          <p className="text-[10px] font-medium text-zinc-400 truncate mt-0.5">
+                            {autoPreset.desc}
+                          </p>
+                        </div>
                       </div>
-                    ))}
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          isActive ? 'bg-neon-green shadow-[0_0_8px_rgba(118,185,0,0.8)]' : 'bg-white/10'
+                        }`}
+                      />
+                    </button>
+                  );
+                })()}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {gridPresets.map((preset) => {
+                    const isActive = activePreset === preset.key;
+                    const PresetIcon = preset.icon;
+                    return (
+                      <button
+                        aria-label={preset.title}
+                        type="button"
+                        key={preset.key}
+                        onClick={() => handlePresetChange(preset.key)}
+                        className={`px-4 py-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 text-left select-none outline-hidden cursor-pointer relative overflow-hidden group ${
+                          isActive
+                            ? 'bg-neon-green/10 border-neon-green/40 text-neon-green shadow-[0_0_18px_rgba(118,185,0,0.12)] ring-1 ring-neon-green/20'
+                            : 'bg-white/[0.02] border-white/10 text-zinc-400 hover:bg-white/[0.04] hover:border-white/15 hover:text-zinc-200'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div
+                            className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${
+                              isActive
+                                ? 'bg-neon-green/15 border-neon-green/30 text-neon-green'
+                                : 'bg-white/5 border-white/10 text-zinc-400 group-hover:text-zinc-200'
+                            }`}
+                          >
+                            {PresetIcon && <PresetIcon className="w-3.5 h-3.5" />}
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className={`text-[10.5px] font-black uppercase tracking-wider truncate ${isActive ? 'text-white' : 'text-zinc-200'}`}>
+                              {preset.title}
+                            </h4>
+                            <p className="text-[9.5px] font-medium text-zinc-500 line-clamp-2 leading-snug mt-0.5">
+                              {preset.desc}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${
+                            isActive ? 'bg-neon-green shadow-[0_0_8px_rgba(118,185,0,0.8)]' : 'bg-white/10'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right: Active Preset Specification Inspector */}
+              {selectedPreset && (
+                <div className="lg:col-span-5 p-5 rounded-2xl bg-black/35 border border-white/10 flex flex-col justify-between gap-4 relative overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-neon-green/80 via-blue-500/60 to-transparent" />
+
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-neon-green/15 border border-neon-green/30 flex items-center justify-center text-neon-green shrink-0">
+                          {SelectedIcon && <SelectedIcon className="w-4.5 h-4.5" />}
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[8.5px] font-black uppercase tracking-widest text-neon-green block">
+                            Active Preset Specification
+                          </span>
+                          <h4 className="text-sm font-black uppercase tracking-wider text-white truncate">
+                            {selectedPreset.title}
+                          </h4>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md bg-neon-green/15 border border-neon-green/30 text-neon-green text-[8.5px] font-mono font-black uppercase whitespace-nowrap shrink-0">
+                        Selected
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-zinc-400 leading-relaxed">
+                      {selectedPreset.desc}
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                        <span className="text-[8.5px] font-black uppercase tracking-widest text-zinc-500 block mb-1">
+                          GPU Power Limit
+                        </span>
+                        <span className="text-[11px] font-black uppercase tracking-wide text-neon-green">
+                          {selectedPreset.powerLimit}
+                        </span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                        <span className="text-[8.5px] font-black uppercase tracking-widest text-zinc-500 block mb-1">
+                          Windows Power Plan
+                        </span>
+                        <span className="text-[11px] font-black uppercase tracking-wide text-zinc-100">
+                          {selectedPreset.powerPlan}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-white/5 space-y-2">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-zinc-500 block">
+                      Pipeline &amp; Telemetry Target
+                    </span>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {selectedPreset.features.map((feat, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-white/[0.02] border border-white/5 text-[10px] font-semibold uppercase tracking-wide text-zinc-200"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-neon-green shrink-0" />
+                          <span>{feat}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </button>
-            );
-          })}
-        </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Live Hardware Status */}
@@ -207,11 +408,12 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
             ? Math.round((rawPowerDraw / rawPowerLimit) * 100)
             : null;
 
+        const activeVendorPreset = vendorPresets.find((p) => p.key === activePreset);
         const presetMap: Record<string, { color: string; label: string }> = {
-          quality: { color: 'text-neon-green', label: 'RTX Ultra Quality' },
-          performance: { color: 'text-blue-400', label: 'RTX High FPS' },
-          balanced: { color: 'text-violet-400', label: 'RTX Balanced' },
-          latency: { color: 'text-neon-yellow', label: 'eSports Latency' },
+          quality: { color: 'text-neon-green', label: activeVendorPreset?.title || 'Ultra Quality' },
+          performance: { color: 'text-blue-400', label: activeVendorPreset?.title || 'High FPS' },
+          balanced: { color: 'text-violet-400', label: activeVendorPreset?.title || 'Balanced' },
+          latency: { color: 'text-neon-yellow', label: activeVendorPreset?.title || 'eSports Latency' },
           off: { color: 'text-zinc-400', label: 'Stock / Power Save' },
           auto: { color: 'text-amber-400', label: 'Auto-Configure' },
           custom: { color: 'text-rose-400', label: 'Custom Profile' },
@@ -219,82 +421,93 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
         const active = presetMap[activePreset] ?? presetMap.custom;
 
         return (
-          <div className="bg-black/30 border border-white/8 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
-            <div className="flex items-center gap-2.5 shrink-0">
-              <div className="w-2 h-2 rounded-full bg-neon-yellow shadow-[0_0_8px_rgba(191,255,0,0.7)] animate-pulse" />
-              <span className="text-[9px] font-black text-zinc-400 uppercase tracking-[0.2em]">Live Hardware Status</span>
-            </div>
-
-            <div className="hidden sm:block w-px h-8 bg-white/8 shrink-0" />
-
-            <div className="flex flex-wrap gap-x-6 gap-y-2 flex-1 min-w-0">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[8px] font-black text-zinc-600 uppercase tracking-widest">Active Preset</span>
-                <span className={`text-[10px] font-black uppercase tracking-wide ${active.color}`}>{active.label}</span>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[8px] font-black text-zinc-600 uppercase tracking-widest">GPU Power Draw</span>
-                <span className="text-[10px] font-black text-white">
-                  {powerDraw !== null ? `${powerDraw}W draw` : <span className="text-zinc-600">—</span>}
-                  {powerLimit !== null && powerLimit > 0 && <span className="text-zinc-500 font-medium"> / {powerLimit}W limit</span>}
+          <div className="bg-black/35 border border-white/10 rounded-2xl p-4 flex flex-col gap-3.5">
+            {/* Top Header Row */}
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-2 h-2 rounded-full bg-neon-yellow shadow-[0_0_8px_rgba(191,255,0,0.7)] animate-pulse shrink-0" />
+                <span className="text-[9.5px] font-black text-zinc-300 uppercase tracking-[0.2em]">
+                  Live Hardware Status
+                </span>
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/8 text-[8.5px] font-mono text-zinc-400 truncate max-w-[260px]">
+                  {detectedGpuName}
                 </span>
               </div>
 
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[8px] font-black text-zinc-600 uppercase tracking-widest">Power Plan</span>
-                <span className="text-[10px] font-black text-white">
+              <button
+                aria-label="Apply preset hardware settings now"
+                type="button"
+                onClick={() => {
+                  setIsApplying(true);
+                  sendCommand('save_settings', { config: localConfig });
+                  setTimeout(() => setIsApplying(false), 1500);
+                }}
+                disabled={isApplying}
+                className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 bg-neon-yellow/10 border border-neon-yellow/30 hover:bg-neon-yellow/20 hover:border-neon-yellow/50 text-neon-yellow font-black text-[9px] uppercase tracking-widest rounded-xl transition-all disabled:opacity-40 cursor-pointer"
+              >
+                {isApplying ? (
+                  <>
+                    <div className="w-3 h-3 border border-neon-yellow/30 border-t-neon-yellow rounded-full animate-spin" />
+                    Applying...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-3 h-3" />
+                    Apply Now
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* 4-Column Metric Tiles */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.025] border border-white/5 flex flex-col justify-between gap-1">
+                <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest">Active Preset</span>
+                <span className={`text-[11px] font-black uppercase tracking-wide truncate ${active.color}`}>
+                  {active.label}
+                </span>
+              </div>
+
+              <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.025] border border-white/5 flex flex-col justify-between gap-1">
+                <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest">GPU Power Draw</span>
+                <span className="text-[11px] font-black text-white whitespace-nowrap">
+                  {powerDraw !== null ? `${powerDraw}W draw` : <span className="text-zinc-600">—</span>}
+                  {powerLimit !== null && powerLimit > 0 && (
+                    <span className="text-zinc-500 font-semibold text-[10px]"> / {powerLimit}W limit</span>
+                  )}
+                </span>
+              </div>
+
+              <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.025] border border-white/5 flex flex-col justify-between gap-1">
+                <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest">Power Plan</span>
+                <span className="text-[11px] font-black">
                   {activePreset === 'off' || activePreset === 'balanced' ? (
                     <span className="text-violet-400">Balanced Mode</span>
                   ) : activePreset === 'latency' || activePreset === 'performance' || activePreset === 'quality' ? (
                     <span className="text-neon-yellow">High Performance</span>
                   ) : (
-                    <span className="text-zinc-400">Adaptive</span>
+                    <span className="text-zinc-300">Adaptive</span>
                   )}
                 </span>
               </div>
 
-              {limitPct !== null && (
-                <div className="flex flex-col gap-1 min-w-[120px] max-w-full">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[8px] font-black text-zinc-600 uppercase tracking-widest">Power Usage</span>
-                    <span className="text-[8px] font-black text-zinc-400">{limitPct}%</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-700 ${
-                        limitPct > 85 ? 'bg-red-400' : limitPct > 60 ? 'bg-amber-400' : 'bg-neon-yellow'
-                      }`}
-                      style={{ width: `${limitPct}%` }}
-                    />
-                  </div>
+              <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.025] border border-white/5 flex flex-col justify-between gap-1.5">
+                <div className="flex justify-between items-center">
+                  <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest">Power Usage</span>
+                  <span className="text-[9.5px] font-mono font-black text-zinc-300">
+                    {limitPct !== null ? `${limitPct}%` : '—'}
+                  </span>
                 </div>
-              )}
+                <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-700 ${
+                      (limitPct ?? 0) > 85 ? 'bg-red-400' : (limitPct ?? 0) > 60 ? 'bg-amber-400' : 'bg-neon-yellow'
+                    }`}
+                    style={{ width: `${Math.min(100, Math.max(0, limitPct ?? 0))}%` }}
+                  />
+                </div>
+              </div>
             </div>
-
-            <button
-              aria-label="Apply preset hardware settings now"
-              type="button"
-              onClick={() => {
-                setIsApplying(true);
-                sendCommand('save_settings', { config: localConfig });
-                setTimeout(() => setIsApplying(false), 1500);
-              }}
-              disabled={isApplying}
-              className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 px-4 py-2 bg-neon-yellow/10 border border-neon-yellow/30 hover:bg-neon-yellow/20 hover:border-neon-yellow/50 text-neon-yellow font-black text-[9px] uppercase tracking-widest rounded-xl transition-all disabled:opacity-40"
-            >
-              {isApplying ? (
-                <>
-                  <div className="w-3 h-3 border border-neon-yellow/30 border-t-neon-yellow rounded-full animate-spin" />
-                  Applying...
-                </>
-              ) : (
-                <>
-                  <Zap className="w-3 h-3" />
-                  Apply Now
-                </>
-              )}
-            </button>
           </div>
         );
       })()}
