@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import PublicRoadmap from "@/components/community/PublicRoadmap";
 import { Radio, Star, AlertTriangle } from "lucide-react";
 import { motion } from "framer-motion";
 import ReportModal from "@/components/modals/ReportModal";
@@ -535,6 +536,10 @@ export default function CommunityClient() {
             )}
           </div>
         )}
+
+        <div className="mt-12">
+          <PublicRoadmap />
+        </div>
       </div>
 
       {/* Submit Report Modal */}

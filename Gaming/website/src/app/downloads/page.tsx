@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { BASE_SITE_URL } from "@/lib/siteUrl";
 import { APP_VERSION } from "@/lib/version";
+import OsSmartDownload from "@/components/downloads/OsSmartDownload";
 import {
   WINDOWS_INSTALLER_URL,
   WINDOWS_MSI_URL,
@@ -106,6 +107,9 @@ export default function DownloadsPage() {
             Zero cloud requirement for core hardware telemetry and local game library discovery.
           </p>
         </div>
+
+        {/* OS-Detected Smart Download */}
+        <OsSmartDownload version={APP_VERSION} />
 
         {/* Platform Download Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-16">
