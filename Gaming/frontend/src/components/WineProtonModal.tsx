@@ -19,6 +19,7 @@ import {
   Check,
   Terminal,
   Sparkles,
+  ChevronDown,
 } from 'lucide-react';
 import type {
   WineDiagnosticReport,
@@ -68,6 +69,19 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
   const [diagTitle, setDiagTitle] = useState('');
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [runnerMenuOpen, setRunnerMenuOpen] = useState(false);
+  const runnerMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!runnerMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (runnerMenuRef.current && !runnerMenuRef.current.contains(e.target as Node)) {
+        setRunnerMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [runnerMenuOpen]);
   const noticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -92,6 +106,14 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
   const runners = wineState?.runners || [];
   const gameConfigs = wineState?.game_configs || [];
   const isLinux = wineState?.is_linux ?? false;
+  const actualLibraryGames = React.useMemo(
+    () =>
+      libraryGames.filter((g: any) => {
+        const cls = String(g?.classification || g?.type || 'GAME').toUpperCase();
+        return cls === 'GAME' && Boolean(g?.title || g?.name);
+      }),
+    [libraryGames]
+  );
 
   const commandPreview = useMemo(() => {
     const slug = (form.game_title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'default-game').slice(0, 64);
@@ -390,7 +412,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                           setForm((f) => ({ ...f, runner_id: runner.id }));
                           setActiveTab('prefixes');
                         }}
-                        className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-200 cursor-pointer transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/35 text-[10px] font-bold uppercase tracking-wider text-zinc-200 hover:text-rose-200 cursor-pointer transition-all"
                       >
                         Use in Profile
                       </button>
@@ -399,7 +421,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                           href={runner.website}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200 transition-colors"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-[10px] font-bold uppercase tracking-wider text-rose-300 hover:text-rose-200 transition-all"
                         >
                           Docs <ExternalLink className="w-3 h-3" />
                         </a>
@@ -415,14 +437,14 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                         setRunnerPathInputs((prev) => ({ ...prev, [runner.id]: e.target.value }))
                       }
                       placeholder={`Custom path to ${runner.name} binary or folder`}
-                      className="w-full min-w-0 flex-1 px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
+                      className="w-full min-w-0 flex-1 h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50 font-mono"
                     />
                     <div className="flex items-center gap-2 shrink-0">
                       {(runnerPathInputs[runner.id] ?? runner.custom_exe_path ?? '') && (
                         <button
                           type="button"
                           onClick={() => handleSaveRunnerPath(runner.id, '')}
-                          className="px-2.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                          className="h-9 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-wider cursor-pointer transition-all"
                           title="Clear custom path"
                         >
                           Clear
@@ -431,7 +453,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSaveRunnerPath(runner.id)}
-                        className="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                        className="h-9 px-4 rounded-xl bg-gradient-to-r from-rose-500/25 to-rose-600/20 hover:from-rose-500/35 hover:to-rose-600/30 border border-rose-500/40 text-rose-100 text-xs font-bold uppercase tracking-wider cursor-pointer transition-all shadow-[0_0_15px_rgba(244,63,94,0.12)]"
                       >
                         Save Path
                       </button>
@@ -533,7 +555,39 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {actualLibraryGames.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mr-1">
+                      Library Games:
+                    </span>
+                    {actualLibraryGames.slice(0, 8).map((g, i) => {
+                      const title = g.title || g.name || '';
+                      return (
+                        <button
+                          key={`${title}-chip-${i}`}
+                          type="button"
+                          onClick={() =>
+                            setForm((f) => ({
+                              ...f,
+                              game_title: title,
+                              exe_path: g.exe_path || g.path || f.exe_path,
+                            }))
+                          }
+                          className={`px-2.5 py-1 rounded-full text-[11px] border cursor-pointer transition-all truncate max-w-[190px] ${
+                            form.game_title === title
+                              ? 'bg-rose-500/20 border-rose-500/40 text-rose-200 font-bold'
+                              : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-zinc-300'
+                          }`}
+                          title={`Select ${title} from Library`}
+                        >
+                          {title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
                       Game Title
@@ -542,39 +596,100 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                       list="wine-library-games"
                       type="text"
                       value={form.game_title}
-                      onChange={(e) => setForm((f) => ({ ...f, game_title: e.target.value }))}
-                      placeholder="e.g. Elden Ring"
-                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50"
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const matched = actualLibraryGames.find(
+                          (g) => (g.title || g.name || '').toLowerCase() === val.trim().toLowerCase()
+                        );
+                        setForm((f) => ({
+                          ...f,
+                          game_title: val,
+                          exe_path: matched?.exe_path || matched?.path || f.exe_path,
+                        }));
+                      }}
+                      placeholder="e.g. Need for Speed Heat"
+                      className="w-full h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50"
                     />
                     <datalist id="wine-library-games">
-                      {libraryGames.map((g, i) => {
+                      {actualLibraryGames.map((g, i) => {
                         const title = g.title || g.name || '';
                         return title ? <option key={`${title}-${i}`} value={title} /> : null;
                       })}
                     </datalist>
                   </div>
 
-                  <div>
+                  <div ref={runnerMenuRef} className="relative">
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
                       Runner
                     </label>
-                    <select
-                      value={form.runner_id}
-                      onChange={(e) => setForm((f) => ({ ...f, runner_id: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-rose-500/50"
-                    >
-                      {(runners.length ? runners : [
-                        { id: 'ge-proton', name: 'GE-Proton' },
-                        { id: 'proton-exp', name: 'Proton Experimental' },
-                        { id: 'proton-9', name: 'Proton 9' },
-                        { id: 'wine-ge', name: 'Wine-GE' },
-                        { id: 'system-wine', name: 'System Wine' },
-                      ]).map((r) => (
-                        <option key={r.id} value={r.id} className="bg-[#0c0e14]">
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
+                    {(() => {
+                      const runnerOptions = runners.length
+                        ? runners
+                        : [
+                            { id: 'ge-proton', name: 'GE-Proton', kind: 'PROTON', is_installed: false },
+                            { id: 'proton-exp', name: 'Proton Experimental', kind: 'PROTON', is_installed: false },
+                            { id: 'proton-9', name: 'Proton 9', kind: 'PROTON', is_installed: false },
+                            { id: 'wine-ge', name: 'Wine-GE', kind: 'WINE', is_installed: false },
+                            { id: 'system-wine', name: 'System Wine', kind: 'WINE', is_installed: false },
+                          ];
+                      const selectedRunner = runnerOptions.find((r) => r.id === form.runner_id) || runnerOptions[0];
+                      return (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setRunnerMenuOpen((o) => !o)}
+                            className={`w-full h-9 px-3 rounded-xl bg-black/45 border text-xs text-white flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                              runnerMenuOpen
+                                ? 'border-rose-500/60 ring-1 ring-rose-500/25'
+                                : 'border-white/10 hover:border-white/25'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="font-semibold truncate">{selectedRunner.name}</span>
+                              <span className="px-1.5 py-0.5 text-[9px] font-mono uppercase rounded bg-white/5 text-zinc-400 border border-white/10 shrink-0">
+                                {selectedRunner.kind}
+                              </span>
+                            </span>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-150 ${
+                                runnerMenuOpen ? 'rotate-180 text-rose-400' : ''
+                              }`}
+                            />
+                          </button>
+
+                          {runnerMenuOpen && (
+                            <div className="absolute left-0 right-0 top-full mt-1.5 p-1.5 rounded-xl bg-[#0e111a]/98 border border-rose-500/30 backdrop-blur-xl shadow-[0_14px_35px_rgba(0,0,0,0.8)] z-50 space-y-1">
+                              {runnerOptions.map((r) => {
+                                const isSelected = r.id === form.runner_id;
+                                return (
+                                  <button
+                                    key={r.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setForm((f) => ({ ...f, runner_id: r.id }));
+                                      setRunnerMenuOpen(false);
+                                    }}
+                                    className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-all ${
+                                      isSelected
+                                        ? 'bg-rose-500/15 text-rose-200 border border-rose-500/30'
+                                        : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white border border-transparent'
+                                    }`}
+                                  >
+                                    <span className="flex items-center gap-2 min-w-0">
+                                      <span className="font-semibold truncate">{r.name}</span>
+                                      <span className="px-1.5 py-0.5 text-[9px] font-mono uppercase rounded bg-white/5 text-zinc-400 border border-white/10">
+                                        {r.kind}
+                                      </span>
+                                    </span>
+                                    {isSelected && <Check className="w-3.5 h-3.5 text-rose-400 shrink-0" />}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
 
@@ -605,7 +720,11 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                     return (
                       <label
                         key={item.key}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-black/30 border border-white/10 text-xs text-zinc-200 cursor-pointer"
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs cursor-pointer transition-all ${
+                          checked
+                            ? 'bg-rose-500/12 border-rose-500/35 text-white'
+                            : 'bg-black/30 border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                        }`}
                       >
                         <input
                           type="checkbox"
@@ -615,7 +734,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                           }
                           className="accent-rose-500"
                         />
-                        <span>{item.label}</span>
+                        <span className="font-medium">{item.label}</span>
                       </label>
                     );
                   })}
@@ -653,7 +772,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                     type="button"
                     onClick={handleSaveGameConfig}
                     disabled={!form.game_title.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-40 border border-white/15 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                    className="h-9 flex items-center gap-1.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] disabled:opacity-40 border border-white/15 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-all"
                   >
                     <Save className="w-3.5 h-3.5" />
                     Save Profile
@@ -662,7 +781,7 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                     type="button"
                     onClick={handleCreatePrefix}
                     disabled={!form.game_title.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 disabled:opacity-40 border border-indigo-500/30 text-indigo-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                    className="h-9 flex items-center gap-1.5 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 disabled:opacity-40 border border-indigo-500/35 text-indigo-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-all"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
                     Init Prefix
@@ -671,16 +790,16 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
                     type="button"
                     onClick={handleLaunchGame}
                     disabled={!form.game_title.trim()}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 disabled:opacity-40 border border-rose-500/40 text-rose-100 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                    className="h-9 flex items-center gap-1.5 px-5 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 disabled:opacity-40 border border-rose-400/50 text-white text-xs font-black uppercase tracking-wider cursor-pointer transition-all shadow-[0_0_20px_rgba(244,63,94,0.25)]"
                   >
-                    <Play className="w-3.5 h-3.5" />
+                    <Play className="w-3.5 h-3.5 fill-current" />
                     Launch via Runner
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDiagnose(form.game_title)}
                     disabled={!form.game_title.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                    className="h-9 flex items-center gap-1.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] disabled:opacity-40 border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-wider cursor-pointer transition-all"
                   >
                     <Stethoscope className="w-3.5 h-3.5" />
                     Scan Log
@@ -759,17 +878,28 @@ export const WineProtonModal: React.FC<WineProtonModalProps> = ({
 
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
+                  list="wine-configured-games"
                   type="text"
                   value={diagTitle}
                   onChange={(e) => setDiagTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && diagTitle.trim()) {
+                      handleDiagnose(diagTitle);
+                    }
+                  }}
                   placeholder="Enter game title to scan its prefix launch.log"
-                  className="flex-1 px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50"
+                  className="flex-1 h-9 px-3 rounded-xl bg-black/45 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500/50"
                 />
+                <datalist id="wine-configured-games">
+                  {gameConfigs.map((cfg) => (
+                    <option key={cfg.slug} value={cfg.game_title} />
+                  ))}
+                </datalist>
                 <button
                   type="button"
                   onClick={() => handleDiagnose(diagTitle)}
                   disabled={!diagTitle.trim()}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 disabled:opacity-40 border border-rose-500/30 text-rose-100 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  className="h-9 flex items-center justify-center gap-1.5 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 disabled:opacity-40 border border-rose-500/35 text-rose-100 text-xs font-bold uppercase tracking-wider cursor-pointer transition-all shrink-0"
                 >
                   <Stethoscope className="w-3.5 h-3.5" />
                   Scan Launch Log

@@ -514,15 +514,35 @@ class WineProtonManager:
                 })
         return findings
 
+    def _resolve_configured_title(self, game_title: str) -> str:
+        """Resolve exact or partial game_title against configured Wine/Proton profiles."""
+        q = (game_title or "").strip().lower()
+        if not q:
+            return game_title
+        configs = getattr(self, "_game_configs", {}) or {}
+        for cfg in configs.values():
+            if cfg.game_title.lower() == q or cfg.slug.lower() == q:
+                return cfg.game_title
+        for cfg in configs.values():
+            if q in cfg.game_title.lower() or q in cfg.slug.lower():
+                return cfg.game_title
+        return game_title
+
     def diagnose_game_log(self, game_title: str) -> Dict[str, Any]:
-        log_path = self.get_log_path(game_title)
+        resolved_title = self._resolve_configured_title(game_title)
+        log_path = self.get_log_path(resolved_title)
         if not log_path.is_file():
+            msg = (
+                "Windows host: Wine/Proton launch logs are generated when launching on Linux / Steam Deck."
+                if os.name == "nt"
+                else "No launch log found for this prefix yet. Launch the game via its runner first."
+            )
             return {
-                "game_title": game_title,
+                "game_title": resolved_title,
                 "log_path": str(log_path),
                 "has_log": False,
                 "findings": [],
-                "message": "No launch log found for this prefix yet.",
+                "message": msg,
             }
         try:
             text = log_path.read_text(encoding="utf-8", errors="replace")[-100_000:]
