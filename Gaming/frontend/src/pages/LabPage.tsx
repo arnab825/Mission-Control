@@ -495,8 +495,8 @@ const LabPage: React.FC<{
           </div>
         </div>
 
-        {/* 5-Stage Checklist Display (Full Width, Wrapping Without Truncation) */}
-        <div className="flex flex-wrap gap-2 pt-3 border-t border-white/5 relative z-10">
+        {/* 5-Stage Checklist Display (Balanced 5-Column Grid) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-3 border-t border-white/5 relative z-10 w-full">
           {[
             { step: '01', name: 'Background Cleanse', done: isGameModeActive },
             { step: '02', name: 'Memory & VRAM Flush', done: isGameModeActive },
@@ -506,7 +506,7 @@ const LabPage: React.FC<{
           ].map((stage, idx) => (
             <div
               key={idx}
-              className={`px-3 py-1.5 rounded-xl text-[9.5px] font-mono font-bold uppercase tracking-wider flex items-center gap-2 border transition-all duration-200 select-none whitespace-nowrap ${
+              className={`px-3 py-2 rounded-xl text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-2 border transition-all duration-200 select-none min-w-0 ${
                 stage.done
                   ? 'bg-neon-green/10 border-neon-green/30 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)] ring-1 ring-neon-green/20'
                   : 'bg-white/[0.02] border-white/5 hover:border-white/10 text-zinc-400 hover:text-zinc-300'
@@ -516,7 +516,7 @@ const LabPage: React.FC<{
                 {stage.step}
               </span>
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stage.done ? 'bg-neon-green shadow-[0_0_6px_#76b900]' : 'bg-zinc-700'}`} />
-              <span>{stage.name}</span>
+              <span className="truncate">{stage.name}</span>
             </div>
           ))}
         </div>

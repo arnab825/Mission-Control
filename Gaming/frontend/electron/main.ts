@@ -6038,6 +6038,9 @@ function setupAutoUpdater() {
       return { success: false, error: 'No previous version backup found.' };
     }
 
+    // Clear persisted update state so the rolled-back version doesn't re-trigger the newer downloaded state on boot
+    saveUpdateState({ status: 'idle', percent: 0, downloadedBytes: 0, totalBytes: 0, message: '' });
+
     if (process.platform === 'win32') {
       const scriptPath = path.join(userDataPath, 'rollback.ps1');
       const logPath = path.join(userDataPath, 'rollback.log');
