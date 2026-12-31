@@ -1305,7 +1305,19 @@ const App: React.FC = () => {
     <MotionConfig reducedMotion="user">
       <div className={`flex flex-col h-screen bg-[var(--theme-bg-app,#09090b)] text-zinc-100 selection:bg-zinc-500/30 selection:text-zinc-200 overflow-hidden font-['Inter',system-ui,sans-serif] relative ${preferences.canvasTexture ? `canvas-texture-${preferences.canvasTexture}` : ''}`}>
         {/* Native App Titlebar (Electron) */}
-        <Titlebar showHUD={showHUD} onToggleHUD={() => (window as any).electronAPI?.toggleHUD?.()} />
+        <Titlebar
+          showHUD={showHUD}
+          onToggleHUD={() => (window as any).electronAPI?.toggleHUD?.()}
+          gameModeActive={Boolean(state?.game_mode_status?.active || (state as any)?.optimization_status?.active)}
+          onToggleGameMode={() => {
+            const active = Boolean(state?.game_mode_status?.active || (state as any)?.optimization_status?.active);
+            if (active) {
+              sendCommand('disable_game_mode', {});
+            } else {
+              sendCommand('enable_game_mode', { power_mode: 'max', userId: userId || 'guest' });
+            }
+          }}
+        />
 
         {/* Main App Container (adjusted for Titlebar height pt-10) */}
         <div className="flex w-full h-[calc(100vh-2.5rem)] mt-10">

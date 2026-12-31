@@ -1,12 +1,14 @@
 import React from 'react';
-import { Minus, Square, X, Layout } from 'lucide-react';
+import { Minus, Square, X, Layout, Zap } from 'lucide-react';
 
 interface TitlebarProps {
   showHUD?: boolean;
   onToggleHUD?: () => void;
+  gameModeActive?: boolean;
+  onToggleGameMode?: () => void;
 }
 
-const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD }) => {
+const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD, gameModeActive, onToggleGameMode }) => {
   const handleControl = (command: 'minimize' | 'maximize' | 'close') => {
     if (window.electronAPI) {
       window.electronAPI.windowControls(command);
@@ -24,6 +26,23 @@ const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD }) => {
       </div>
 
       <div className="flex h-full items-center" style={{ WebkitAppRegion: 'no-drag' } as any}>
+        {onToggleGameMode && (
+          <button
+            aria-label="Game Mode"
+            type="button"
+            onClick={onToggleGameMode}
+            title={gameModeActive ? 'Disengage Game Mode' : 'Engage 1-Click Game Mode'}
+            className={`h-6 px-2.5 mr-2 rounded flex items-center gap-1.5 border transition-all cursor-pointer ${
+              gameModeActive
+                ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
+                : 'bg-white/5 border-white/10 text-zinc-500 hover:text-zinc-300'
+            }`}
+          >
+            <Zap className="w-3 h-3" />
+            <span className="text-[9px] font-black uppercase tracking-widest">Game Mode</span>
+          </button>
+        )}
+
         <button aria-label="HUD" type="button"
           onClick={onToggleHUD}
           className={`h-6 px-3 mr-4 rounded flex items-center gap-1.5 border transition-all ${showHUD

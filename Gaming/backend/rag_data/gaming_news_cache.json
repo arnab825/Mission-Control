@@ -1,6 +1,56 @@
 {
-  "timestamp": 1798695449.114607,
+  "timestamp": 1798711365.5659902,
   "items": [
+    {
+      "id": "https://www.polygon.com/mtg-magic-the-gathering-2026-draft-limited-review/",
+      "title": "Magic: The Gathering\u2019s Best and Worst Draft Formats of 2026 Expose a Bigger Problem",
+      "link": "https://www.polygon.com/mtg-magic-the-gathering-2026-draft-limited-review/",
+      "description": "2026 had some great MTG sets to draft, like Reality Fracture, but also some total duds like Star Trek, and it all points to one big issue.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Thu, 31 Dec 2026 10:00:21 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/687670769_18586343512020388_7538795184835181721_n.jpg"
+    },
+    {
+      "id": "https://www.eurogamer.net/gta-6-game-of-the-year-cannot-be-last-game-of-its-kind",
+      "title": "We cannot allow Grand Theft Auto 6 to be the last game of its kind",
+      "link": "https://www.eurogamer.net/gta-6-game-of-the-year-cannot-be-last-game-of-its-kind",
+      "description": "Here's a Grand Theft Auto 6 anecdote that never made it into the review: at some point, deep into the game's fourth chapter, I successfully robbed a bank vault \u2013 although this was a very temporary kind of success. Aft...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Thu, 31 Dec 2026 10:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/gta-6-jason-and-lucia-clubbing.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/the-seventh-rps-christmas-cracker-2026",
+      "title": "The seventh RPS Christmas Cracker 2026",
+      "link": "https://www.rockpapershotgun.com/the-seventh-rps-christmas-cracker-2026",
+      "description": "In this strange twilight. 'twixt Yuletide and the next star voyage, the RPS treehouse hurriedly conspires. Quills scratch and parchments spill as its panicked denizens roll up their explosive-laced gambits: Christmas ...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Thu, 31 Dec 2026 10:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/2026-Advent-Calendar-header.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.polygon.com/calvin-and-hobbes-best-quote-ever/",
+      "title": "31 Years Later, One 'Calvin and Hobbes' Line Remains The Greatest Quote In Comic Strip History",
+      "link": "https://www.polygon.com/calvin-and-hobbes-best-quote-ever/",
+      "description": "What's your pick for your favorite Calvin and Hobbes strip? Here's ours",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Thu, 31 Dec 2026 09:04:21 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/11/ch_reading_2.jpeg"
+    },
+    {
+      "id": "https://www.polygon.com/9-best-peanuts-new-years-eve-comics/",
+      "title": "9 Perfect \u2018Peanuts\u2019 Comics That Capture the Spirit of New Year\u2019s Eve",
+      "link": "https://www.polygon.com/9-best-peanuts-new-years-eve-comics/",
+      "description": "These are some of Charles Schulz\u2019s best Peanuts comics that ran on New Years Eve, showcasing a range of feelings about the holiday.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Thu, 31 Dec 2026 09:00:20 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/screen-shot-2026-12-30-at-2-46-20-pm-7d14bc9320bcf9378292da600bd3e0bb.jpg"
+    },
     {
       "id": "https://www.pcgamer.com/software/ai/this-is-a-call-to-arms-says-game-ui-database-creator-after-ai-generated-copycat-website-crops-up/",
       "title": "'This is a call to arms,' says Game UI Database creator after AI-generated copycat website crops up",
@@ -162,16 +212,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/bon9RGyjAknqiA7YFZPLSn-1920-80.jpg"
     },
     {
-      "id": "https://www.polygon.com/video/werwulf-s-physical-transformation-is-not-cg/",
-      "title": "Werwulf's physical transformation is NOT CG",
-      "link": "https://www.polygon.com/video/werwulf-s-physical-transformation-is-not-cg/",
-      "description": "It's all Aaron Taylor-Johnson.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Wed, 30 Dec 2026 18:34:24 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-link-between-werwulf-and-nosferatu-c306ee7c6ba5b05624f0c06e3c83f5bc.png"
-    },
-    {
       "id": "https://www.tomshardware.com/pc-components/gpus/early-moore-threads-s180-rt-performance-falls-short-of-its-paper-potential-new-chinese-flagship-card-trades-blows-with-the-rtx-5060-in-ray-traced-3dmark-speed-way-test",
       "title": "Early Moore Threads S180 RT performance falls short of its paper potential \u2014 new Chinese flagship card trades blows with the RTX 5060 in ray-traced 3DMark Speed Way test",
       "link": "https://www.tomshardware.com/pc-components/gpus/early-moore-threads-s180-rt-performance-falls-short-of-its-paper-potential-new-chinese-flagship-card-trades-blows-with-the-rtx-5060-in-ray-traced-3dmark-speed-way-test",
@@ -182,16 +222,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/kSbQpykndLrFG8jzCna5Ff-1920-80.jpg"
     },
     {
-      "id": "https://www.polygon.com/pokemon-valentines-day-tcg-price-release-mew-card-real-fake-holofoil/",
-      "title": "The 'Pok\u00e9mon' Card Valentine's Day Situation Is Totally Out Of Control",
-      "link": "https://www.polygon.com/pokemon-valentines-day-tcg-price-release-mew-card-real-fake-holofoil/",
-      "description": "Pok\u00e9mon TCG fans want a Mew card that doesn't exist in the Valentine's Day Box that releases in January 2027",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Wed, 30 Dec 2026 18:07:48 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/sylveon.jpg"
-    },
-    {
       "id": "https://kotaku.com/games-of-the-year-2026-according-to-kotaku-readers-2001014842",
       "title": "Games Of The Year 2026, According To Kotaku Readers",
       "link": "https://kotaku.com/games-of-the-year-2026-according-to-kotaku-readers-2001014842",
@@ -200,16 +230,6 @@
       "category": "Gaming",
       "pubDate": "Wed, 30 Dec 2026 18:00:07 +0000",
       "imageUrl": "https://kotaku.com/app/uploads/2026/12/ace-combat-1-1280x720.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/marvel-cinematic-universe-complicated-canon-map-database-lore-bible/",
-      "title": "The MCU Is So Complicated That Marvel Officially Needs a Database to Track It",
-      "link": "https://www.polygon.com/marvel-cinematic-universe-complicated-canon-map-database-lore-bible/",
-      "description": "Marvel Studios is developing a lore database to help its writers keep track of the sprawling MCU.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Wed, 30 Dec 2026 17:59:12 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/doomsday-poster.jpg"
     },
     {
       "id": "https://www.tomshardware.com/tech-industry/policy/chinese-chip-smuggler-builds-legitimate-data-center-business-while-selling-usd400-million-worth-of-banned-b200-chips-increasingly-common-scheme-gives-front-companies-financing-and-political-backing-to-buy-substantial-quantity-of-ai-chips",
@@ -392,16 +412,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/pLCynfucyUhiHmHnvgNT7a-1920-80.png"
     },
     {
-      "id": "https://www.pcgamer.com/hardware/pc-cases/pc-gamer-hardware-awards-the-best-pc-case-of-2026-is-the-corsair-air-5400/",
-      "title": "PC Gamer Hardware Awards: The best PC case of 2026 is... the Corsair Air 5400",
-      "link": "https://www.pcgamer.com/hardware/pc-cases/pc-gamer-hardware-awards-the-best-pc-case-of-2026-is-the-corsair-air-5400/",
-      "description": "",
-      "source": "PC Gamer",
-      "category": "PC Gaming",
-      "pubDate": "Wed, 30 Dec 2026 14:00:00 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/oWZwFUNxnZ83K698A2KX4U-1920-80.png"
-    },
-    {
       "id": "https://www.pcgamer.com/games/pc-gamers-most-read-news-stories-of-2026-fallout-layoffs-crime-and-more-fallout/",
       "title": "PC Gamer's most-read news stories of 2026: Fallout, layoffs, crime, and more Fallout",
       "link": "https://www.pcgamer.com/games/pc-gamers-most-read-news-stories-of-2026-fallout-layoffs-crime-and-more-fallout/",
@@ -410,6 +420,16 @@
       "category": "PC Gaming",
       "pubDate": "Wed, 30 Dec 2026 14:00:00 +0000",
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/bEEEri25hhNU2u6VgT4a2E-1920-80.png"
+    },
+    {
+      "id": "https://www.pcgamer.com/hardware/pc-cases/pc-gamer-hardware-awards-the-best-pc-case-of-2026-is-the-corsair-air-5400/",
+      "title": "PC Gamer Hardware Awards: The best PC case of 2026 is... the Corsair Air 5400",
+      "link": "https://www.pcgamer.com/hardware/pc-cases/pc-gamer-hardware-awards-the-best-pc-case-of-2026-is-the-corsair-air-5400/",
+      "description": "",
+      "source": "PC Gamer",
+      "category": "PC Gaming",
+      "pubDate": "Wed, 30 Dec 2026 14:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/oWZwFUNxnZ83K698A2KX4U-1920-80.png"
     },
     {
       "id": "https://www.tomshardware.com/pc-components/dram/chinas-innosilicon-demos-shipping-dram-on-logic-chip-with-32-tb-s-of-bandwidth-matches-16-stacks-of-hbm4-mystery-client-and-application-kept-under-wraps",
@@ -572,16 +592,6 @@
       "imageUrl": "https://assetsio.gnwcdn.com/sony-ps5-discs.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
     },
     {
-      "id": "https://www.eurogamer.net/pokemon-winds-waves-development-going-strong-gameplay-leak",
-      "title": "Game Freak says Pok\u00e9mon Winds and Waves development is \"going strong\" as gameplay leaks over Christmas",
-      "link": "https://www.eurogamer.net/pokemon-winds-waves-development-going-strong-gameplay-leak",
-      "description": "Game Freak has revealed development on Pok\u00e9mon Winds and Waves is \"still going strong\" but did not firm up either game's existing 2027 window. Read more",
-      "source": "Eurogamer",
-      "category": "Gaming",
-      "pubDate": "Mon, 28 Dec 2026 12:20:10 +0000",
-      "imageUrl": "https://assetsio.gnwcdn.com/pokemon-winds-waves-starters.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
-    },
-    {
       "id": "https://www.rockpapershotgun.com/the-fourth-rps-christmas-cracker-2026",
       "title": "The fourth RPS Christmas Cracker 2026",
       "link": "https://www.rockpapershotgun.com/the-fourth-rps-christmas-cracker-2026",
@@ -600,16 +610,6 @@
       "category": "PC Gaming",
       "pubDate": "Sun, 27 Dec 2026 17:00:00 +0000",
       "imageUrl": "https://assetsio.gnwcdn.com/most-anticipated-Julian.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
-    },
-    {
-      "id": "https://www.rockpapershotgun.com/the-rps-selection-box-marks-bonus-games-of-the-year-2026",
-      "title": "The RPS Selection Box: Mark's bonus games of the year 2026",
-      "link": "https://www.rockpapershotgun.com/the-rps-selection-box-marks-bonus-games-of-the-year-2026",
-      "description": "Being RPS' resident Boring Boris, a lot of my picks made it into this year\u2019s Advent Calendar. What can I say, I\u2019ve just got impeccable taste and the ability to pick out bangers from a mile away. Or, I just pick really...",
-      "source": "Rock Paper Shotgun",
-      "category": "PC Gaming",
-      "pubDate": "Sun, 27 Dec 2026 16:00:00 +0000",
-      "imageUrl": "https://assetsio.gnwcdn.com/selection-box-mark.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
     },
     {
       "id": "https://www.gamespot.com/articles/the-legend-of-zelda-movie-direct-trailer-and-all-the-big-reveals/",

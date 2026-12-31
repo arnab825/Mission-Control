@@ -8,6 +8,7 @@ import DiscoverGamesModal from '../components/DiscoverGamesModal';
 import { EmulatorsHubModal } from '../components/EmulatorsHubModal';
 import { WineProtonModal } from '../components/WineProtonModal';
 import ManualGameModal from '../components/ManualGameModal';
+import { useGamepadNavigation } from '../hooks/useGamepadNavigation';
 import {
   Search,
   Play,
@@ -1445,6 +1446,21 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
     return result;
   }, [games, filter, selectedGenre, selectedFeature, selectedType, searchQuery, fuse]);
 
+  const { focusedIndex: gamepadFocusIndex } = useGamepadNavigation({
+    itemCount: filteredGames.length,
+    columns: 3,
+    enabled: !manualModal && !installationsModal && !showEmulatorsModal && !showDiscoverModal && !showNodeManager && !showWineModal,
+    onSelect: (idx) => {
+      const target = filteredGames[idx];
+      if (!target) return;
+      const exePath = target.exe_path || (target as any).launch_uri || (target as any).path;
+      if (exePath) {
+        sendCommand('launch_game', { exe_path: exePath, game_id: String(target.id || target.name) });
+        recordLaunched(String(target.id || target.name));
+      }
+    },
+  });
+
   return (
     <div className="flex-1 p-4 sm:p-6 xl:p-8 2xl:p-10 flex flex-col overflow-y-auto custom-scrollbar gap-y-4 sm:gap-y-6 xl:gap-y-8">
 
@@ -1754,19 +1770,28 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
             <div className="relative z-0 isolate grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 min-[2000px]:grid-cols-5 min-[2500px]:grid-cols-6 gap-5 xl:gap-6">
               <AnimatePresence mode="popLayout">
                 {filteredGames.map((game, i) => (
-                  <GameCard
+                  <div
                     key={`${game.id}-${i}`}
-                    game={game}
-                    sendCommand={sendCommand}
-                    isRtxGpu={isRtxGpu}
-                    isNvidiaGpu={isNvidiaGpu}
-                    isFavorite={favoriteIds.includes(String(game.id || game.name))}
-                    onToggleFavorite={toggleFavorite}
-                    onLaunched={recordLaunched}
-                    onEditMetadata={(g) => setManualModal({ mode: 'edit', game: g })}
-                    onOpenInstallations={setInstallationsModal}
-                    onOpenEmulators={() => setShowEmulatorsModal(true)}
-                  />
+                    ref={(el) => {
+                      if (el && gamepadFocusIndex === i) {
+                        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                      }
+                    }}
+                    className={gamepadFocusIndex === i ? 'rounded-3xl ring-2 ring-neon-green shadow-[0_0_24px_rgba(118,185,0,0.35)] transition-all' : ''}
+                  >
+                    <GameCard
+                      game={game}
+                      sendCommand={sendCommand}
+                      isRtxGpu={isRtxGpu}
+                      isNvidiaGpu={isNvidiaGpu}
+                      isFavorite={favoriteIds.includes(String(game.id || game.name))}
+                      onToggleFavorite={toggleFavorite}
+                      onLaunched={recordLaunched}
+                      onEditMetadata={(g) => setManualModal({ mode: 'edit', game: g })}
+                      onOpenInstallations={setInstallationsModal}
+                      onOpenEmulators={() => setShowEmulatorsModal(true)}
+                    />
+                  </div>
                 ))}
               </AnimatePresence>
             </div>
