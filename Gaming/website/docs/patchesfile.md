@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-31 — v4.3.0: Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul
+
+- Added Steam-style .part byte-range resume and auto-pause while gaming
+- Fixed idle 10Hz capture fan noise, startup splash flash, and rollback state reset
+- Added 1-click Game Mode titlebar toggle, Gamepad D-pad Library navigation, and trimmed sidebar with Readiness in System
+
 ### Patch: 2026-12-31 — v4.2.9: Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish
 
 - Added persistent .part byte-range resume and auto-pause while gaming

@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.2.9 (Latest)** | **Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish** — Added persistent .part byte-range resume and auto-pause while gaming. |
+| **v4.3.0 (Latest)** | **Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul** — Added Steam-style .part byte-range resume and auto-pause while gaming. |
+| **v4.2.9** | **Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish** — Added persistent .part byte-range resume and auto-pause while gaming. |
 | **v4.2.8** | **Settings UI & GPU Pipeline Overhaul** — Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection. |
 | **v4.2.7** | **Wine & Proton Launcher Refinements, Benchmark Editor & DPO Training** — Refined Wine & Proton Launcher with strict input/quoting validation, profile deletion, quick presets, live Linux/Steam Deck command preview, and expanded Anti-Cheat/VRAM log diagnostics |
 | **v4.2.6** | **Benchmark Ordering, Media Upload Validation & DPO Trainer Windows Fix** — Ordered newly added non-seed benchmarks (including Uncharted 4) at the top of the Games Tested page and homepage |

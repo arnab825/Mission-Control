@@ -1,8 +1,18 @@
 {
-  "version": "4.2.9",
+  "version": "4.3.0",
   "release_date": "2026-12-31",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.3.0",
+      "date": "2026-12-31",
+      "title": "Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul",
+      "highlights": [
+        "Added Steam-style .part byte-range resume and auto-pause while gaming",
+        "Fixed idle 10Hz capture fan noise, startup splash flash, and rollback state reset",
+        "Added 1-click Game Mode titlebar toggle, Gamepad D-pad Library navigation, and trimmed sidebar with Readiness in System"
+      ]
+    },
     {
       "version": "4.2.9",
       "date": "2026-12-31",
@@ -558,22 +568,6 @@
         "Added direct process executable matching to eliminate focus mismatch in fullscreen games",
         "Expanded process watcher keyword recognition for Batman and Arkham franchises",
         "Added comprehensive unit test suites for media filtering and game focus resolution"
-      ]
-    },
-    {
-      "version": "3.8.4",
-      "date": "2026-10-26",
-      "title": "Hardware Optimization & Library Scanner Performance Update",
-      "highlights": [
-        "Hardware Optimization & Library Scanner Performance Update",
-        "Resolved Game Scanner 0% hang with atomic scan locking",
-        "Optimized library directory traversal with max depth bounding",
-        "Eliminated system tray cursor lag and machine stutter by hardening process watcher",
-        "Added Electron window visibility lifecycle bridge to pause telemetry when minimized",
-        "Implemented zero-allocation double buffer memory pool in frame buffer",
-        "Hooked dynamic Win32 timer resolution to unhook on idle and restore CPU C6/C7 states",
-        "Fixed NodeJS namespace TypeScript error in ControllerMapping",
-        "Fully completed hardware optimization blueprint"
       ]
     }
   ]

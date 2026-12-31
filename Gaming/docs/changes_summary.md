@@ -10,7 +10,29 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.9 (Latest) — Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish
+## 🌟 Version v4.3.0 (Latest) — Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul
+
+### 🛠️ Key Highlights
+1. **Added Steam-style .part byte-range resume and auto-pause while gaming**
+2. **Fixed idle 10Hz capture fan noise, startup splash flash, and rollback state reset**
+3. **Added 1-click Game Mode titlebar toggle, Gamepad D-pad Library navigation, and trimmed sidebar with Readiness in System**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.9 — Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish
 
 ### 🛠️ Key Highlights
 1. **Added persistent .part byte-range resume and auto-pause while gaming**
