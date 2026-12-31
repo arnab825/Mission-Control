@@ -2,7 +2,7 @@
 Pydantic v2 Command Schemas for Bridge WebSocket messages.
 Enforces strict type, length, format verification, and forbids extraneous keys on incoming client commands.
 """
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
@@ -47,6 +47,13 @@ class LaunchGamePayload(BaseCommandPayload):
     args: Optional[List[str]] = None
     rom_path: Optional[str] = None
     emulator_id: Optional[str] = None
+    game_id: Optional[str] = Field(default=None, max_length=128)
+    preset_key: Optional[Literal['inherit', 'quality', 'performance', 'balanced', 'latency', 'off']] = 'inherit'
+
+
+class VerifyGameInstallPayload(BaseCommandPayload):
+    exe_path: str = Field(min_length=1, max_length=500)
+    game_id: Optional[str] = Field(default=None, max_length=128)
 
 
 class ConfigureEmulatorPayload(BaseCommandPayload):
@@ -259,6 +266,7 @@ COMMAND_SCHEMA_MAP = {
     "remove_user_account": RemoveUserAccountPayload,
     "execute": ExecutePayload,
     "launch_game": LaunchGamePayload,
+    "verify_game_install": VerifyGameInstallPayload,
     "delete_account": DeleteAccountPayload,
     "logout_user": UserIdPayload,
     "revert_optimization": UserIdPayload,

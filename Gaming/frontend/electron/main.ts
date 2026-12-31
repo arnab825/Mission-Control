@@ -5001,6 +5001,7 @@ function setupAutoUpdater() {
     const state = {
       ...currentState,
       status: 'paused',
+      pausedReason: 'user',
       percent: pausedPercent,
       downloadedBytes: diskBytes,
       totalBytes,
@@ -5010,6 +5011,46 @@ function setupAutoUpdater() {
     };
     saveUpdateState(state);
     sendToAllWindows('electron-update-status', state);
+  });
+
+  // Auto-pause background update downloads while a game is running, and auto-resume on exit
+  ipcMain.on('set-gaming-active', (_event, isGameActive: boolean) => {
+    const currentState = loadUpdateState();
+    if (isGameActive && directDownloadRequest && currentState.status === 'downloading') {
+      console.log('[AutoUpdater] Game launched — auto-pausing background update download.');
+      directDownloadPaused = true;
+      directDownloadRequest.destroy();
+      directDownloadRequest = null;
+
+      let diskBytes = currentState.downloadedBytes || 0;
+      if (activeDirectPartPath && fs.existsSync(activeDirectPartPath)) {
+        try { diskBytes = fs.statSync(activeDirectPartPath).size; } catch (_) { }
+      }
+      const totalBytes = activeDirectTotalBytes || currentState.totalBytes || 0;
+      const pausedPercent = totalBytes > 0
+        ? Math.min(99, Math.round((diskBytes / totalBytes) * 100))
+        : (currentState.percent || 0);
+      const pausedState = {
+        ...currentState,
+        status: 'paused',
+        pausedReason: 'gaming',
+        percent: pausedPercent,
+        downloadedBytes: diskBytes,
+        totalBytes,
+        message: `Auto-paused at ${pausedPercent}% while gaming — will resume on exit.`
+      };
+      saveUpdateState(pausedState);
+      sendToAllWindows('electron-update-status', pausedState);
+    } else if (!isGameActive && currentState.status === 'paused' && currentState.pausedReason === 'gaming') {
+      if (directUpdateInfo?.assetUrl && directUpdateInfo?.version) {
+        console.log('[AutoUpdater] Game exited — auto-resuming background update download.');
+        downloadDirectUpdatePayload(
+          directUpdateInfo.assetUrl,
+          directUpdateInfo.version,
+          directUpdateInfo.assetSize
+        ).catch((err) => console.warn('[AutoUpdater] Auto-resume failed:', err));
+      }
+    }
   });
 
   ipcMain.on('cancel-electron-update', () => {

@@ -61,17 +61,17 @@ export const Heatbar: React.FC<{
       </div>
 
       {/* Bottom row: Value & Proportional Segmented Track */}
-      <div className="flex items-center justify-between gap-3 select-none">
-        <span className="text-sm font-black font-mono text-white tracking-tight shrink-0">
+      <div className="flex flex-col gap-2 select-none min-w-0">
+        <span className="text-base font-black font-mono text-white tracking-tight leading-none">
           {value.toFixed(0)}{unit}
         </span>
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="grid grid-cols-10 gap-1 w-full">
           {Array.from({ length: segmentCount }).map((_, idx) => {
             const isFilled = idx < filledSegments;
             return (
               <div
                 key={idx}
-                className={`w-1.5 sm:w-2 h-3 sm:h-3.5 rounded-xs transition-all ${
+                className={`h-2.5 rounded-xs transition-all ${
                   isFilled ? barFilledClass : 'bg-white/5'
                 }`}
               />

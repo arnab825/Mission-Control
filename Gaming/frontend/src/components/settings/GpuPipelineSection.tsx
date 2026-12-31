@@ -1188,44 +1188,56 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
               Real-time hardware display scanout telemetry and target power profile routing for hybrid gaming laptops.
             </p>
 
-            {/* Live Windows Hardware Telemetry Card */}
-            <div className="mt-3 p-3 rounded-2xl bg-black/50 border border-white/10 font-mono text-[9px] max-w-xl min-w-0 space-y-2">
-              <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Monitor className="w-3.5 h-3.5 text-neon-yellow shrink-0" />
-                  <span className="text-zinc-500 uppercase tracking-widest font-black shrink-0">Live Display Scanout:</span>
-                  <span className="text-white font-bold truncate min-w-0">
-                    {state?.system_specs?.hardware?.mux_switch?.igpu_name || 'Intel(R) Graphics'} (Internal Panel)
+            {/* Live Windows Hardware Telemetry Nodes */}
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5 w-full min-w-0">
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col justify-between gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Monitor className="w-3.5 h-3.5 text-neon-yellow shrink-0" />
+                    <span className="text-[8.5px] font-black uppercase tracking-widest text-zinc-400 truncate">
+                      Display Scanout
+                    </span>
+                  </div>
+                  <span className="px-1.5 py-0.5 rounded text-[7px] font-mono font-black uppercase tracking-wider bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
+                    Active
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-[7.5px] font-black uppercase tracking-wider bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
-                  Live Active Scanout
+                <span className="text-[10.5px] font-bold text-white leading-snug line-clamp-2">
+                  {state?.system_specs?.hardware?.mux_switch?.igpu_name || 'Intel(R) Graphics'} (Internal Panel)
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Cpu className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span className="text-zinc-500 uppercase tracking-widest font-black shrink-0">3D Dedicated GPU:</span>
-                  <span className="text-white font-bold truncate min-w-0">
-                    {state?.system_specs?.hardware?.mux_switch?.dgpu_name || 'NVIDIA GeForce RTX 5050'}
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col justify-between gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Cpu className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span className="text-[8.5px] font-black uppercase tracking-widest text-zinc-400 truncate">
+                      3D Dedicated GPU
+                    </span>
+                  </div>
+                  <span className="px-1.5 py-0.5 rounded text-[7px] font-mono font-black uppercase tracking-wider bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 shrink-0">
+                    Optimus
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-[7.5px] font-black uppercase tracking-wider bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 shrink-0">
-                  Optimus Render Ready
+                <span className="text-[10.5px] font-bold text-white leading-snug line-clamp-2">
+                  {state?.system_specs?.hardware?.mux_switch?.dgpu_name || 'NVIDIA GeForce RTX 5050'}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow animate-pulse shrink-0" />
-                  <span className="text-zinc-500 uppercase tracking-widest font-black shrink-0">Physical MUX Link:</span>
-                  <span className="text-neon-yellow font-bold truncate min-w-0">
-                    NVIDIA Advanced Optimus (Dynamic Display Switching)
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col justify-between gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-neon-yellow animate-pulse shrink-0" />
+                    <span className="text-[8.5px] font-black uppercase tracking-widest text-zinc-400 truncate">
+                      Physical MUX Link
+                    </span>
+                  </div>
+                  <span className="px-1.5 py-0.5 rounded text-[7px] font-mono font-black uppercase tracking-wider bg-white/5 border border-white/10 text-zinc-400 shrink-0">
+                    Verified
                   </span>
                 </div>
-                <span className="text-[7.5px] text-zinc-500 font-bold uppercase tracking-wider shrink-0">
-                  Hardware Verified
+                <span className="text-[10.5px] font-bold text-neon-yellow leading-snug line-clamp-2">
+                  NVIDIA Advanced Optimus (Dynamic Display Switching)
                 </span>
               </div>
             </div>
