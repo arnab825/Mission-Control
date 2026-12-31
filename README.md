@@ -399,6 +399,18 @@ Ready to contribute and build your developer portfolio? Here is how to dive in r
 
 ---
 
+## 📦 Deploying & Publishing a Release
+
+Run from the repository root (`e:\AiAssistant`) in PowerShell to bump the version, compile the PyInstaller backend + Electron installers (Windows & Linux), tag the commit, and publish to GitHub Releases:
+
+```powershell
+.\Gaming\scripts\publish.ps1 "Release headline; Bullet point 1; Bullet point 2"
+```
+
+> See [Gaming/docs/process.md](Gaming/docs/process.md) for minor/major bumps, `-Version` overrides, and Linux `publish.sh` options.
+
+---
+
 ## 📄 License
 
 This repository and open-source codebase are licensed under the **[Apache License 2.0](LICENSE)**. See the root [LICENSE](LICENSE) file and [Desktop App EULA](Gaming/frontend/electron/license.txt) for details.
