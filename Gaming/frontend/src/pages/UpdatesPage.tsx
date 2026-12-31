@@ -279,8 +279,9 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
       }
       return match;
     }
-    if (updateState?.notes) {
-      const splitNotes = updateState.notes.split(/;|\n|\||\*|-/).map((s: string) => s.trim()).filter(Boolean);
+    const rawNotes = updateState?.notes || nativeUpdate?.notes;
+    if (rawNotes) {
+      const splitNotes = String(rawNotes).split(/;|\n|\||\*|-/).map((s: string) => s.trim()).filter(Boolean);
       if (splitNotes.length > 0) {
         return { version, highlights: splitNotes };
       }

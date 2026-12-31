@@ -1,8 +1,18 @@
 {
-  "version": "4.2.8",
-  "release_date": "2026-12-30",
+  "version": "4.2.9",
+  "release_date": "2026-12-31",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.2.9",
+      "date": "2026-12-31",
+      "title": "Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish",
+      "highlights": [
+        "Added persistent .part byte-range resume and auto-pause while gaming",
+        "Fixed idle 10Hz capture fan noise and startup splash flash",
+        "Upgraded MUX routing cards, Heatbar responsiveness & website roadmap"
+      ]
+    },
     {
       "version": "4.2.8",
       "date": "2026-12-30",
@@ -564,16 +574,6 @@
         "Hooked dynamic Win32 timer resolution to unhook on idle and restore CPU C6/C7 states",
         "Fixed NodeJS namespace TypeScript error in ControllerMapping",
         "Fully completed hardware optimization blueprint"
-      ]
-    },
-    {
-      "version": "3.8.3",
-      "date": "2026-10-19",
-      "title": "TensorRT FP16 Engine Auto-Upgrade Architecture",
-      "highlights": [
-        "TensorRT FP16 Engine Auto-Upgrade Architecture",
-        "Zero PyTorch VRAM Overhead",
-        "Website Bento Suite Showcase"
       ]
     }
   ]

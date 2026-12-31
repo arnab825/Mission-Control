@@ -10,7 +10,29 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.2.8 (Latest) — Settings UI & GPU Pipeline Overhaul
+## 🌟 Version v4.2.9 (Latest) — Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish
+
+### 🛠️ Key Highlights
+1. **Added persistent .part byte-range resume and auto-pause while gaming**
+2. **Fixed idle 10Hz capture fan noise and startup splash flash**
+3. **Upgraded MUX routing cards, Heatbar responsiveness & website roadmap**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.2.8 — Settings UI & GPU Pipeline Overhaul
 
 ### 🛠️ Key Highlights
 1. **Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection**

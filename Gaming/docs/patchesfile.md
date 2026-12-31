@@ -2,6 +2,12 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2026-12-31 — v4.2.9: Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish
+
+- Added persistent .part byte-range resume and auto-pause while gaming
+- Fixed idle 10Hz capture fan noise and startup splash flash
+- Upgraded MUX routing cards, Heatbar responsiveness & website roadmap
+
 ### Patch: 2026-12-30 — v4.2.8: Settings UI & GPU Pipeline Overhaul
 
 - Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection

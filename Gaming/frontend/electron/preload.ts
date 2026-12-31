@@ -73,6 +73,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   pauseElectronUpdate: () => ipcRenderer.send('pause-electron-update'),
   cancelElectronUpdate: () => ipcRenderer.send('cancel-electron-update'),
+  setGamingActive: (isActive: boolean) => ipcRenderer.send('set-gaming-active', isActive),
   rollbackElectronUpdate: () => ipcRenderer.invoke('rollback-electron-update'),
   getElectronUpdateState: () => ipcRenderer.invoke('get-electron-update-state'),
   checkRollbackBackup: () => ipcRenderer.invoke('check-rollback-backup'),

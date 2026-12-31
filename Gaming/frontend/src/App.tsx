@@ -1090,6 +1090,7 @@ const App: React.FC = () => {
       const gameTitle = state.current_game || 'Scanned Game';
       const gamePid = (state as any)?.game_info?.pid || undefined;
       (window as any).electronAPI?.onGameFocusChanged?.(isActive, isFocused, gameTitle, gamePid);
+      (window as any).electronAPI?.setGamingActive?.(isActive);
     }
   }, [state?.is_game_active, state?.is_game_focused, state?.current_game, (state as any)?.game_info?.pid, isHUDWindow]);
 
