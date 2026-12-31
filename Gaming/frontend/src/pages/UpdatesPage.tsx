@@ -1246,14 +1246,26 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
                           <div className={`overflow-hidden transition-all duration-300 ${
                             isExpanded ? 'max-h-125 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
                           }`}>
-                            <div className="bg-zinc-950/60 border border-white/3 rounded-2xl p-5 space-y-2 mt-1">
-                              <ul className="space-y-2">
-                                {entry.highlights?.map((change: string, idx: number) => (
-                                  <li key={idx} className="flex gap-2.5 items-start text-[10px] text-zinc-400 font-medium leading-relaxed">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-neon-green/50 mt-1.5 shrink-0" />
-                                    <span className="break-words break-all min-w-0 flex-1 [word-break:break-word]">{change}</span>
-                                  </li>
-                                ))}
+                            <div className="bg-white/[0.025] border border-white/10 rounded-2xl p-4 sm:p-5 mt-1.5">
+                              <ul className="space-y-2.5">
+                                {entry.highlights?.map((change: string, idx: number) => {
+                                  const lower = change.trim().toLowerCase();
+                                  const tag = lower.startsWith('fix')
+                                    ? { label: 'FIXED', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' }
+                                    : lower.startsWith('add') || lower.startsWith('new')
+                                    ? { label: 'ADDED', cls: 'bg-neon-green/15 text-neon-green border-neon-green/30' }
+                                    : lower.startsWith('upgrad') || lower.startsWith('improv') || lower.startsWith('optim')
+                                    ? { label: 'UPGRADED', cls: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' }
+                                    : { label: 'UPDATE', cls: 'bg-white/5 text-zinc-400 border-white/10' };
+                                  return (
+                                    <li key={idx} className="flex gap-3 items-start text-[11px] text-zinc-200 font-medium leading-relaxed">
+                                      <span className={`px-1.5 py-0.5 rounded text-[7.5px] font-mono font-black uppercase tracking-wider border shrink-0 mt-0.5 ${tag.cls}`}>
+                                        {tag.label}
+                                      </span>
+                                      <span className="break-words min-w-0 flex-1 [word-break:break-word]">{change}</span>
+                                    </li>
+                                  );
+                                })}
                               </ul>
                             </div>
                           </div>
