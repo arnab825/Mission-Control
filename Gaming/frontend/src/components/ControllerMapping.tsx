@@ -973,71 +973,198 @@ export const ControllerMapping: React.FC<ControllerMappingProps> = ({ state, sen
       {/* Real-Time Trigger Curves, DualSense HID Status & Per-Game Controller Profiles */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Trigger Deadzone & Hair-Trigger Curves */}
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-black text-zinc-300 uppercase tracking-widest font-mono">
-              Trigger Deadzone &amp; Curve ({glyphs.lt} / {glyphs.rt})
-            </span>
-            <span className="text-[9px] font-mono text-neon-green uppercase font-bold">
-              {triggerCurve.replace('_', ' ')}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {([
-              { id: 'linear', label: 'Linear' },
-              { id: 'hair_trigger', label: 'Hair Trigger' },
-              { id: 'smooth', label: 'Smooth' },
-            ] as const).map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => setTriggerCurve(mode.id)}
-                className={`py-2 px-2 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                  triggerCurve === mode.id
-                    ? 'bg-neon-green/15 border-neon-green/40 text-neon-green'
-                    : 'bg-black/30 border-white/10 text-zinc-400 hover:text-white'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-1.5 font-mono">
-            <div className="flex items-center justify-between text-[10px]">
-              <span className="text-zinc-400 uppercase">Trigger Deadzone</span>
-              <span className="text-neon-green font-bold">{Math.round(triggerDeadzone * 100)}%</span>
+        <div className="bg-white/[0.03] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black text-zinc-300 uppercase tracking-widest font-mono">
+                Trigger Deadzone &amp; Curve ({glyphs.lt} / {glyphs.rt})
+              </span>
+              <span className="text-[9px] font-mono text-neon-green uppercase font-bold">
+                {triggerCurve.replace('_', ' ')}
+              </span>
             </div>
-            <input
-              type="range"
-              min="0"
-              max="0.4"
-              step="0.01"
-              value={triggerDeadzone}
-              onChange={(e) => setTriggerDeadzone(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-neon-green"
-            />
-          </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-1 font-mono text-[9.5px]">
-            <div className="space-y-1">
-              <div className="flex justify-between text-zinc-400">
-                <span>{glyphs.lt} Live</span>
-                <span className="text-white font-bold">{Math.round(ltOutput * 100)}%</span>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { id: 'linear', label: 'Linear' },
+                { id: 'hair_trigger', label: 'Hair Trigger' },
+                { id: 'smooth', label: 'Smooth' },
+              ] as const).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setTriggerCurve(mode.id)}
+                  className={`py-2 px-2 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                    triggerCurve === mode.id
+                      ? 'bg-neon-green/15 border-neon-green/40 text-neon-green'
+                      : 'bg-black/30 border-white/10 text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1.5 font-mono">
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-zinc-400 uppercase">Trigger Deadzone</span>
+                <span className="text-neon-green font-bold">{Math.round(triggerDeadzone * 100)}%</span>
               </div>
-              <div className="h-2 rounded-full bg-white/5 overflow-hidden">
-                <div className="h-full bg-neon-green transition-all duration-75" style={{ width: `${Math.round(ltOutput * 100)}%` }} />
+              <input
+                type="range"
+                min="0"
+                max="0.4"
+                step="0.01"
+                value={triggerDeadzone}
+                onChange={(e) => setTriggerDeadzone(parseFloat(e.target.value))}
+                className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-neon-green"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1 font-mono text-[9.5px]">
+              <div className="space-y-1">
+                <div className="flex justify-between text-zinc-400">
+                  <span>{glyphs.lt} Live</span>
+                  <span className="text-white font-bold">{Math.round(ltOutput * 100)}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                  <div className="h-full bg-neon-green transition-all duration-75" style={{ width: `${Math.round(ltOutput * 100)}%` }} />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-zinc-400">
+                  <span>{glyphs.rt} Live</span>
+                  <span className="text-white font-bold">{Math.round(rtOutput * 100)}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                  <div className="h-full bg-cyan-400 transition-all duration-75" style={{ width: `${Math.round(rtOutput * 100)}%` }} />
+                </div>
               </div>
             </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-zinc-400">
-                <span>{glyphs.rt} Live</span>
-                <span className="text-white font-bold">{Math.round(rtOutput * 100)}%</span>
+
+            {/* Live Response Curve Visualizer (DS4Windows / Steam Input style) */}
+            <div className="p-3 rounded-2xl bg-black/35 border border-white/10 space-y-2">
+              <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-zinc-400">
+                <span>Response Curve</span>
+                <span className="flex items-center gap-3">
+                  <span className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-neon-green" /> {glyphs.lt}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" /> {glyphs.rt}
+                  </span>
+                </span>
               </div>
-              <div className="h-2 rounded-full bg-white/5 overflow-hidden">
-                <div className="h-full bg-cyan-400 transition-all duration-75" style={{ width: `${Math.round(rtOutput * 100)}%` }} />
+
+              {(() => {
+                const W = 280;
+                const H = 112;
+                const pad = 10;
+                const plotW = W - pad * 2;
+                const plotH = H - pad * 2;
+                const toX = (v: number) => pad + v * plotW;
+                const toY = (v: number) => pad + (1 - v) * plotH;
+                const points: string[] = [];
+                for (let i = 0; i <= 40; i++) {
+                  const x = i / 40;
+                  const y = applyTriggerCurve(x);
+                  points.push(`${toX(x).toFixed(1)},${toY(y).toFixed(1)}`);
+                }
+                const pathD = `M ${points.join(' L ')}`;
+                const fillD = `${pathD} L ${toX(1).toFixed(1)},${toY(0).toFixed(1)} L ${toX(0).toFixed(1)},${toY(0).toFixed(1)} Z`;
+                const dzX = toX(triggerDeadzone);
+                return (
+                  <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32 block">
+                    {/* Gridlines */}
+                    {[0.25, 0.5, 0.75].map((t) => (
+                      <g key={t}>
+                        <line x1={pad} y1={toY(t)} x2={W - pad} y2={toY(t)} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                        <line x1={toX(t)} y1={pad} x2={toX(t)} y2={H - pad} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                      </g>
+                    ))}
+                    {/* Frame */}
+                    <rect x={pad} y={pad} width={plotW} height={plotH} rx="4" fill="none" stroke="rgba(255,255,255,0.08)" />
+                    {/* Shaded Deadzone */}
+                    {triggerDeadzone > 0 && (
+                      <rect
+                        x={pad}
+                        y={pad}
+                        width={Math.max(0, dzX - pad)}
+                        height={plotH}
+                        fill="rgba(251,191,36,0.09)"
+                      />
+                    )}
+                    {/* Linear reference */}
+                    <line
+                      x1={toX(0)}
+                      y1={toY(0)}
+                      x2={toX(1)}
+                      y2={toY(1)}
+                      stroke="rgba(255,255,255,0.16)"
+                      strokeWidth="1"
+                      strokeDasharray="4 4"
+                    />
+                    {/* Active curve fill + stroke */}
+                    <path d={fillD} fill="rgba(163,230,53,0.09)" />
+                    <path d={pathD} fill="none" stroke="#a3e635" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    {/* Live LT / RT markers */}
+                    <circle
+                      cx={toX(triggersRaw.lt)}
+                      cy={toY(ltOutput)}
+                      r="4.5"
+                      fill="#a3e635"
+                      stroke="#0a0a0f"
+                      strokeWidth="1.5"
+                    />
+                    <circle
+                      cx={toX(triggersRaw.rt)}
+                      cy={toY(rtOutput)}
+                      r="4.5"
+                      fill="#22d3ee"
+                      stroke="#0a0a0f"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                );
+              })()}
+
+              <div className="flex justify-between text-[8.5px] font-mono text-zinc-500">
+                <span>Deadzone ({Math.round(triggerDeadzone * 100)}%)</span>
+                <span>Physical Pull → Output</span>
+                <span>100%</span>
               </div>
+            </div>
+          </div>
+
+          {/* 1-Click Quick Curve Presets */}
+          <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-zinc-500">Quick Presets</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {([
+                { label: 'Default', curve: 'linear', dz: 0.05 },
+                { label: 'FPS Hair', curve: 'hair_trigger', dz: 0.05 },
+                { label: 'Racing', curve: 'smooth', dz: 0.02 },
+              ] as const).map((preset) => {
+                const isActive =
+                  triggerCurve === preset.curve && Math.abs(triggerDeadzone - preset.dz) < 0.005;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setTriggerCurve(preset.curve);
+                      setTriggerDeadzone(preset.dz);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg border text-[9px] font-mono font-bold uppercase transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-neon-green/15 border-neon-green/40 text-neon-green'
+                        : 'bg-black/30 border-white/10 text-zinc-400 hover:text-white hover:border-white/20'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

@@ -182,26 +182,3 @@ graph TD
 ### 📦 4. Deployment (Item 12)
 *   **12) Distribution Pipeline:**
     *   *Product Impact:* Automated builds for itch.io, Steam, or direct installer downloads, complete with background auto-updates so gamers always have the latest RTX performance presets.
-
----
-
-## 🎮 Controller & Handheld Input Roadmap
-
-Mission Control's input layer supports desktop, couch-TV, and handheld PC players (ROG Ally, Legion Go, Steam Deck) across **Xbox**, **PlayStation DualSense/DS4**, **Nintendo Switch**, and **Steam Deck** controllers. See the full guide and use cases in [controller_mapping.md](./controller_mapping.md).
-
-### Shipped (v4.3.0)
-*   **Console-Aware Detection & Dynamic Glyphs:** Automatic console detection, USB/Bluetooth badges, 5 context mode views, and auto-swapped confirm buttons (East on Nintendo, South on Xbox/PlayStation).
-*   **Live Telemetry & Tuning:** Windows `XInputGetBatteryInformation` battery readout, resting stick drift calibration, `Linear` / `Hair Trigger` / `Smooth` LT/RT curves, and live 60Hz output bars.
-*   **Per-Game Profiles & Shortcuts:** Assign console layouts per game in the library, navigate the library with D-pad + A/B, and jump straight to settings via the 1-click **Pad** button.
-*   **DualSense USB HID Foundation:** Native `hidapi` backend integrated with live **Ready / Unavailable** hardware status reporting.
-
-### Planned
-*   **DualSense Adaptive Trigger & Speaker Modes:** Direct USB HID presets for trigger resistance tension, recoil feedback, and controller speaker audio cues.
-*   **Full Gyro Motion Calibration & Remapping:** Gyroscope deadzone, sensitivity curves, and gyro-to-mouse aiming profiles for DualSense, Switch Pro, and handheld PCs.
-*   **Cloud Sync for Controller Profiles:** Sync custom bindings, trigger curves, and per-game layouts across multiple PCs and handheld devices.
-
-### Core Gamer Use Cases
-*   **Competitive FPS:** Instant **Hair Trigger** actuation verified via live 60Hz LT/RT bars.
-*   **Handheld & Couch-TV:** Mouse-free game browsing, search (`Y`), tab switching (`LB/RB`), and overlay toggle (`L3+R3`).
-*   **Mixed-Controller Setups:** Seamless swapping between Xbox, PlayStation, and Nintendo controllers with automatic glyphs.
-*   **Older / Drift-Prone Pads:** Stick deadzone tuning paired with one-click resting offset calibration.
