@@ -92,6 +92,7 @@ interface SystemSubNavProps {
   setSelectedCategory: (cat: string) => void;
   viewMode: 'graph' | 'details' | 'intel';
   setViewMode: React.Dispatch<React.SetStateAction<'graph' | 'details' | 'intel'>>;
+  activeGpuUtil?: number;
 }
 
 export const SystemSubNav: React.FC<SystemSubNavProps> = ({
@@ -101,6 +102,7 @@ export const SystemSubNav: React.FC<SystemSubNavProps> = ({
   setSelectedCategory,
   viewMode,
   setViewMode,
+  activeGpuUtil,
 }) => {
   return (
     <div className="w-full lg:w-60 xl:w-64 grid grid-cols-5 lg:flex lg:flex-col gap-1.5 sm:gap-2 shrink-0 pb-1 lg:pb-0 z-10 bg-transparent custom-scrollbar lg:h-full lg:justify-between min-w-0 max-w-full">
@@ -129,8 +131,8 @@ export const SystemSubNav: React.FC<SystemSubNavProps> = ({
       />
       <SubNavItem
         label="GPU"
-        value={`${(state?.gpu_metrics?.utilization || 0).toFixed(1)}%`}
-        percent={state?.gpu_metrics?.utilization || 0}
+        value={`${(activeGpuUtil ?? state?.gpu_metrics?.utilization ?? state?.gpu_metrics?.gpu_util ?? 0).toFixed(1)}%`}
+        percent={activeGpuUtil ?? state?.gpu_metrics?.utilization ?? state?.gpu_metrics?.gpu_util ?? 0}
         color="emerald"
         icon={Zap}
         isActive={viewMode === 'graph' && selectedCategory === 'GPU'}

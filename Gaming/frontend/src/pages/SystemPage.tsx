@@ -105,7 +105,7 @@ const SystemPage: React.FC<SystemPageProps> = ({
       sendCommand('open_graphics_settings');
     }
     if ((window as any).electronAPI?.openExternal) {
-      (window as any).electronAPI.openExternal('ms-settings:display-advanced-graphics').catch(() => {});
+      (window as any).electronAPI.openExternal('ms-settings:display-advancedgraphics').catch(() => {});
     }
   };
 
@@ -248,16 +248,22 @@ const SystemPage: React.FC<SystemPageProps> = ({
         const diskNoise = diskBase > 0 ? (diskBase + (Math.sin(Date.now() / 800) * 0.15) + (Math.random() * 0.1 - 0.05)) : 0;
         const diskVal = Math.max(0, Math.min(100, diskNoise));
 
+        const gpusList = state.system_specs?.hardware?.gpus || state.system_specs?.gpus || [];
+        const selectedGpu = gpusList.length > activeGpuIndex ? gpusList[activeGpuIndex] : null;
+        const selectedGpuUtil = selectedGpu?.type === 'integrated'
+          ? (state.gpu_metrics?.igpu_util ?? 0)
+          : (state.gpu_metrics?.utilization ?? state.gpu_metrics?.gpu_util ?? 0);
+
         return {
           CPU: [...prev.CPU.slice(1), state.cpu_pct || 0],
           Memory: [...prev.Memory.slice(1), memVal],
-          GPU: [...prev.GPU.slice(1), state.gpu_metrics?.utilization ?? state.gpu_metrics?.gpu_util ?? 0],
+          GPU: [...prev.GPU.slice(1), selectedGpuUtil],
           Disk: [...prev.Disk.slice(1), diskVal],
           Network: [...prev.Network.slice(1), state.net_util || 0],
         };
       });
     }
-  }, [state]);
+  }, [state, activeGpuIndex]);
 
   const getCategorySpecifications = useMemo(() => {
     if (!specs) return [];
@@ -301,9 +307,11 @@ const SystemPage: React.FC<SystemPageProps> = ({
         const temp = state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature;
 
         if (targetGpu && targetGpu.type === 'integrated') {
+          const igpuUtil = state?.gpu_metrics?.igpu_util ?? 0;
           return [
             { label: 'Graphics Card', value: targetGpu.name },
             { label: 'Architecture', value: 'Integrated Display Controller (iGPU)' },
+            { label: 'Utilization', value: `${igpuUtil.toFixed(1)}%` },
             { label: 'Display Output', value: targetGpu.is_display_active ? `Active (${targetGpu.active_displays.join(', ') || 'Internal Panel'})` : 'Standby / Internal' },
             { label: 'Shared Memory', value: targetGpu.vram_gb ? `${targetGpu.vram_gb} GB Dynamic Shared RAM` : 'Shared System RAM' },
             { label: 'Driver Version', value: targetGpu.driver_version || '---' },
@@ -374,14 +382,18 @@ const SystemPage: React.FC<SystemPageProps> = ({
       case 'CPU': return { value: `${(state.cpu_pct ?? 0).toFixed(1)}%`, percent: state.cpu_pct ?? 0 };
       case 'Memory': return { value: `${(state.mem_pct ?? 0).toFixed(1)}%`, percent: state.mem_pct ?? 0 };
       case 'GPU': {
-        const util = state.gpu_metrics?.utilization ?? state.gpu_metrics?.gpu_util ?? 0;
-        return { value: `${(util).toFixed(1)}%`, percent: util };
+        const gpusList = specs?.hardware?.gpus || specs?.gpus || [];
+        const targetGpu = gpusList.length > activeGpuIndex ? gpusList[activeGpuIndex] : null;
+        const util = targetGpu?.type === 'integrated'
+          ? (state.gpu_metrics?.igpu_util ?? 0)
+          : (state.gpu_metrics?.utilization ?? state.gpu_metrics?.gpu_util ?? 0);
+        return { value: `${util.toFixed(1)}%`, percent: util };
       }
       case 'Disk': return { value: `${(state.disk_util || 0).toFixed(1)}%`, percent: state.disk_util || 0 };
       case 'Network': return { value: state.net_speed || specs?.network?.speed || '---', percent: state.net_util || 0 };
       default: return { value: '0.0%', percent: 0 };
     }
-  }, [selectedCategory, state, specs]);
+  }, [selectedCategory, state, specs, activeGpuIndex]);
 
   const getMemoryDDRType = useMemo(() => {
     if (!specs?.hardware?.ram_details || specs.hardware.ram_details.length === 0) return '';
@@ -471,6 +483,11 @@ const SystemPage: React.FC<SystemPageProps> = ({
           setSelectedCategory={setSelectedCategory}
           viewMode={viewMode}
           setViewMode={setViewMode}
+          activeGpuUtil={
+            gpusList[activeGpuIndex]?.type === 'integrated'
+              ? (state?.gpu_metrics?.igpu_util ?? 0)
+              : (state?.gpu_metrics?.utilization ?? state?.gpu_metrics?.gpu_util ?? 0)
+          }
         />
 
         {/* Main Details Area */}
@@ -492,7 +509,7 @@ const SystemPage: React.FC<SystemPageProps> = ({
             <div className="flex items-center gap-3.5 shrink-0">
               {viewMode === 'graph' && (
                 <span 
-                  className="text-3xl md:text-5xl font-black tracking-tighter leading-none shrink-0" 
+                  className={`${selectedCategory === 'Network' ? 'text-2xl md:text-3xl xl:text-4xl' : 'text-3xl md:text-5xl'} font-black tracking-tighter leading-none shrink-0 whitespace-nowrap`}
                   style={{ 
                     color: getCategoryColor,
                     textShadow: `0 0 20px ${getCategoryColor}40`

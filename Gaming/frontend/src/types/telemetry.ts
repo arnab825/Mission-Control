@@ -85,6 +85,8 @@ export interface TelemetryState {
     power_limit_max_watts?: number;
     driver_version?: string;
     gpu_name?: string;
+    igpu_util?: number;
+    igpu_name?: string;
   };
   disk_util?: number; // Added for UI parity
   net_util?: number;  // Network scaling equivalent

@@ -1063,7 +1063,7 @@ def handle_open_graphics_settings(payload: dict, pipeline, bridge, config) -> No
             si = subprocess.STARTUPINFO()
             si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             si.wShowWindow = 0
-            subprocess.Popen(["cmd", "/c", "start", "ms-settings:display-advanced-graphics"], shell=True, startupinfo=si, creationflags=0x08000000)
+            subprocess.Popen(["cmd", "/c", "start", "", "ms-settings:display-advancedgraphics"], startupinfo=si, creationflags=0x08000000)
             logger.info("Launched Windows Display Advanced Graphics Settings.")
     except Exception as e:
         logger.error(f"Failed to open graphics settings: {e}")
@@ -1284,7 +1284,7 @@ def handle_open_oem_software(payload: dict, pipeline, bridge, config) -> None:
 
         # 5. Final universal graceful fallback: open Windows Display & Graphics settings
         logger.info("No native OEM companion found on disk; opening Windows Graphics Settings.")
-        subprocess.Popen(["cmd", "/c", "start", "", "ms-settings:display-advanced-graphics"], shell=True)
+        subprocess.Popen(["cmd", "/c", "start", "", "ms-settings:display-advancedgraphics"], creationflags=0x08000000)
 
     except Exception as e:
         logger.error(f"Failed to launch OEM companion software: {e}")

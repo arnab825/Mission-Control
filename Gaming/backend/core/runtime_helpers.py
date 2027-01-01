@@ -754,17 +754,24 @@ class TelemetryThread(threading.Thread):
                         disk_util = 0.0
 
                 net_util = 0.0
-                net_speed = "0.0 MB/s"
+                net_speed = "0 KB/s"
                 try:
                     net_io = psutil.net_io_counters()
                     if hasattr(self, "_last_net_io") and hasattr(self, "_last_net_time"):
                         dt = now - self._last_net_time
                         if dt > 0:
-                            s = (net_io.bytes_sent - self._last_net_io.bytes_sent) / dt
-                            r = (net_io.bytes_recv - self._last_net_io.bytes_recv) / dt
-                            tot_mb = (s + r) / (1024 * 1024)
-                            net_speed = f"{tot_mb:.1f} MB/s"
-                            net_util = min(tot_mb * 10, 100)
+                            s = max(0.0, (net_io.bytes_sent - self._last_net_io.bytes_sent) / dt)
+                            r = max(0.0, (net_io.bytes_recv - self._last_net_io.bytes_recv) / dt)
+                            tot_bps = s + r
+                            tot_kb = tot_bps / 1024.0
+                            tot_mb = tot_kb / 1024.0
+                            if tot_mb >= 1.0:
+                                net_speed = f"{tot_mb:.1f} MB/s"
+                            elif tot_kb >= 1.0:
+                                net_speed = f"{tot_kb:.0f} KB/s"
+                            else:
+                                net_speed = "0 KB/s"
+                            net_util = min(100.0, round(tot_mb * 10.0, 1)) if tot_mb >= 0.05 else (round(tot_kb / 10.0, 1) if tot_kb >= 1.0 else 0.0)
                     self._last_net_io = net_io
                     self._last_net_time = now
                 except Exception:
@@ -1004,6 +1011,8 @@ class TelemetryThread(threading.Thread):
                         **gpu_metrics,
                         "utilization": gpu_metrics.get("utilization", gpu_metrics.get("gpu_util")),
                         "gpu_util": gpu_metrics.get("gpu_util", gpu_metrics.get("utilization")),
+                        "igpu_util": gpu_metrics.get("igpu_util"),
+                        "igpu_name": gpu_metrics.get("igpu_name"),
                         "temp": gpu_metrics.get("temp", gpu_metrics.get("temperature")),
                         "temperature": gpu_metrics.get("temperature", gpu_metrics.get("temp")),
                         "vram_used": gpu_metrics.get("vram_used", gpu_metrics.get("vram_used_mb")),
@@ -1019,6 +1028,8 @@ class TelemetryThread(threading.Thread):
                         "power_draw_w": gpu_metrics.get("power_draw_w", gpu_metrics.get("power_draw")),
                         "power_limit": gpu_metrics.get("power_limit", gpu_metrics.get("power_limit_w")),
                         "power_limit_w": gpu_metrics.get("power_limit_w", gpu_metrics.get("power_limit")),
+                        "power_limit_max": gpu_metrics.get("power_limit_max", gpu_metrics.get("power_limit_max_w")),
+                        "power_limit_max_w": gpu_metrics.get("power_limit_max_w", gpu_metrics.get("power_limit_max")),
                         "driver_version": gpu_metrics.get("driver_version"),
                         "fan_speed": gpu_metrics.get("fan_speed"),
                     }

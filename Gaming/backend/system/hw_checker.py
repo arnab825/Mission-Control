@@ -294,11 +294,12 @@ class HardwareChecker:
                 w = devmode.dmPelsWidth
                 h = devmode.dmPelsHeight
                 hz = devmode.dmDisplayFrequency
-                return [{
-                    "resolution": f"{w}x{h}",
-                    "refresh": f"{hz}Hz" if hz else "---",
-                    "dpi": 96
-                }]
+                if w > 0 and h > 0:
+                    return [{
+                        "resolution": f"{w}x{h}",
+                        "refresh": f"{hz}Hz" if hz else "---",
+                        "dpi": 96
+                    }]
         except Exception as e:
             logger.debug(f"Failed to get display info natively: {e}")
             
@@ -324,7 +325,7 @@ class HardwareChecker:
                         }]
         except Exception:
             pass
-        return [{"resolution": "1920x1080", "refresh": "60Hz", "dpi": 96}]
+        return [{"resolution": "Unknown", "refresh": "---", "dpi": 96}]
 
 
 
@@ -1107,6 +1108,136 @@ class HardwareChecker:
         return primary_oem, installed_suites, brand_vocabulary
 
     @staticmethod
+    def _build_mode_capabilities(
+        form_factor: str,
+        manufacturer: str,
+        has_dgpu: bool,
+        has_igpu: bool,
+        has_mux: bool,
+        primary_oem: dict | None,
+    ) -> dict:
+        """Returns honest per-mode switching capability badges for desktops, handhelds, and OEM laptops."""
+        def cap(supported: bool, status: str, badge: str, reason: str = "") -> dict:
+            return {"supported": supported, "status": status, "badge": badge, "reason": reason}
+
+        if form_factor == "desktop":
+            return {
+                "hybrid": cap(False, "unsupported", "LAPTOPS ONLY", "Desktop monitors wire directly to one GPU."),
+                "discrete": cap(
+                    has_dgpu,
+                    "fixed" if has_dgpu else "unsupported",
+                    "ACTIVE (PC)" if has_dgpu else "NO DGPU",
+                    "Primary PCIe display output." if has_dgpu else "No discrete GPU detected.",
+                ),
+                "integrated": cap(
+                    has_igpu,
+                    "oem_required" if has_igpu else "unsupported",
+                    "BIOS / CABLE" if has_igpu else "NO IGPU",
+                    "Requires motherboard video port or BIOS toggle." if has_igpu else "No integrated GPU detected.",
+                ),
+                "auto": cap(False, "unsupported", "LAPTOPS ONLY", "Not applicable on desktop PCs."),
+            }
+
+        if form_factor == "handheld_apu":
+            return {
+                "hybrid": cap(False, "unsupported", "UNIFIED APU", "Single unified APU architecture."),
+                "discrete": cap(False, "unsupported", "UNIFIED APU", "No separate discrete GPU."),
+                "integrated": cap(True, "fixed", "UNIFIED APU", "Unified graphics always active."),
+                "auto": cap(False, "unsupported", "UNIFIED APU", "Single unified APU architecture."),
+            }
+
+        # Single-GPU laptop (no iGPU)
+        if has_dgpu and not has_igpu:
+            return {
+                "hybrid": cap(False, "unsupported", "NO IGPU", "No integrated GPU detected."),
+                "discrete": cap(True, "fixed", "ACTIVE (FIXED)", "Direct discrete GPU display output."),
+                "integrated": cap(False, "unsupported", "NO IGPU", "No integrated GPU detected."),
+                "auto": cap(False, "unsupported", "NO IGPU", "No integrated GPU detected."),
+            }
+
+        # iGPU-only laptop (no dGPU)
+        if not has_dgpu and has_igpu:
+            return {
+                "hybrid": cap(False, "unsupported", "NO DGPU", "No discrete GPU detected."),
+                "discrete": cap(False, "unsupported", "NO DGPU", "No discrete GPU detected."),
+                "integrated": cap(True, "fixed", "ACTIVE (FIXED)", "Integrated graphics always active."),
+                "auto": cap(False, "unsupported", "NO DGPU", "No discrete GPU detected."),
+            }
+
+        # Dual-GPU laptop without a hardware MUX switch
+        if not has_mux:
+            return {
+                "hybrid": cap(True, "fixed", "ACTIVE (FIXED)", "Fixed Optimus / hybrid routing."),
+                "discrete": cap(False, "unsupported", "NO MUX", "Requires a hardware MUX switch."),
+                "integrated": cap(False, "unsupported", "OEM / BIOS", "No hardware iGPU-only switch exposed."),
+                "auto": cap(False, "unsupported", "NO MUX", "Requires Advanced Optimus / MUX."),
+            }
+
+        mfg_upper = (manufacturer or "").upper()
+        oem_short = (primary_oem.get("name", "") if primary_oem else "").replace(" Command Center", "").replace(" Gaming Hub", "").strip()
+        if "ALIENWARE" in oem_short.upper():
+            oem_tag = "AWCC"
+        elif "ARMOURY" in oem_short.upper():
+            oem_tag = "ARMOURY"
+        elif "G-HELPER" in oem_short.upper():
+            oem_tag = "G-HELPER"
+        elif "VANTAGE" in oem_short.upper() or "LEGION" in oem_short.upper():
+            oem_tag = "VANTAGE"
+        elif "OMEN" in oem_short.upper():
+            oem_tag = "OMEN HUB"
+        elif "MSI" in oem_short.upper():
+            oem_tag = "MSI CENTER"
+        elif "PREDATOR" in oem_short.upper() or "NITRO" in oem_short.upper():
+            oem_tag = "SENSE APP"
+        elif "SYNAPSE" in oem_short.upper():
+            oem_tag = "SYNAPSE"
+        else:
+            oem_tag = "OEM / BIOS"
+
+        if "ASUS" in mfg_upper or "ASUSTEK" in mfg_upper:
+            return {
+                "hybrid": cap(True, "oem_required", f"VIA {oem_tag}", "Standard hybrid mode."),
+                "discrete": cap(True, "reboot", "REBOOT REQ.", f"Ultimate MUX switch via {oem_tag}."),
+                "integrated": cap(True, "oem_required", f"VIA {oem_tag}", "Eco mode suspends the dGPU."),
+                "auto": cap(True, "oem_required", f"VIA {oem_tag}", "Optimized battery/AC switching."),
+            }
+        if "DELL" in mfg_upper or "ALIENWARE" in mfg_upper:
+            return {
+                "hybrid": cap(True, "oem_required", f"VIA {oem_tag}", "Managed by chassis/BIOS or Advanced Optimus."),
+                "discrete": cap(True, "oem_required", f"{oem_tag} / BIOS", "Requires BIOS or OEM toggle on most Alienware/Dell models."),
+                "integrated": cap(False, "unsupported", "NO ECO MODE", "Most Alienware/Dell G laptops omit true iGPU-only Eco mode."),
+                "auto": cap(True, "oem_required", f"VIA {oem_tag}", "Dynamic Display Switching via NVIDIA/AWCC."),
+            }
+        if "LENOVO" in mfg_upper:
+            return {
+                "hybrid": cap(True, "oem_required", f"VIA {oem_tag}", "Hybrid mode."),
+                "discrete": cap(True, "reboot", "REBOOT REQ.", "dGPU-only mode requires restart."),
+                "integrated": cap(True, "oem_required", f"VIA {oem_tag}", "Hybrid-iGPU Eco mode."),
+                "auto": cap(True, "oem_required", f"VIA {oem_tag}", "Hybrid-Auto mode."),
+            }
+        if "MSI" in mfg_upper or "MICRO-STAR" in mfg_upper or "ACER" in mfg_upper or "RAZER" in mfg_upper:
+            return {
+                "hybrid": cap(True, "oem_required", f"VIA {oem_tag}", "Default hybrid mode."),
+                "discrete": cap(True, "reboot", "REBOOT REQ.", "Discrete-only MUX mode requires restart."),
+                "integrated": cap(False, "unsupported", "NOT ON MODEL", f"Often unavailable on this brand; check {oem_tag}."),
+                "auto": cap(True, "oem_required", f"VIA {oem_tag}", "Dynamic display switching if supported."),
+            }
+        if "HP" in mfg_upper or "HEWLETT-PACKARD" in mfg_upper or "GIGABYTE" in mfg_upper:
+            return {
+                "hybrid": cap(True, "oem_required", f"VIA {oem_tag}", "Default hybrid mode."),
+                "discrete": cap(True, "reboot", "REBOOT REQ.", "Direct dGPU mode requires restart."),
+                "integrated": cap(True, "oem_required", f"VIA {oem_tag}", "Eco / iGPU-only if enabled in BIOS."),
+                "auto": cap(True, "oem_required", f"VIA {oem_tag}", "Dynamic switching if supported."),
+            }
+
+        return {
+            "hybrid": cap(True, "oem_required", "OEM / BIOS", "Managed by your laptop's OEM app or BIOS."),
+            "discrete": cap(True, "oem_required", "OEM / BIOS", "Check your OEM app or BIOS for MUX toggle."),
+            "integrated": cap(True, "oem_required", "OEM / BIOS", "Check your OEM app or BIOS for Eco mode."),
+            "auto": cap(True, "oem_required", "OEM / BIOS", "Requires Advanced Optimus or vendor support."),
+        }
+
+    @staticmethod
     def classify_gpu_vendor(desc: str = "", mfg: str = "") -> str:
         """Identifies GPU vendor (NVIDIA, Intel, AMD, Qualcomm, Apple, Other) from description and provider strings."""
         desc_l = (desc or "").lower()
@@ -1510,6 +1641,14 @@ class HardwareChecker:
             model=model,
             gpus=gpus
         )
+        mode_capabilities = self._build_mode_capabilities(
+            form_factor=form_factor,
+            manufacturer=manufacturer,
+            has_dgpu=has_dgpu,
+            has_igpu=has_igpu,
+            has_mux=has_mux,
+            primary_oem=primary_oem,
+        )
 
         mux_switch = {
             "has_mux": has_mux,
@@ -1528,7 +1667,8 @@ class HardwareChecker:
             "architecture_type": architecture_type,
             "primary_oem": primary_oem,
             "installed_oem_suites": installed_suites,
-            "brand_vocabulary": brand_vocabulary
+            "brand_vocabulary": brand_vocabulary,
+            "mode_capabilities": mode_capabilities
         }
 
         return gpus, mux_switch
@@ -1755,6 +1895,8 @@ class HardwareChecker:
                 try:
                     peripherals = self._parse_usb_devices(consolidated.get("usb"))
                     ram_details = self._parse_ram_details(consolidated.get("ram"))
+                    if not ram_details:
+                        ram_details = self._get_ram_details()
                     storage_details = self._parse_storage_details(
                         consolidated.get("disks"),
                         consolidated.get("partitions"),
@@ -1806,8 +1948,13 @@ class HardwareChecker:
             os_details      = self._cached_specs["os_details"]
             device_specs    = self._cached_specs.get("device_specs") or self._get_device_specs()
             peripherals     = self._cached_specs["peripherals"]
-            displays        = self._cached_specs["displays"]
-            ram_details     = self._cached_specs["ram_details"]
+            # Always query live display resolution/refresh rate (<1ms via EnumDisplaySettingsW)
+            displays        = self._get_display_info() or self._cached_specs["displays"]
+            ram_details     = self._cached_specs.get("ram_details")
+            if not ram_details:
+                ram_details = self._get_ram_details()
+                if ram_details:
+                    self._cached_specs["ram_details"] = ram_details
             storage_details = self._cached_specs["storage_details"]
         
         # Determine high-fidelity storage info from storage details (detect partitions e.g. C: E: D:)

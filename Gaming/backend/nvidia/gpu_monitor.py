@@ -472,64 +472,55 @@ class GPUMonitor:
             except Exception as e:
                 self._handle_nvml_error(e)
             
-            # Power
-            try:
-                raw_power = pynvml.nvmlDeviceGetPowerUsage(self._handle)
-                power = raw_power / 1000.0
-                if power > 1000.0:
-                    power = power / 1000.0
-                if power > 1000.0:
-                    power = 0.0
-
-                try:
-                    try:
-                        raw_limit = pynvml.nvmlDeviceGetPowerManagementLimit(self._handle)
-                    except Exception:
-                        raw_limit = pynvml.nvmlDeviceGetEnforcedPowerLimit(self._handle)
-
-                    power_limit = raw_limit / 1000.0
-                    if power_limit > 1000.0:
-                        power_limit = power_limit / 1000.0
-                    if power_limit > 1000.0:
-                        power_limit = 0.0
-                    if power > power_limit and power_limit > 0:
-                        power = power_limit
-                except Exception:
-                    pass
-
-                self._metrics["power_draw_w"] = round(power, 1)
-            except Exception as e:
-                self._handle_nvml_error(e)
-
-            # Power limit (currently configured NVML limit)
             # Power limit & hardware TGP max constraints
+            enforced_limit = 0.0
+            power_limit_max = 0.0
             try:
                 try:
                     raw_limit = pynvml.nvmlDeviceGetPowerManagementLimit(self._handle)
                 except Exception:
                     raw_limit = pynvml.nvmlDeviceGetEnforcedPowerLimit(self._handle)
-                power_limit = raw_limit / 1000.0
-                if power_limit > 1000.0: power_limit /= 1000.0
-                if power_limit > 1000.0: power_limit = 0.0
+                enforced_limit = raw_limit / 1000.0
+                if enforced_limit > 1000.0:
+                    enforced_limit /= 1000.0
+                if enforced_limit > 1000.0:
+                    enforced_limit = 0.0
 
-                power_limit_max = 0.0
                 try:
                     _min_raw, max_raw = pynvml.nvmlDeviceGetPowerManagementLimitConstraints(self._handle)
                     power_limit_max = max_raw / 1000.0
-                    if power_limit_max > 1000.0: power_limit_max /= 1000.0
-                    if power_limit_max > 1000.0: power_limit_max = 0.0
+                    if power_limit_max > 1000.0:
+                        power_limit_max /= 1000.0
+                    if power_limit_max > 1000.0:
+                        power_limit_max = 0.0
                 except Exception:
                     pass
 
-                effective_limit = round(max(power_limit, power_limit_max) if power_limit_max > 0 else power_limit, 1)
-                max_limit = round(power_limit_max if power_limit_max > 0 else effective_limit, 1)
+                active_limit = round(enforced_limit if enforced_limit > 0 else power_limit_max, 1)
+                max_limit = round(power_limit_max if power_limit_max > 0 else active_limit, 1)
 
-                self._metrics["power_limit"] = effective_limit
-                self._metrics["power_limit_w"] = effective_limit
-                self._metrics["power_limit_watts"] = effective_limit
+                self._metrics["power_limit"] = active_limit
+                self._metrics["power_limit_w"] = active_limit
+                self._metrics["power_limit_watts"] = active_limit
                 self._metrics["power_limit_max"] = max_limit
                 self._metrics["power_limit_max_w"] = max_limit
                 self._metrics["power_limit_max_watts"] = max_limit
+            except Exception as e:
+                self._handle_nvml_error(e)
+
+            # Power draw (never clamp Dynamic Boost draw down to the base enforced limit)
+            try:
+                raw_power = pynvml.nvmlDeviceGetPowerUsage(self._handle)
+                power = raw_power / 1000.0
+                if power > 1000.0:
+                    power = power / 1000.0
+                # Guard only against bogus NVML readings above chassis max headroom
+                sanity_cap = max(power_limit_max * 1.25, 1000.0) if power_limit_max > 0 else 1000.0
+                if power < 0 or power > sanity_cap:
+                    power = 0.0
+
+                self._metrics["power_draw_w"] = round(power, 1)
+                self._metrics["power_draw"] = round(power, 1)
             except Exception as e:
                 self._handle_nvml_error(e)
             
@@ -568,6 +559,35 @@ class GPUMonitor:
             # Reset error count on successful poll
             if self._initialized:
                 self._consecutive_errors = 0
+
+            # Poll integrated GPU (iGPU) 3D utilization via Windows PDH so hybrid laptops match Task Manager
+            if self._pdh_query and self._pdh_counter:
+                try:
+                    win32pdh.CollectQueryData(self._pdh_query)
+                    items = win32pdh.GetFormattedCounterArray(self._pdh_counter, win32pdh.PDH_FMT_DOUBLE)
+
+                    igpu_luid = None
+                    igpu_name = None
+                    for gpu in self._dxgi_gpus:
+                        gname = (gpu.get("name") or "").lower()
+                        if "microsoft basic" in gname:
+                            continue
+                        if "intel" in gname or ("amd" in gname and "radeon" in gname and gpu.get("vram_total_mb", 0) <= 2048):
+                            igpu_luid = (gpu.get("luid") or "").lower()
+                            igpu_name = gpu.get("name")
+                            break
+
+                    if igpu_luid:
+                        igpu_total = 0.0
+                        iter_items = items.items() if isinstance(items, dict) else items
+                        for k, v in iter_items:
+                            if v > 0 and "_engtype_3d" in k.lower() and igpu_luid in k.lower():
+                                igpu_total += v
+                        self._metrics["igpu_util"] = min(100.0, round(igpu_total, 1))
+                        if igpu_name:
+                            self._metrics["igpu_name"] = igpu_name
+                except Exception as pdh_err:
+                    logger.debug(f"PDH iGPU util poll failed: {pdh_err}")
 
             # Clean up idle/base VRAM reporting
             if not is_game_active and self._metrics.get("gpu_util", 0) < 5 and self._metrics.get("vram_used_mb", 0) <= 500:

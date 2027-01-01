@@ -400,12 +400,15 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
       {(() => {
         const gpuM = state?.gpu_metrics as any;
         const rawPowerDraw = gpuM?.power_draw_w ?? gpuM?.power_draw ?? null;
-        const rawPowerLimit = gpuM?.power_limit_w ?? gpuM?.power_limit ?? null;
+        const rawPowerMax = gpuM?.power_limit_max_w ?? gpuM?.power_limit_max ?? null;
+        const rawPowerLimit = rawPowerMax && rawPowerMax > 0
+          ? rawPowerMax
+          : gpuM?.power_limit_w ?? gpuM?.power_limit ?? null;
         const powerDraw = rawPowerDraw !== null ? Math.round(rawPowerDraw) : null;
         const powerLimit = rawPowerLimit !== null ? Math.round(rawPowerLimit) : null;
         const limitPct =
-          rawPowerDraw && rawPowerLimit && rawPowerLimit > 0
-            ? Math.round((rawPowerDraw / rawPowerLimit) * 100)
+          rawPowerDraw !== null && rawPowerLimit !== null && rawPowerLimit > 0
+            ? Math.min(100, Math.round((rawPowerDraw / rawPowerLimit) * 100))
             : null;
 
         const activeVendorPreset = vendorPresets.find((p) => p.key === activePreset);
@@ -473,7 +476,9 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
                 <span className="text-[11px] font-black text-white whitespace-nowrap">
                   {powerDraw !== null ? `${powerDraw}W draw` : <span className="text-zinc-600">—</span>}
                   {powerLimit !== null && powerLimit > 0 && (
-                    <span className="text-zinc-500 font-semibold text-[10px]"> / {powerLimit}W limit</span>
+                    <span className="text-zinc-500 font-semibold text-[10px]">
+                      {' '}/ {powerLimit}W {rawPowerMax && rawPowerMax > 0 ? 'max' : 'limit'}
+                    </span>
                   )}
                 </span>
               </div>

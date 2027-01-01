@@ -171,7 +171,7 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
                 <span className="text-[8px] font-black text-neon-green uppercase tracking-widest">Physical Monitor</span>
               </div>
-              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || '1920x1080'} @ {specs?.displays?.[0]?.refresh || '144Hz'}</p>
+              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || 'Unknown'} @ {specs?.displays?.[0]?.refresh || '---'}</p>
               <p className="text-[9px] font-medium text-zinc-500">{muxInfo.active_display_gpu || 'Direct Monitor Port'}</p>
             </div>
           </div>
@@ -202,7 +202,7 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
                 <span className="text-[8px] font-black text-neon-green uppercase tracking-widest">Console Touch Display</span>
               </div>
-              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || '1920x1080'} @ {specs?.displays?.[0]?.refresh || '120Hz'}</p>
+              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || 'Unknown'} @ {specs?.displays?.[0]?.refresh || '---'}</p>
               <p className="text-[9px] font-medium text-zinc-500">{muxInfo.active_display_gpu || 'Integrated Panel'}</p>
             </div>
           </div>
@@ -234,7 +234,7 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
                 <span className="text-[8px] font-black text-neon-green uppercase tracking-widest">Physical Display</span>
               </div>
-              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || '1920x1080'} @ {specs?.displays?.[0]?.refresh || '144Hz'}</p>
+              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || 'Unknown'} @ {specs?.displays?.[0]?.refresh || '---'}</p>
               <p className="text-[9px] font-medium text-zinc-500">{muxInfo.dgpu_name || muxInfo.active_display_gpu || 'Direct Display Port'}</p>
             </div>
           </div>
@@ -338,7 +338,7 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
                 <span className="text-[8px] font-black text-neon-green uppercase tracking-widest">Physical Display</span>
               </div>
-              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || '1920x1080'} @ {specs?.displays?.[0]?.refresh || '144Hz'}</p>
+              <p className="text-xs font-black text-white truncate">{specs?.displays?.[0]?.resolution || 'Unknown'} @ {specs?.displays?.[0]?.refresh || '---'}</p>
               <p className="text-[9px] font-medium text-zinc-500">
                 {isDgpuOff
                   ? (muxInfo.igpu_name || 'Native iGPU Output')
@@ -353,91 +353,136 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
 
       {/* Working Mode Selector */}
       <div className="mb-6 min-w-0 max-w-full">
-        <span className="text-[9px] font-black text-zinc-500 uppercase tracking-widest block mb-3">
-          GPU Working Mode & OEM Mapping
-        </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span className="text-[9px] font-black text-zinc-500 uppercase tracking-widest block">
+            GPU Working Mode &amp; OEM Mapping
+          </span>
+          <span className="text-[8px] font-mono font-bold uppercase tracking-wider text-zinc-500">
+            {muxInfo.form_factor === 'desktop'
+              ? 'Desktop Rig Configuration'
+              : muxInfo.form_factor === 'handheld_apu'
+              ? 'Handheld APU'
+              : muxInfo.primary_oem?.brand
+              ? `${muxInfo.primary_oem.brand} Capability Matrix`
+              : 'Hardware Capability Matrix'}
+          </span>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-2.5 sm:gap-3 min-w-0 max-w-full">
-          {[
-            {
-              key: 'hybrid',
-              label: 'Hybrid (Optimus)',
-              desc: 'Balanced. iGPU powers desktop display; dGPU awakens for 3D games.',
-              active: effectiveMode === 'hybrid',
-              alias: muxInfo.brand_vocabulary?.hybrid,
-              disabled: !hasDgpu || !hasIgpu,
-              disabledReason: !hasDgpu ? 'No dGPU Detected' : !hasIgpu ? 'No iGPU Detected' : undefined
-            },
-            {
-              key: 'discrete',
-              label: 'dGPU Direct',
-              desc: 'Lowest latency. Dedicated RTX direct rendering for games.',
-              active: effectiveMode === 'discrete',
-              alias: muxInfo.brand_vocabulary?.discrete,
-              disabled: !hasDgpu || (muxInfo.form_factor !== 'desktop' && !muxInfo.has_mux && hasIgpu),
-              disabledReason: !hasDgpu ? 'No dGPU Detected' : (!muxInfo.has_mux && hasIgpu) ? 'Requires Hardware MUX' : undefined
-            },
-            {
-              key: 'integrated',
-              label: 'iGPU Only (Eco)',
-              desc: 'Max battery life. Discrete GPU suspended in ultra-low power.',
-              active: effectiveMode === 'igpu_only' || effectiveMode === 'integrated',
-              alias: muxInfo.brand_vocabulary?.integrated || muxInfo.brand_vocabulary?.igpu_only,
-              disabled: !hasIgpu,
-              disabledReason: !hasIgpu ? 'No iGPU Detected' : undefined
-            },
-            {
-              key: 'auto',
-              label: 'Auto (Advanced)',
-              desc: 'Dynamic Advanced Optimus / Windows DirectX automatic routing.',
-              active: effectiveMode === 'auto',
-              alias: muxInfo.brand_vocabulary?.auto,
-              disabled: !hasDgpu,
-              disabledReason: !hasDgpu ? 'No dGPU Detected' : undefined
-            }
-          ].map((item) => {
-            const isDisabled = !!item.disabled;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                disabled={isDisabled}
-                onClick={() => !isDisabled && handleSetMuxMode(item.key as any)}
-                className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between gap-2 min-w-0 w-full ${
-                  isDisabled
-                    ? 'opacity-40 cursor-not-allowed bg-white/[0.01] border-white/5 text-zinc-600'
-                    : item.active
-                    ? 'bg-neon-yellow/10 border-neon-yellow/40 shadow-[0_0_15px_rgba(191,255,0,0.15)] text-white cursor-pointer'
-                    : 'bg-white/[0.02] border-white/5 hover:border-white/10 text-zinc-400 hover:text-white cursor-pointer'
-                }`}
-              >
-                <div className="min-w-0 w-full">
-                  <div className="flex items-center justify-between mb-1 min-w-0">
-                    <span className={`text-[10px] font-black uppercase tracking-wider truncate ${
-                      isDisabled ? 'text-zinc-500' : item.active ? 'text-neon-yellow' : 'text-white'
-                    }`}>
-                      {item.label}
-                    </span>
-                    {item.active && !isDisabled && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow shrink-0 ml-1" />
-                    )}
-                    {isDisabled && item.disabledReason && (
-                      <span className="text-[7px] font-bold uppercase tracking-tight text-zinc-500 border border-white/5 px-1 py-0.5 rounded shrink-0 ml-1">
-                        {item.disabledReason}
+          {(() => {
+            const caps = muxInfo.mode_capabilities || {};
+            const dgpuLabel = (muxInfo.dgpu_name || '').toLowerCase().includes('amd') || (muxInfo.dgpu_name || '').toLowerCase().includes('radeon')
+              ? 'AMD Radeon'
+              : (muxInfo.dgpu_name || '').toLowerCase().includes('intel')
+              ? 'Intel Arc'
+              : 'NVIDIA';
+
+            const cards = [
+              {
+                key: 'hybrid',
+                label: dgpuLabel === 'AMD Radeon' ? 'Hybrid (SmartMux)' : 'Hybrid (Optimus)',
+                desc: 'Balanced. iGPU powers desktop display; dGPU awakens for 3D games.',
+                active: effectiveMode === 'hybrid',
+                alias: muxInfo.brand_vocabulary?.hybrid,
+                cap: caps.hybrid,
+                fallbackDisabled: !hasDgpu || !hasIgpu || muxInfo.form_factor === 'desktop',
+                fallbackReason: muxInfo.form_factor === 'desktop' ? 'Laptops Only' : !hasDgpu ? 'No dGPU' : !hasIgpu ? 'No iGPU' : undefined,
+              },
+              {
+                key: 'discrete',
+                label: 'dGPU Direct',
+                desc: `Lowest latency. Dedicated ${dgpuLabel} direct rendering for games.`,
+                active: effectiveMode === 'discrete',
+                alias: muxInfo.brand_vocabulary?.discrete,
+                cap: caps.discrete,
+                fallbackDisabled: !hasDgpu || (muxInfo.form_factor !== 'desktop' && !muxInfo.has_mux && hasIgpu),
+                fallbackReason: !hasDgpu ? 'No dGPU' : (!muxInfo.has_mux && hasIgpu) ? 'No MUX' : undefined,
+              },
+              {
+                key: 'integrated',
+                label: 'iGPU Only (Eco)',
+                desc: 'Max battery life. Discrete GPU suspended in ultra-low power.',
+                active: effectiveMode === 'igpu_only' || effectiveMode === 'integrated',
+                alias: muxInfo.brand_vocabulary?.integrated || muxInfo.brand_vocabulary?.igpu_only,
+                cap: caps.integrated,
+                fallbackDisabled: !hasIgpu,
+                fallbackReason: !hasIgpu ? 'No iGPU' : undefined,
+              },
+              {
+                key: 'auto',
+                label: 'Auto (Advanced)',
+                desc: dgpuLabel === 'AMD Radeon'
+                  ? 'Dynamic AMD SmartAccess Graphics / Windows automatic routing.'
+                  : 'Dynamic Advanced Optimus / Windows DirectX automatic routing.',
+                active: effectiveMode === 'auto',
+                alias: muxInfo.brand_vocabulary?.auto,
+                cap: caps.auto,
+                fallbackDisabled: !hasDgpu || muxInfo.form_factor === 'desktop',
+                fallbackReason: muxInfo.form_factor === 'desktop' ? 'Laptops Only' : !hasDgpu ? 'No dGPU' : undefined,
+              },
+            ];
+
+            return cards.map((item) => {
+              const modeCap = item.cap;
+              const isSupported = modeCap ? Boolean(modeCap.supported) : !item.fallbackDisabled;
+              const isDisabled = !isSupported;
+              const status: string = modeCap?.status || (isDisabled ? 'unsupported' : 'oem_required');
+              const badgeText: string | undefined = modeCap?.badge || item.fallbackReason;
+              const tooltip: string | undefined = modeCap?.reason || item.fallbackReason;
+
+              const badgeStyle =
+                status === 'fixed' || status === 'live'
+                  ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
+                  : status === 'reboot'
+                  ? 'bg-amber-500/10 border-amber-500/25 text-amber-400'
+                  : status === 'oem_required'
+                  ? 'bg-white/[0.05] border-white/10 text-zinc-300'
+                  : 'bg-white/[0.02] border-white/5 text-zinc-500';
+
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  disabled={isDisabled}
+                  title={tooltip}
+                  onClick={() => !isDisabled && handleSetMuxMode(item.key as any)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between gap-2 min-w-0 w-full ${
+                    isDisabled
+                      ? 'opacity-45 cursor-not-allowed bg-white/[0.01] border-white/5 text-zinc-600'
+                      : item.active
+                      ? 'bg-neon-yellow/10 border-neon-yellow/40 shadow-[0_0_15px_rgba(191,255,0,0.15)] text-white cursor-pointer'
+                      : 'bg-white/[0.02] border-white/5 hover:border-white/15 text-zinc-400 hover:text-white cursor-pointer'
+                  }`}
+                >
+                  <div className="min-w-0 w-full">
+                    <div className="flex items-center justify-between gap-1.5 mb-1 min-w-0">
+                      <span className={`text-[10px] font-black uppercase tracking-wider truncate ${
+                        isDisabled ? 'text-zinc-500' : item.active ? 'text-neon-yellow' : 'text-white'
+                      }`}>
+                        {item.label}
+                      </span>
+                      {item.active && !isDisabled && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow shrink-0" />
+                      )}
+                    </div>
+                    {item.alias && item.alias !== item.label && (
+                      <span className="text-[8px] font-bold text-neon-yellow/80 block mb-1 tracking-tight truncate">
+                        {item.alias}
                       </span>
                     )}
+                    <p className="text-[9px] font-medium text-zinc-500 leading-snug break-words">
+                      {modeCap?.reason && isDisabled ? modeCap.reason : item.desc}
+                    </p>
                   </div>
-                  {item.alias && item.alias !== item.label && (
-                    <span className="text-[8px] font-bold text-neon-yellow/80 block mb-1 tracking-tight truncate">
-                      {item.alias}
+
+                  {badgeText && (
+                    <span className={`self-start px-1.5 py-0.5 rounded border text-[7.5px] font-mono font-black uppercase tracking-wider whitespace-nowrap ${badgeStyle}`}>
+                      {badgeText}
                     </span>
                   )}
-                  <p className="text-[9px] font-medium text-zinc-500 leading-snug break-words">
-                    {item.desc}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            });
+          })()}
         </div>
       </div>
 
@@ -446,7 +491,7 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
         <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5 mb-6 min-w-0 max-w-full">
           <div className="flex items-center justify-between gap-2 mb-2.5 min-w-0">
             <span className="text-[9px] font-black text-zinc-500 uppercase tracking-widest truncate">
-              Detected OEM & GPU Control Suites ({muxInfo.installed_oem_suites.length})
+              Detected OEM &amp; GPU Control Suites ({muxInfo.installed_oem_suites.length})
             </span>
             <span className="text-[8px] font-black text-neon-yellow uppercase tracking-widest shrink-0">
               System Synchronized
@@ -461,8 +506,13 @@ export const GpuMuxSwitchSection: React.FC<GpuMuxSwitchSectionProps> = ({
                 className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-neon-yellow/30 text-white text-[9px] font-bold flex items-center gap-2 transition-all cursor-pointer group max-w-full truncate min-w-0"
                 title={`Open ${suite.name} (${suite.protocol})`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-neon-yellow group-hover:scale-125 transition-transform shrink-0" />
+                <span className={`w-1.5 h-1.5 rounded-full group-hover:scale-125 transition-transform shrink-0 ${
+                  suite.category === 'gpu_vendor' ? 'bg-sky-400' : 'bg-neon-yellow'
+                }`} />
                 <span className="truncate">{suite.name}</span>
+                <span className="text-[7.5px] font-mono uppercase text-zinc-500 shrink-0 hidden sm:inline">
+                  {suite.category === 'gpu_vendor' ? 'Driver' : 'MUX / Chassis'}
+                </span>
                 <ExternalLink className="w-2.5 h-2.5 text-zinc-500 group-hover:text-neon-yellow transition-colors shrink-0" />
               </button>
             ))}

@@ -1,6 +1,16 @@
 {
-  "timestamp": 1798785143.048387,
+  "timestamp": 1798794322.3704805,
   "items": [
+    {
+      "id": "https://www.polygon.com/calvin-and-hobbes-new-years-resolutions/",
+      "title": "37 Years Later, 'Calvin and Hobbes' Still Has the Perfect Response to New Year\u2019s Resolutions",
+      "link": "https://www.polygon.com/calvin-and-hobbes-new-years-resolutions/",
+      "description": "Two classic Calvin and Hobbes comics from 1989 reveal Bill Watterson\u2019s hilariously cynical take on New Year\u2019s resolutions.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Fri, 01 Jan 2027 09:00:20 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/calvin-and-hobbes.jpg"
+    },
     {
       "id": "https://www.polygon.com/best-peanuts-new-years-day-comics/",
       "title": "10 Perfect 'Peanuts' Comics to Help You Ring in the New Year",
@@ -170,16 +180,6 @@
       "category": "Hardware",
       "pubDate": "Thu, 31 Dec 2026 17:32:23 +0000",
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/uspghMRRak5KCns9UMYngD-1920-80.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/video-game-industry-2026-analysis/",
-      "title": "What Can We Learn From the State of Video Games in 2026? Nothing!",
-      "link": "https://www.polygon.com/video-game-industry-2026-analysis/",
-      "description": "A complicated year for video games made it hard to figure out what's working and what's not in a troubled industry.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Thu, 31 Dec 2026 17:30:20 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/01/highguard-review-header.jpg"
     },
     {
       "id": "https://www.eurogamer.net/gta-6-sales-estimate-65-million-alinea",
