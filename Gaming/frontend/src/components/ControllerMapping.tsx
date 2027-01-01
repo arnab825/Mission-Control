@@ -159,17 +159,26 @@ export const ControllerMapping: React.FC<ControllerMappingProps> = ({ state, sen
   const [prefs, setPrefs] = useState<ControllerPreferences>(() => loadControllerPreferences());
   const [contextMode, setContextMode] = useState<ControllerContextMode>('outside_games');
   const [openMenu, setOpenMenu] = useState<'glyph' | 'confirm' | null>(null);
+  const [openGameMenuId, setOpenGameMenuId] = useState<string | null>(null);
+  const [showAllGames, setShowAllGames] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
+  const gameMenuContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!openMenu) return;
+    if (!openMenu && !openGameMenuId) return;
     const onDown = (e: MouseEvent) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
+      if (openMenu && menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
+      }
+      if (openGameMenuId && gameMenuContainerRef.current && !gameMenuContainerRef.current.contains(e.target as Node)) {
+        setOpenGameMenuId(null);
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenu(null);
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+        setOpenGameMenuId(null);
+      }
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
@@ -177,7 +186,7 @@ export const ControllerMapping: React.FC<ControllerMappingProps> = ({ state, sen
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [openMenu]);
+  }, [openMenu, openGameMenuId]);
 
   const initialBindings = (state as any)?.controller_bindings || {
     boost: 'LB+RB',
@@ -1041,51 +1050,129 @@ export const ControllerMapping: React.FC<ControllerMappingProps> = ({ state, sen
             ) : (
               <VolumeX className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             )}
-            <div className="min-w-0">
-              <div className="text-[10px] font-black uppercase tracking-wider text-white">
-                DualSense USB Speaker &amp; Adaptive Triggers
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] font-black uppercase tracking-wider text-white">
+                  DualSense USB Speaker &amp; Adaptive Triggers
+                </div>
+                <span
+                  className={`px-2 py-0.5 rounded-full border text-[8.5px] font-mono font-black uppercase shrink-0 ${
+                    hidapiAvailable
+                      ? 'bg-neon-green/12 border-neon-green/30 text-neon-green'
+                      : 'bg-amber-400/10 border-amber-400/25 text-amber-400'
+                  }`}
+                >
+                  {hidapiAvailable ? 'Ready' : 'Unavailable'}
+                </span>
               </div>
-              <p className="text-[9.5px] text-zinc-400 mt-0.5 leading-relaxed">
+              <p className="text-[9.5px] text-zinc-400 mt-1 leading-relaxed">
                 {hidapiAvailable
-                  ? 'hidapi backend detected — ready for direct DualSense USB HID telemetry.'
-                  : 'Requires Python package hidapi (pip install hidapi) in Gaming/backend for direct DualSense USB speaker and adaptive trigger control.'}
+                  ? 'USB HID audio and adaptive trigger support is active for connected DualSense controllers.'
+                  : 'Direct DualSense USB audio and adaptive trigger support is currently unavailable on this system.'}
               </p>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <span className="text-[10px] font-black text-zinc-300 uppercase tracking-widest font-mono block">
-              Per-Game Controller Profiles
-            </span>
+          <div className="space-y-2" ref={gameMenuContainerRef}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black text-zinc-300 uppercase tracking-widest font-mono block">
+                Per-Game Controller Profiles
+              </span>
+              {libraryGames.length > 5 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllGames((prev) => !prev)}
+                  className="text-[9px] font-mono text-zinc-400 hover:text-neon-green transition-colors cursor-pointer"
+                >
+                  {showAllGames ? 'Show less' : `Show all (${libraryGames.length})`}
+                </button>
+              )}
+            </div>
             {libraryGames.length === 0 ? (
               <p className="text-[10px] text-zinc-500">
                 Scan your games in Library to assign custom Xbox / PlayStation / Nintendo layouts per title.
               </p>
             ) : (
-              <div className="max-h-36 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
-                {libraryGames.slice(0, 8).map((g, i) => {
+              <div className="space-y-1.5">
+                {(showAllGames ? libraryGames : libraryGames.slice(0, 5)).map((g, i, arr) => {
                   const gid = String(g.id || g.name || g.title || i);
                   const gtitle = g.name || g.title || gid;
+                  const currentProfile: GlyphPreference = perGameProfiles[gid] || 'auto';
+                  const isOpen = openGameMenuId === gid;
+                  const openUp = i >= Math.max(2, arr.length - 2);
+                  const currentConsole: ConsoleType =
+                    currentProfile === 'auto' ? detectedConsole : currentProfile;
+                  const currentLabel =
+                    currentProfile === 'auto' ? 'Auto' : GLYPH_SETS[currentProfile].label;
+                  const profileOptions = GLYPH_OPTIONS.filter((o) => o.value !== 'keyboard');
                   return (
-                    <div key={gid} className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-black/35 border border-white/5">
-                      <span className="text-[10px] font-bold text-zinc-200 truncate">{gtitle}</span>
-                      <select
-                        aria-label={`Controller profile for ${gtitle}`}
-                        value={perGameProfiles[gid] || 'auto'}
-                        onChange={(e) =>
-                          setPerGameProfiles((prev) => ({
-                            ...prev,
-                            [gid]: e.target.value as GlyphPreference,
-                          }))
-                        }
-                        className="px-2 py-1 rounded-lg bg-zinc-900 border border-white/10 text-[9.5px] font-mono text-zinc-200 outline-none shrink-0"
-                      >
-                        <option value="auto">Auto</option>
-                        <option value="xbox">Xbox</option>
-                        <option value="playstation">PlayStation</option>
-                        <option value="nintendo">Nintendo</option>
-                        <option value="steamdeck">Steam Deck</option>
-                      </select>
+                    <div
+                      key={gid}
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/35 border border-white/5 hover:border-white/10 transition-colors relative"
+                    >
+                      <span className="text-[10.5px] font-bold text-zinc-200 truncate">{gtitle}</span>
+                      <div className="relative shrink-0">
+                        <button
+                          type="button"
+                          aria-label={`Controller profile for ${gtitle}`}
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenGameMenuId(isOpen ? null : gid)}
+                          className={`min-w-[126px] px-2.5 py-1.5 rounded-xl border text-[10px] font-bold text-white flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            isOpen
+                              ? 'bg-white/10 border-neon-green/50 ring-1 ring-neon-green/25'
+                              : 'bg-zinc-900/90 border-white/10 hover:border-white/25'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <ConsoleBrandIcon consoleType={currentConsole} className="w-3.5 h-3.5" />
+                            <span className="truncate">{currentLabel}</span>
+                          </span>
+                          <ChevronDown
+                            className={`w-3 h-3 text-zinc-400 shrink-0 transition-transform ${
+                              isOpen ? 'rotate-180 text-neon-green' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {isOpen && (
+                          <div
+                            className={`absolute right-0 ${
+                              openUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+                            } w-48 rounded-2xl bg-[#101016] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] p-1.5 z-50`}
+                          >
+                            {profileOptions.map((opt) => {
+                              const selected = currentProfile === opt.value;
+                              const optConsole: ConsoleType =
+                                opt.value === 'auto' ? detectedConsole : opt.value;
+                              const optLabel = opt.value === 'auto' ? 'Auto' : opt.label;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() => {
+                                    setPerGameProfiles((prev) => ({
+                                      ...prev,
+                                      [gid]: opt.value,
+                                    }));
+                                    setOpenGameMenuId(null);
+                                  }}
+                                  className={`w-full px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 text-left text-[10.5px] transition-all cursor-pointer ${
+                                    selected
+                                      ? 'bg-neon-green/12 text-white font-bold'
+                                      : 'text-zinc-300 hover:bg-white/[0.06]'
+                                  }`}
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <ConsoleBrandIcon consoleType={optConsole} className="w-3.5 h-3.5" />
+                                    <span className="truncate">{optLabel}</span>
+                                  </span>
+                                  {selected && <Check className="w-3 h-3 text-neon-green shrink-0" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })}

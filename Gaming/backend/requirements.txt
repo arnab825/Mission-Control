@@ -18,6 +18,7 @@ rapidocr-onnxruntime # ONNX-based fast OCR
 
 # Controller Support
 pygame-ce        # Gamepad/joystick detection and input reading
+hidapi           # Direct USB HID support (DualSense speaker & adaptive triggers)
 
 # NVIDIA GPU Monitoring
 nvidia-ml-py     # NVIDIA Management Library for GPU metrics
