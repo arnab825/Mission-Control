@@ -10,7 +10,33 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.3.0 (Latest) — Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul
+## 🌟 Version v4.3.1 (Latest) — Controller Hub, Live Trigger Curves & Cleanup
+
+### 🛠️ Key Highlights
+1. **Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck**
+2. **Added real XInput battery indicator, live 60Hz trigger response curve graph and 1-click presets**
+3. **Added per-game controller profiles with custom icon dropdowns and Show all toggle**
+4. **Installed hidapi backend support with clean Ready/Unavailable DualSense USB status**
+5. **Removed unused Crash Diagnostics, static 5-stage Lab pills and technical pip text from UI**
+6. **Fixed get_user_accounts bridge validation and empty card layout gap**
+7. **Updated website public roadmap and controller documentation**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.3.0 — Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul
 
 ### 🛠️ Key Highlights
 1. **Added Steam-style .part byte-range resume and auto-pause while gaming**

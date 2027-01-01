@@ -2,6 +2,16 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2027-01-01 — v4.3.1: Controller Hub, Live Trigger Curves & Cleanup
+
+- Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck
+- Added real XInput battery indicator, live 60Hz trigger response curve graph and 1-click presets
+- Added per-game controller profiles with custom icon dropdowns and Show all toggle
+- Installed hidapi backend support with clean Ready/Unavailable DualSense USB status
+- Removed unused Crash Diagnostics, static 5-stage Lab pills and technical pip text from UI
+- Fixed get_user_accounts bridge validation and empty card layout gap
+- Updated website public roadmap and controller documentation
+
 ### Patch: 2026-12-31 — v4.3.0: Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul
 
 - Added Steam-style .part byte-range resume and auto-pause while gaming

@@ -1,8 +1,22 @@
 {
-  "version": "4.3.0",
-  "release_date": "2026-12-31",
+  "version": "4.3.1",
+  "release_date": "2027-01-01",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.3.1",
+      "date": "2027-01-01",
+      "title": "Controller Hub, Live Trigger Curves & Cleanup",
+      "highlights": [
+        "Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck",
+        "Added real XInput battery indicator, live 60Hz trigger response curve graph and 1-click presets",
+        "Added per-game controller profiles with custom icon dropdowns and Show all toggle",
+        "Installed hidapi backend support with clean Ready/Unavailable DualSense USB status",
+        "Removed unused Crash Diagnostics, static 5-stage Lab pills and technical pip text from UI",
+        "Fixed get_user_accounts bridge validation and empty card layout gap",
+        "Updated website public roadmap and controller documentation"
+      ]
+    },
     {
       "version": "4.3.0",
       "date": "2026-12-31",
@@ -556,18 +570,6 @@
         "Added Gamer Identity Studio with custom Call-Sign handles, 5 unique gamer factions, specialization titles, and holographic avatar auras",
         "Added responsive canvas textures (Cyber Matrix Dots, Silicon Circuits, CRT Scanlines, Celestial Nebula)",
         "Implemented custom theme presets management and shareable theme code export and import"
-      ]
-    },
-    {
-      "version": "3.8.5",
-      "date": "2026-10-28",
-      "title": "Media Extras Filtering, Window Detection & HUD Focus Alignment",
-      "highlights": [
-        "Ignored companion digital artwork and soundtrack executables across all scanner modes",
-        "Resolved Sekiro & Arkham Knight active game detection for short window titles and executable paths",
-        "Added direct process executable matching to eliminate focus mismatch in fullscreen games",
-        "Expanded process watcher keyword recognition for Batman and Arkham franchises",
-        "Added comprehensive unit test suites for media filtering and game focus resolution"
       ]
     }
   ]

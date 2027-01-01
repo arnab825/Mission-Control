@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.3.0 (Latest)** | **Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul** — Added Steam-style .part byte-range resume and auto-pause while gaming. |
+| **v4.3.1 (Latest)** | **Controller Hub, Live Trigger Curves & Cleanup** — Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck. |
+| **v4.3.0** | **Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul** — Added Steam-style .part byte-range resume and auto-pause while gaming. |
 | **v4.2.9** | **Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish** — Added persistent .part byte-range resume and auto-pause while gaming. |
 | **v4.2.8** | **Settings UI & GPU Pipeline Overhaul** — Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection. |
 | **v4.2.7** | **Wine & Proton Launcher Refinements, Benchmark Editor & DPO Training** — Refined Wine & Proton Launcher with strict input/quoting validation, profile deletion, quick presets, live Linux/Steam Deck command preview, and expanded Anti-Cheat/VRAM log diagnostics |
@@ -251,5 +252,5 @@ graph TD
 
 ---
 
-*Last Updated: 31/12/2026*
+*Last Updated: 01/01/2027*
 
