@@ -284,10 +284,50 @@ class InputManager:
         }
         return names.get(device, "Unknown")
 
+    def _get_xinput_battery(self, index: int) -> dict:
+        """Query real battery state for an XInput controller via XInputGetBatteryInformation."""
+        if sys.platform != "win32":
+            return {"battery_level": "unknown", "battery_type": "unknown"}
+        try:
+            from ctypes import Structure, c_ubyte, byref
+            xinput = None
+            for dll in ("xinput1_4", "xinput1_3"):
+                try:
+                    xinput = getattr(windll, dll)
+                    break
+                except OSError:
+                    continue
+            if xinput is None:
+                return {"battery_level": "unknown", "battery_type": "unknown"}
+
+            class XINPUT_BATTERY_INFORMATION(Structure):
+                _fields_ = [("BatteryType", c_ubyte), ("BatteryLevel", c_ubyte)]
+
+            info = XINPUT_BATTERY_INFORMATION()
+            # 0x00 = BATTERY_DEVTYPE_GAMEPAD
+            res = xinput.XInputGetBatteryInformation(int(index), 0x00, byref(info))
+            if res != 0:
+                return {"battery_level": "unknown", "battery_type": "unknown"}
+
+            type_map = {0: "disconnected", 1: "wired", 2: "alkaline", 3: "nimh", 255: "unknown"}
+            level_map = {0: "empty", 1: "low", 2: "medium", 3: "full"}
+            b_type = type_map.get(info.BatteryType, "unknown")
+            b_level = "wired" if b_type == "wired" else level_map.get(info.BatteryLevel, "unknown")
+            return {"battery_level": b_level, "battery_type": b_type}
+        except Exception as e:
+            logger.debug(f"XInput battery query failed for slot {index}: {e}")
+            return {"battery_level": "unknown", "battery_type": "unknown"}
+
     @property
     def connected_controllers(self) -> list:
-        """List all detected controllers."""
-        return [{"name": c["name"], "type": c["type"].name} for c in self._controllers]
+        """List all detected controllers with live battery info when available."""
+        result = []
+        for c in self._controllers:
+            entry = {"name": c["name"], "type": c["type"].name, "index": c.get("index", 0), "backend": c.get("backend", "unknown")}
+            if c.get("backend") == "xinput":
+                entry.update(self._get_xinput_battery(c.get("index", 0)))
+            result.append(entry)
+        return result
 
     def get_binding(self, action: GameAction) -> str:
         """Get the current key/button bound to an action."""

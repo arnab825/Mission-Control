@@ -1308,6 +1308,10 @@ const App: React.FC = () => {
         <Titlebar
           showHUD={showHUD}
           onToggleHUD={() => (window as any).electronAPI?.toggleHUD?.()}
+          onOpenController={() => {
+            setSettingsCategory('controller');
+            setActivePage('settings');
+          }}
           gameModeActive={Boolean(state?.game_mode_status?.active || (state as any)?.optimization_status?.active)}
           onToggleGameMode={() => {
             const active = Boolean(state?.game_mode_status?.active || (state as any)?.optimization_status?.active);

@@ -922,10 +922,17 @@ def handle_get_controller_config(payload: dict, pipeline, bridge, config) -> Non
             "toggle_overlay": "SELECT"
         })
         deadzone = config.get("controller_deadzone", 0.15)
+        trigger_deadzone = config.get("controller_trigger_deadzone", 0.05)
+        trigger_curve = config.get("controller_trigger_curve", "linear")
+        import importlib.util
+        hidapi_available = bool(importlib.util.find_spec("hid"))
         bridge.update_state({
             "connected_controllers": connected,
             "controller_bindings": bindings,
-            "controller_deadzone": deadzone
+            "controller_deadzone": deadzone,
+            "controller_trigger_deadzone": trigger_deadzone,
+            "controller_trigger_curve": trigger_curve,
+            "controller_hidapi_available": hidapi_available,
         })
     except Exception as e:
         logger.error(f"Failed to get controller config: {e}")
@@ -933,18 +940,27 @@ def handle_get_controller_config(payload: dict, pipeline, bridge, config) -> Non
 
 def handle_save_controller_mappings(payload: dict, pipeline, bridge, config, save_config_fn, enforce_security_fn) -> None:
     try:
-        bindings = payload.get("bindings", {})
+        bindings = payload.get("bindings") or payload.get("mappings") or {}
         deadzone = payload.get("deadzone", 0.15)
+        trigger_deadzone = payload.get("trigger_deadzone", config.get("controller_trigger_deadzone", 0.05))
+        trigger_curve = payload.get("trigger_curve", config.get("controller_trigger_curve", "linear"))
+        per_game_profiles = payload.get("per_game_profiles", config.get("controller_per_game_profiles", {}))
         config["controller_bindings"] = bindings
         config["controller_deadzone"] = deadzone
+        config["controller_trigger_deadzone"] = trigger_deadzone
+        config["controller_trigger_curve"] = trigger_curve
+        config["controller_per_game_profiles"] = per_game_profiles
         save_config_fn(config)
         enforce_security_fn(config, pipeline)
         bridge.update_state({
             "config": config,
             "controller_bindings": bindings,
-            "controller_deadzone": deadzone
+            "controller_deadzone": deadzone,
+            "controller_trigger_deadzone": trigger_deadzone,
+            "controller_trigger_curve": trigger_curve,
+            "controller_per_game_profiles": per_game_profiles,
         })
-        logger.info("Controller bindings and deadzone settings saved successfully.")
+        logger.info("Controller bindings, trigger curve, and deadzone settings saved successfully.")
     except Exception as e:
         logger.error(f"Failed to save controller mappings: {e}")
 

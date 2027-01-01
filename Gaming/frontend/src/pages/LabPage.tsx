@@ -132,11 +132,6 @@ const LabPage: React.FC<{
     setTimeout(() => setMemoryCleanedMsg(null), 3000);
   }, [sendCommand]);
 
-  const handleScanCrashLogs = useCallback(() => {
-    sendCommand("analyze_crash_logs", { userId });
-    setIsCrashModalOpen(true);
-  }, [sendCommand, userId]);
-
   const cachedSummary: BenchmarkSummary | null = useMemo(() => {
     if (state?.benchmark_summary) return state.benchmark_summary;
     if (typeof window !== 'undefined') {
@@ -429,7 +424,7 @@ const LabPage: React.FC<{
         <div className="absolute top-0 right-0 w-96 h-96 bg-neon-green/[0.04] rounded-full blur-[100px] pointer-events-none -translate-y-1/2 translate-x-1/2" />
         <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-neon-green/25 to-transparent pointer-events-none" />
 
-        <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 relative z-10 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10 min-w-0">
           <div className="flex items-start gap-4 min-w-0 flex-1">
             <div className={`relative w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-lg transition-all duration-300 ${
               isGameModeActive
@@ -441,7 +436,7 @@ const LabPage: React.FC<{
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h3 className="text-sm sm:text-base font-black text-white tracking-wide uppercase">
-                  One-Click Game Mode <span className="text-zinc-500 font-mono text-xs">(5-Stage Optimization)</span>
+                  One-Click Game Mode
                 </h3>
                 <span className={`px-2.5 py-0.5 rounded-full text-[8.5px] font-mono font-black uppercase tracking-widest flex items-center gap-1.5 transition-all shrink-0 ${
                   isGameModeActive
@@ -452,14 +447,14 @@ const LabPage: React.FC<{
                   {isGameModeActive ? 'Engaged & Active' : 'Standby / Nominal'}
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-zinc-400 mt-1.5 max-w-3xl leading-relaxed">
-                Sequentially executes Background Cleanse, Standby Working Set Purge, High-Performance Power Plan, Process Priority Locks, and Windows Focus Assist.
+              <p className="text-[11px] font-medium text-zinc-400 mt-1 leading-relaxed">
+                Boosts power plan, clears standby RAM, and prioritizes active game processes.
               </p>
             </div>
           </div>
 
           {/* Action Controls */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 pl-0 sm:pl-16 2xl:pl-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 pl-0 sm:pl-16 xl:pl-0">
             <button
               type="button"
               onClick={handleCleanMemory}
@@ -468,16 +463,6 @@ const LabPage: React.FC<{
             >
               <Trash2 className="w-3.5 h-3.5 text-amber-400" />
               <span>{memoryCleanedMsg || 'Purge Standby RAM'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleScanCrashLogs}
-              className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-zinc-300 hover:text-white font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer active:scale-95 shadow-sm whitespace-nowrap"
-              title="Scan Crash History & Event Logs"
-            >
-              <AlertTriangle className="w-3.5 h-3.5 text-neon-yellow" />
-              <span>Crash Diagnostics</span>
             </button>
 
             <button
@@ -495,30 +480,49 @@ const LabPage: React.FC<{
           </div>
         </div>
 
-        {/* 5-Stage Checklist Display (Balanced 5-Column Grid) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-3 border-t border-white/5 relative z-10 w-full">
-          {[
-            { step: '01', name: 'Background Cleanse', done: isGameModeActive },
-            { step: '02', name: 'Memory & VRAM Flush', done: isGameModeActive },
-            { step: '03', name: 'High-Perf Power Plan', done: isGameModeActive },
-            { step: '04', name: 'Priority Elevation', done: isGameModeActive },
-            { step: '05', name: 'Focus Assist', done: isGameModeActive },
-          ].map((stage, idx) => (
-            <div
-              key={idx}
-              className={`px-3 py-2 rounded-xl text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-2 border transition-all duration-200 select-none min-w-0 ${
-                stage.done
-                  ? 'bg-neon-green/10 border-neon-green/30 text-neon-green shadow-[0_0_12px_rgba(118,185,0,0.15)] ring-1 ring-neon-green/20'
-                  : 'bg-white/[0.02] border-white/5 hover:border-white/10 text-zinc-400 hover:text-zinc-300'
-              }`}
-            >
-              <span className={`text-[8.5px] font-black shrink-0 ${stage.done ? 'text-neon-green' : 'text-zinc-600'}`}>
-                {stage.step}
-              </span>
-              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stage.done ? 'bg-neon-green shadow-[0_0_6px_#76b900]' : 'bg-zinc-700'}`} />
-              <span className="truncate">{stage.name}</span>
-            </div>
-          ))}
+        {/* Live Optimization Status (Real-Time, With Icons) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-white/5 relative z-10 w-full">
+          <div className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+            isGameModeActive
+              ? 'bg-neon-green/10 border-neon-green/30 text-neon-green'
+              : 'bg-white/[0.02] border-white/5 text-zinc-400'
+          }`}>
+            <span className="flex items-center gap-2 text-[9.5px] font-mono font-bold uppercase tracking-wider">
+              <Zap className={`w-3.5 h-3.5 shrink-0 ${isGameModeActive ? 'text-neon-green' : 'text-zinc-500'}`} />
+              Power Plan
+            </span>
+            <span className="text-[9.5px] font-mono font-black uppercase">
+              {isGameModeActive ? 'High Performance' : 'Balanced'}
+            </span>
+          </div>
+
+          <div className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+            memoryCleanedMsg
+              ? 'bg-amber-500/10 border-amber-400/30 text-amber-300'
+              : 'bg-white/[0.02] border-white/5 text-zinc-400'
+          }`}>
+            <span className="flex items-center gap-2 text-[9.5px] font-mono font-bold uppercase tracking-wider">
+              <Cpu className={`w-3.5 h-3.5 shrink-0 ${memoryCleanedMsg ? 'text-amber-400' : 'text-zinc-500'}`} />
+              Memory Load
+            </span>
+            <span className="text-[9.5px] font-mono font-black uppercase text-white">
+              {memoryCleanedMsg || (typeof state?.mem_pct === 'number' ? `${Math.round(state.mem_pct)}%` : '—')}
+            </span>
+          </div>
+
+          <div className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+            isGameModeActive
+              ? 'bg-cyan-500/10 border-cyan-400/30 text-cyan-300'
+              : 'bg-white/[0.02] border-white/5 text-zinc-400'
+          }`}>
+            <span className="flex items-center gap-2 text-[9.5px] font-mono font-bold uppercase tracking-wider">
+              <Activity className={`w-3.5 h-3.5 shrink-0 ${isGameModeActive ? 'text-cyan-400' : 'text-zinc-500'}`} />
+              Game Mode
+            </span>
+            <span className="text-[9.5px] font-mono font-black uppercase">
+              {isGameModeActive ? 'Engaged' : 'Standby'}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -528,7 +532,7 @@ const LabPage: React.FC<{
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/[0.03] rounded-full blur-[100px] pointer-events-none -translate-y-1/2 translate-x-1/2" />
         <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent pointer-events-none" />
 
-        <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 relative z-10 min-w-0">
+        <div className="flex flex-col gap-4 relative z-10 min-w-0">
           <div className="flex items-start gap-4 min-w-0 flex-1">
             <div className={`relative w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-lg transition-all duration-300 ${
               isBenchmarkRecording
@@ -941,16 +945,42 @@ const LabPage: React.FC<{
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/3 border border-white/6 mb-4 space-y-2">
+              <div className="p-4 rounded-2xl bg-white/3 border border-white/6 mb-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Status</span>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neon-green/20 text-neon-green border border-neon-green/30 uppercase">
+                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border uppercase ${
+                    state?.crash_analysis?.detected
+                      ? 'bg-red-500/20 text-red-400 border-red-500/30'
+                      : 'bg-neon-green/20 text-neon-green border-neon-green/30'
+                  }`}>
                     {state?.crash_analysis?.detected ? 'Anomaly Logged' : 'Stability Nominal'}
                   </span>
                 </div>
                 <p className="text-xs font-semibold text-zinc-200 leading-relaxed">
-                  {state?.crash_analysis?.summary || 'Hardware and driver stability nominal. No unhandled DirectX or TDR exceptions detected in the last session.'}
+                  {state?.crash_analysis?.summary || 'No unhandled DirectX, Vulkan, or TDR driver exceptions detected in the current session.'}
                 </p>
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
+                    <span className="text-[8px] font-mono uppercase text-zinc-500 block">CPU Temp</span>
+                    <span className="text-xs font-black font-mono text-white">
+                      {typeof state?.cpu_temp === 'number' ? `${Math.round(state.cpu_temp)}°C` : '—'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
+                    <span className="text-[8px] font-mono uppercase text-zinc-500 block">GPU Temp</span>
+                    <span className="text-xs font-black font-mono text-white">
+                      {typeof (state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature) === 'number'
+                        ? `${Math.round((state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature) as number)}°C`
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
+                    <span className="text-[8px] font-mono uppercase text-zinc-500 block">Memory</span>
+                    <span className="text-xs font-black font-mono text-white">
+                      {typeof state?.mem_pct === 'number' ? `${Math.round(state.mem_pct)}%` : '—'}
+                    </span>
+                  </div>
+                </div>
                 <div className="text-[10px] font-mono text-zinc-400">
                   <span className="font-bold text-zinc-500">Likely Root Cause: </span>
                   {state?.crash_analysis?.likely_cause || 'None'}
@@ -959,13 +989,16 @@ const LabPage: React.FC<{
 
               <div className="space-y-2 mb-6">
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                  Engineered Recommendations
+                  Live System Diagnostics
                 </h4>
                 <div className="space-y-1.5">
                   {(state?.crash_analysis?.recommendations || [
-                    'Keep NVIDIA Game Ready drivers up to date.',
-                    'Maintain at least 15% VRAM headroom during heavy Ray Tracing workloads.',
-                    'Enable Reflex Low Latency + Boost for minimal pipeline queue latency.'
+                    (state?.mem_pct ?? 0) >= 85
+                      ? `Memory load is high (${Math.round(state?.mem_pct || 0)}%) — run Purge Standby RAM before launching.`
+                      : 'Memory headroom is healthy for gaming.',
+                    (state?.cpu_temp ?? 0) >= 85
+                      ? `CPU temperature is elevated (${Math.round(state?.cpu_temp || 0)}°C) — engage Game Mode or Max Cooling.`
+                      : 'CPU and GPU thermals are within safe operating margins.',
                   ]).map((rec, i) => (
                     <div key={i} className="flex items-start gap-2 text-[11px] text-zinc-300">
                       <span className="text-neon-green font-bold shrink-0">✓</span>

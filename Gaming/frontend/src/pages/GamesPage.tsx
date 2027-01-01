@@ -1446,7 +1446,14 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
     return result;
   }, [games, filter, selectedGenre, selectedFeature, selectedType, searchQuery, fuse]);
 
-  const { focusedIndex: gamepadFocusIndex } = useGamepadNavigation({
+  const LIBRARY_TAB_ORDER = ['ALL', 'GAME', 'EMULATED', 'LAUNCHER', 'FAVORITE', 'RECENTLY_PLAYED'] as const;
+
+  const {
+    connected: gamepadConnected,
+    glyphs: gamepadGlyphs,
+    confirmIsEast: gamepadConfirmIsEast,
+    focusedIndex: gamepadFocusIndex,
+  } = useGamepadNavigation({
     itemCount: filteredGames.length,
     columns: 3,
     enabled: !manualModal && !installationsModal && !showEmulatorsModal && !showDiscoverModal && !showNodeManager && !showWineModal,
@@ -1459,6 +1466,20 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
         recordLaunched(String(target.id || target.name));
       }
     },
+    onSearch: () => {
+      const input = document.querySelector<HTMLInputElement>('input[placeholder*="Search neural game archive"]');
+      input?.focus();
+    },
+    onPrevTab: () => {
+      const cur = LIBRARY_TAB_ORDER.indexOf(selectedType as any);
+      const next = cur <= 0 ? LIBRARY_TAB_ORDER.length - 1 : cur - 1;
+      setSelectedType(LIBRARY_TAB_ORDER[next]);
+    },
+    onNextTab: () => {
+      const cur = LIBRARY_TAB_ORDER.indexOf(selectedType as any);
+      const next = cur < 0 || cur >= LIBRARY_TAB_ORDER.length - 1 ? 0 : cur + 1;
+      setSelectedType(LIBRARY_TAB_ORDER[next]);
+    },
   });
 
   return (
@@ -1467,7 +1488,15 @@ const GamesLibraryContent: React.FC<GamesPageProps> = ({ state, sendCommand, set
       {/* Header */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4">
         <div className="shrink-0">
-          <h2 className="text-2xl sm:text-3xl xl:text-4xl font-black text-white tracking-tighter">GAME INTELLIGENCE</h2>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-2xl sm:text-3xl xl:text-4xl font-black text-white tracking-tighter">GAME INTELLIGENCE</h2>
+            {gamepadConnected && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neon-green/10 border border-neon-green/30 text-[9px] font-mono font-black uppercase tracking-wider text-neon-green">
+                <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse" />
+                {gamepadGlyphs.label} · {gamepadConfirmIsEast ? gamepadGlyphs.east.label : gamepadGlyphs.south.label} Play · {gamepadGlyphs.north.label} Search · {gamepadGlyphs.lb}/{gamepadGlyphs.rb} Tabs
+              </span>
+            )}
+          </div>
           <p className="text-[10px] sm:text-xs xl:text-sm font-bold text-zinc-500 uppercase tracking-[0.3em] mt-0.5">
             Neural Library Orchestration
           </p>

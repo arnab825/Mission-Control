@@ -162,8 +162,12 @@ class ControllerRumblePayload(BaseCommandPayload):
 
 
 class SaveControllerMappingsPayload(BaseCommandPayload):
+    bindings: Optional[Dict[str, Any]] = None
     mappings: Optional[Dict[str, Any]] = None
     deadzone: Optional[float] = Field(ge=0.0, le=1.0, default=None)
+    trigger_deadzone: Optional[float] = Field(ge=0.0, le=0.5, default=None)
+    trigger_curve: Optional[Literal["linear", "hair_trigger", "smooth"]] = None
+    per_game_profiles: Optional[Dict[str, Any]] = None
 
 
 class NodeActionPayload(BaseCommandPayload):
@@ -262,7 +266,7 @@ COMMAND_SCHEMA_MAP = {
     "set_rom_paths": SetRomPathsPayload,
     "scan_roms": ScanRomsPayload,
     "save_user_account": SaveUserAccountPayload,
-    "get_user_accounts": EmptyPayload,
+    "get_user_accounts": UserIdPayload,
     "remove_user_account": RemoveUserAccountPayload,
     "execute": ExecutePayload,
     "launch_game": LaunchGamePayload,

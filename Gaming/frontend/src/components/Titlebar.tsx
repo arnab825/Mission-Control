@@ -1,14 +1,15 @@
 import React from 'react';
-import { Minus, Square, X, Layout, Zap } from 'lucide-react';
+import { Minus, Square, X, Layout, Zap, Gamepad2 } from 'lucide-react';
 
 interface TitlebarProps {
   showHUD?: boolean;
   onToggleHUD?: () => void;
   gameModeActive?: boolean;
   onToggleGameMode?: () => void;
+  onOpenController?: () => void;
 }
 
-const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD, gameModeActive, onToggleGameMode }) => {
+const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD, gameModeActive, onToggleGameMode, onOpenController }) => {
   const handleControl = (command: 'minimize' | 'maximize' | 'close') => {
     if (window.electronAPI) {
       window.electronAPI.windowControls(command);
@@ -26,6 +27,19 @@ const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD, gameModeActiv
       </div>
 
       <div className="flex h-full items-center" style={{ WebkitAppRegion: 'no-drag' } as any}>
+        {onOpenController && (
+          <button
+            aria-label="Controller Settings"
+            type="button"
+            onClick={onOpenController}
+            title="Open Controller & Console Settings"
+            className="h-6 px-2 mr-2 rounded flex items-center gap-1 border bg-white/5 border-white/10 text-zinc-400 hover:text-neon-green hover:border-neon-green/30 transition-all cursor-pointer"
+          >
+            <Gamepad2 className="w-3 h-3" />
+            <span className="text-[9px] font-black uppercase tracking-widest hidden sm:inline">Pad</span>
+          </button>
+        )}
+
         {onToggleGameMode && (
           <button
             aria-label="Game Mode"
