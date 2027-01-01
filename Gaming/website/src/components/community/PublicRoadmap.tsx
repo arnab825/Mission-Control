@@ -9,7 +9,7 @@ interface RoadmapItem {
   id: string;
   title: string;
   description: string;
-  category: "Performance" | "Launcher" | "Platform" | "UI/UX";
+  category: "Performance" | "Launcher" | "Platform" | "UI/UX" | "Controller";
   status: RoadmapStatus;
 }
 
@@ -33,6 +33,27 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
     title: "Zero-Idle-Capture Power Fix",
     description: "Pauses DXGI screen capture when no game is active to keep fans silent.",
     category: "Performance",
+    status: "shipped",
+  },
+  {
+    id: "controller-detection",
+    title: "Console-Aware Controller Detection & Glyphs",
+    description: "Auto-detects Xbox, PlayStation DualSense, Nintendo Switch, and Steam Deck with dynamic button glyphs, USB/Bluetooth status, and 5 context modes.",
+    category: "Controller",
+    status: "shipped",
+  },
+  {
+    id: "controller-battery-triggers",
+    title: "Live Battery, Trigger Curves & Calibration",
+    description: "Real-time XInput battery indicator, LT/RT deadzone & hair-trigger curves, resting stick drift calibration, and DualSense USB HID readiness.",
+    category: "Controller",
+    status: "shipped",
+  },
+  {
+    id: "controller-per-game",
+    title: "Per-Game Controller Profiles & Handheld Nav",
+    description: "Assign custom console layouts per game, navigate the library with D-pad/A/B, and jump straight to settings via the 1-click Pad button.",
+    category: "Controller",
     status: "shipped",
   },
   {
@@ -68,6 +89,27 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
     title: "Minimal Corner FPS & Latency HUD",
     description: "Lightweight toggleable overlay for FPS, 1% lows, thermals, and latency.",
     category: "UI/UX",
+    status: "planned",
+  },
+  {
+    id: "dualsense-hid-modes",
+    title: "DualSense Adaptive Trigger & Speaker Modes",
+    description: "Direct USB HID presets for trigger tension, resistance curves, and built-in DualSense speaker audio cues.",
+    category: "Controller",
+    status: "planned",
+  },
+  {
+    id: "gyro-aim-remapping",
+    title: "Full Gyro Motion Calibration & Remapping",
+    description: "Dedicated gyroscope deadzone, sensitivity curves, and gyro-to-mouse aiming for DualSense, Switch Pro, and handheld PCs.",
+    category: "Controller",
+    status: "planned",
+  },
+  {
+    id: "cloud-controller-profiles",
+    title: "Cloud Sync for Controller Profiles",
+    description: "Sync custom button bindings, trigger curves, and per-game layouts seamlessly across PC, handheld, and couch setups.",
+    category: "Controller",
     status: "planned",
   },
 ];
