@@ -306,27 +306,46 @@ const SystemPage: React.FC<SystemPageProps> = ({
         const powerDraw = state?.gpu_metrics?.power_draw ?? state?.gpu_metrics?.power_draw_w;
         const temp = state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature;
 
+        const formatDisplays = (displays: string[]) =>
+          displays
+            .map((d) => d.replace(/^\\\\\.\\DISPLAY(\d+)$/i, 'Display $1'))
+            .join(', ');
+
+        const inferVramType = (gpuName: string) => {
+          const n = (gpuName || '').toLowerCase();
+          if (/rtx\s*50(50\s*laptop|60|70|80|90)/i.test(n)) return 'GDDR7';
+          if (/rtx\s*(3070\s*ti|3080|3090|4070\s*ti|4080|4090)/i.test(n) && !n.includes('laptop')) return 'GDDR6X';
+          if (/rtx\s*(20|30|40|50)|rx\s*(5|6|7|9)\d{3}|arc\s*[ab]\d{3}/i.test(n)) return 'GDDR6';
+          if (/gtx\s*(10|1650)|rx\s*[45]\d{2}/i.test(n)) return 'GDDR5';
+          return 'GDDR';
+        };
+
         if (targetGpu && targetGpu.type === 'integrated') {
           const igpuUtil = state?.gpu_metrics?.igpu_util ?? 0;
+          const displayLabel = formatDisplays(targetGpu.active_displays || []) || 'Internal Panel';
           return [
             { label: 'Graphics Card', value: targetGpu.name },
             { label: 'Architecture', value: 'Integrated Display Controller (iGPU)' },
             { label: 'Utilization', value: `${igpuUtil.toFixed(1)}%` },
-            { label: 'Display Output', value: targetGpu.is_display_active ? `Active (${targetGpu.active_displays.join(', ') || 'Internal Panel'})` : 'Standby / Internal' },
+            { label: 'Display Output', value: targetGpu.is_display_active ? `Active (${displayLabel})` : 'Standby / Internal' },
             { label: 'Shared Memory', value: targetGpu.vram_gb ? `${targetGpu.vram_gb} GB Dynamic Shared RAM` : 'Shared System RAM' },
             { label: 'Driver Version', value: targetGpu.driver_version || '---' },
             { label: 'Provider', value: targetGpu.vendor || 'Intel' },
           ];
         }
 
+        const dgpuName = targetGpu ? targetGpu.name : specs.hardware.gpu;
+        const vramPct = state?.gpu_metrics?.vram_percent;
+        const vramPctStr = vramPct != null ? `${Number(vramPct).toFixed(1)}%` : '0.0%';
+
         return [
-          { label: 'Graphics Card', value: targetGpu ? targetGpu.name : specs.hardware.gpu },
+          { label: 'Graphics Card', value: dgpuName },
           { label: 'Architecture', value: targetGpu ? `${targetGpu.vendor} Discrete Gaming GPU (dGPU)` : 'Discrete GPU' },
           { label: 'VRAM Total', value: vramTot != null ? `${(vramTot / 1024).toFixed(1)} GB` : (specs.vram_gb ? `${specs.vram_gb} GB` : '---') },
-          { label: 'VRAM Used', value: vramUsed != null ? `${vramUsed} MB (${state?.gpu_metrics?.vram_percent ?? 0}%)` : '---' },
-          { label: 'Dedicated VRAM', value: (targetGpu?.vram_gb || specs.vram_gb) ? `${targetGpu?.vram_gb || specs.vram_gb} GB GDDR` : '---' },
-          { label: 'Power Draw', value: powerDraw !== undefined && powerDraw !== null ? `${Math.round(powerDraw)} W` : '---' },
-          { label: 'Driver Version', value: targetGpu?.driver_version || state?.gpu_metrics?.driver_version || '---' },
+          { label: 'VRAM Used', value: vramUsed != null ? `${Math.round(vramUsed)} MB (${vramPctStr})` : '---' },
+          { label: 'Dedicated VRAM', value: (targetGpu?.vram_gb || specs.vram_gb) ? `${targetGpu?.vram_gb || specs.vram_gb} GB ${inferVramType(dgpuName)}` : '---' },
+          { label: 'Power Draw', value: powerDraw !== undefined && powerDraw !== null ? `${Number(powerDraw).toFixed(1)} W` : '---' },
+          { label: 'Driver Version', value: state?.gpu_metrics?.driver_version || targetGpu?.driver_version || '---' },
           { label: 'Temperature', value: temp ? `${Math.round(temp)}°C` : '---' },
         ];
       }

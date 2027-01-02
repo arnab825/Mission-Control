@@ -1737,12 +1737,19 @@ class HardwareChecker:
                                 is_display_active = len(attached_list) > 0
                                 is_primary = any(d.get("primary") for d in attached_list) or (desc == primary_display_gpu)
 
+                                # Convert NVIDIA WDDM registry DriverVersion (e.g. 32.0.16.2147 -> 621.47)
+                                display_ver = ver
+                                if vendor == "NVIDIA" and ver and ver.count(".") == 3:
+                                    parts = ver.split(".")
+                                    if len(parts[3]) == 4 and parts[2]:
+                                        display_ver = f"{parts[2][-1]}{parts[3][:2]}.{parts[3][2:]}"
+
                                 gpus.append({
                                     "index": sub_name,
                                     "name": desc,
                                     "vendor": vendor,
                                     "type": gpu_type,
-                                    "driver_version": ver,
+                                    "driver_version": display_ver,
                                     "vram_mb": round(vram / (1024**2)),
                                     "vram_gb": round(vram / (1024**3), 1),
                                     "is_primary": is_primary,

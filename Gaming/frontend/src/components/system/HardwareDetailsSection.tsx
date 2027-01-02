@@ -116,9 +116,9 @@ export const HardwareDetailsSection: React.FC<HardwareDetailsSectionProps> = ({
           </div>
           <div className="grid grid-cols-1 gap-y-1">
             <SpecRow label="GPU Model" value={dgpu.name} explanationKey="Graphics Card" />
-            <SpecRow label="Dedicated VRAM" value={`${dgpu.vram_gb || specs?.vram_gb || 8.0} GB GDDR6`} explanationKey="Dedicated VRAM" />
-            <SpecRow label="VRAM Used" value={(state?.gpu_metrics?.vram_used ?? state?.gpu_metrics?.vram_used_mb) != null ? `${state?.gpu_metrics?.vram_used ?? state?.gpu_metrics?.vram_used_mb} MB (${state?.gpu_metrics?.vram_percent ?? 0}%)` : '---'} />
-            <SpecRow label="Driver Version" value={dgpu.driver_version || state?.gpu_metrics?.driver_version || '---'} />
+            <SpecRow label="Dedicated VRAM" value={`${dgpu.vram_gb || specs?.vram_gb || 8.0} GB ${/rtx\s*50(50\s*laptop|60|70|80|90)/i.test(dgpu.name || '') ? 'GDDR7' : 'GDDR6'}`} explanationKey="Dedicated VRAM" />
+            <SpecRow label="VRAM Used" value={(state?.gpu_metrics?.vram_used ?? state?.gpu_metrics?.vram_used_mb) != null ? `${Math.round(state?.gpu_metrics?.vram_used ?? state?.gpu_metrics?.vram_used_mb ?? 0)} MB (${Number(state?.gpu_metrics?.vram_percent ?? 0).toFixed(1)}%)` : '---'} />
+            <SpecRow label="Driver Version" value={state?.gpu_metrics?.driver_version || dgpu.driver_version || '---'} />
             <SpecRow label="Clock Speed" value={(state?.gpu_metrics?.clock_core ?? state?.gpu_metrics?.clock_gpu_mhz) != null ? `${state?.gpu_metrics?.clock_core ?? state?.gpu_metrics?.clock_gpu_mhz} MHz (Core) / ${(state?.gpu_metrics?.clock_mem ?? state?.gpu_metrics?.clock_mem_mhz) != null ? `${state?.gpu_metrics?.clock_mem ?? state?.gpu_metrics?.clock_mem_mhz} MHz (Mem)` : '--- MHz (Mem)'}` : '---'} />
             <SpecRow 
               label="Power Draw" 
@@ -132,7 +132,7 @@ export const HardwareDetailsSection: React.FC<HardwareDetailsSectionProps> = ({
               })()} 
             />
             <SpecRow label="Temperature" value={(state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature) ? `${Math.round(state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? 0)}°C` : '---'} />
-            <SpecRow label="Display Attachment" value={dgpu.is_display_active ? `Active (${dgpu.active_displays.join(', ') || 'Connected'})` : 'Optimus Pass-Through (Render Only)'} />
+            <SpecRow label="Display Attachment" value={dgpu.is_display_active ? `Active (${dgpu.active_displays.map((d) => d.replace(/^\\\\\.\\DISPLAY(\d+)$/i, 'Display $1')).join(', ') || 'Connected'})` : 'Optimus Pass-Through (Render Only)'} />
           </div>
         </motion.div>
       )}
@@ -162,7 +162,7 @@ export const HardwareDetailsSection: React.FC<HardwareDetailsSectionProps> = ({
             <SpecRow label="Provider / Architecture" value={`${igpu.vendor} Processor Graphics`} />
             <SpecRow label="Shared Memory" value={igpu.vram_gb ? `${igpu.vram_gb} GB Dynamic Shared RAM` : 'Shared System RAM'} />
             <SpecRow label="Driver Version" value={igpu.driver_version || '---'} />
-            <SpecRow label="Display Status" value={igpu.is_display_active ? `Active (${igpu.active_displays.join(', ') || 'Internal Display'})` : 'Inactive'} />
+            <SpecRow label="Display Status" value={igpu.is_display_active ? `Active (${igpu.active_displays.map((d) => d.replace(/^\\\\\.\\DISPLAY(\d+)$/i, 'Display $1')).join(', ') || 'Internal Display'})` : 'Inactive'} />
             <SpecRow label="Display Role" value="Primary Desktop Presentation & Media Decoding" />
           </div>
         </motion.div>
