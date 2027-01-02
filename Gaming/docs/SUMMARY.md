@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.3.2 (Latest)** | **Telemetry Accuracy, Brand MUX Matrix, Stability Lab & UI Overhaul** — Added live Windows PDH iGPU utilization matching Task Manager across System Telemetry. |
+| **v4.3.3 (Latest)** | **Universal OEM Command Centres, Store UWP Launcher & Lab Fix** — Expanded OEM command centre & fan-control detection across Acer NitroSense, MyASUS, Dell Power Manager / MyDell, Samsung Settings, LG Control Center, Huawei/Honor PC Manager, Clevo/Tongfang/XMG/Eluktronics, FanControl, MSI Afterburner, and ASUS GPU Tweak III |
+| **v4.3.2** | **Telemetry Accuracy, Brand MUX Matrix, Stability Lab & UI Overhaul** — Added live Windows PDH iGPU utilization matching Task Manager across System Telemetry. |
 | **v4.3.1** | **Controller Hub, Live Trigger Curves & Cleanup** — Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck. |
 | **v4.3.0** | **Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul** — Added Steam-style .part byte-range resume and auto-pause while gaming. |
 | **v4.2.9** | **Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish** — Added persistent .part byte-range resume and auto-pause while gaming. |

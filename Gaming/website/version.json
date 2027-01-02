@@ -1,8 +1,19 @@
 {
-  "version": "4.3.2",
+  "version": "4.3.3",
   "release_date": "2027-01-02",
   "update_check_url": "https://raw.githubusercontent.com/arnab825/Mission-Control/main/Gaming/backend/version.json",
   "changelog": [
+    {
+      "version": "4.3.3",
+      "date": "2027-01-02",
+      "title": "Universal OEM Command Centres, Store UWP Launcher & Lab Fix",
+      "highlights": [
+        "Expanded OEM command centre & fan-control detection across Acer NitroSense, MyASUS, Dell Power Manager / MyDell, Samsung Settings, LG Control Center, Huawei/Honor PC Manager, Clevo/Tongfang/XMG/Eluktronics, FanControl, MSI Afterburner, and ASUS GPU Tweak III",
+        "Added fast Microsoft Store (UWP/MSIX) AppModel registry + Start Menu shortcut discovery in hw_checker.py and instant winreg + AppxManifest.xml shell:AppsFolder launching in system_handler.py (fixing HP OMEN Gaming Hub fallback to Windows Graphics Settings)",
+        "Filtered Stability Lab Fan Speed Control to OEM and fan-control suites only so NVIDIA App is no longer shown as a Fan Curves tool, with multi-suite launch support",
+        "Updated website download redirection and support chat API routes"
+      ]
+    },
     {
       "version": "4.3.2",
       "date": "2027-01-02",
