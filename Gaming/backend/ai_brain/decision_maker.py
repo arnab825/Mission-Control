@@ -184,9 +184,9 @@ class GameBrain:
 
         # Task-specific Nemotron model assignments
         self.task_models = TaskModelsContainer(self)
-        self.task_models["strategic"] = "meta/llama-3.2-11b-vision-instruct"
-        self.task_models["tactical"] = "nvidia/nemotron-3-super-120b-a12b"
-        self.task_models["vision"] = "meta/llama-3.2-11b-vision-instruct"
+        self.task_models["strategic"] = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        self.task_models["tactical"] = "nvidia/nemotron-3.5-lightning-30b-a3b"
+        self.task_models["vision"] = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
         # Load initial models from config if available
         if self.config:

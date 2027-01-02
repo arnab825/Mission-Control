@@ -18,9 +18,9 @@ class EvaluationResult(BaseModel):
     corrected_response: Optional[str] = Field(description="If is_good is False, provide a better, corrected response.", default=None)
 
 DEFAULT_EVALUATOR_MODELS = [
-    "meta/llama-3.2-11b-vision-instruct",
-    "nvidia/nemotron-3-super-120b-a12b",
     "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "nvidia/nemotron-3.5-decision-8b",
 ]
 
 class FeedbackLoop:
@@ -29,7 +29,7 @@ class FeedbackLoop:
     Requires NVIDIA_API_KEY in the environment. If absent the loop is disabled gracefully.
     Features a multi-model cascade failover for resilient evaluation.
     """
-    def __init__(self, dpo_dataset_path: str = "data/dpo_dataset.jsonl", evaluator_model: str = "meta/llama-3.2-11b-vision-instruct"):
+    def __init__(self, dpo_dataset_path: str = "data/dpo_dataset.jsonl", evaluator_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"):
         self.dpo_dataset_path = dpo_dataset_path
         self.enabled = False  # Disabled until API key is confirmed
         os.makedirs(os.path.dirname(os.path.abspath(self.dpo_dataset_path)), exist_ok=True)

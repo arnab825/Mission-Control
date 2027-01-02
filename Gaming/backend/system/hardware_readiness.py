@@ -32,9 +32,14 @@ class GamingReadinessEngine:
                     
                     cpu_name = platform.processor()
                     gpu_name = self.hw_checker.gpu_caps.gpu_name
+                    host_name = platform.node()
                     
                     cached_specs = cached.get("specs", {})
-                    if cached_specs.get("cpu") == cpu_name and cached_specs.get("gpu") == gpu_name:
+                    if (
+                        cached_specs.get("host") == host_name
+                        and cached_specs.get("cpu") == cpu_name
+                        and cached_specs.get("gpu") == gpu_name
+                    ):
                         logger.info("Serving gaming readiness from cache (hardware unchanged)")
                         return cached.get("readiness")
             except Exception as exc:
@@ -70,6 +75,7 @@ class GamingReadinessEngine:
                 with open(self.cache_file, "w", encoding="utf-8") as f:
                     json.dump({
                         "specs": {
+                            "host": platform.node(),
                             "cpu": platform.processor(),
                             "gpu": self.hw_checker.gpu_caps.gpu_name
                         },

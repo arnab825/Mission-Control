@@ -99,7 +99,7 @@ class SemanticMapper:
             """
             
             response = client.chat.completions.create(
-                model="meta/llama-3.2-11b-vision-instruct",
+                model="nvidia/nemotron-3.5-lightning-30b-a3b",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.1,
                 max_tokens=500
