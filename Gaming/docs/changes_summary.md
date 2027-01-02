@@ -10,7 +10,35 @@ excerpt: "Curated breakdown of major version releases, architectural milestones,
 
 Comprehensive breakdown of major milestone releases, architectural upgrades, and core engine enhancements in **Mission Control**.
 
-## 🌟 Version v4.3.1 (Latest) — Controller Hub, Live Trigger Curves & Cleanup
+## 🌟 Version v4.3.2 (Latest) — Telemetry Accuracy, Brand MUX Matrix, Stability Lab & UI Overhaul
+
+### 🛠️ Key Highlights
+1. **Added live Windows PDH iGPU utilization matching Task Manager across System Telemetry**
+2. **Added brand and desktop/laptop/APU MUX capability matrix synced across System and Settings**
+3. **Upgraded Cooling Analytics to real 30s auto-scaled chart with Min/Avg/Max and 1-click OEM fan curve launcher**
+4. **Removed all simulated fan, power, temp, and random jitter values from Stability Lab**
+5. **Added live Trigger Response Curve graph, presets, custom profile dropdowns, and hidapi backend support**
+6. **Added dynamic page icons to top bar, real Google/Discord logos, and Account Gateway duplicate-provider hiding with delete confirmation**
+7. **Fixed RTX 5050 power clamping, stale 60Hz refresh rate cache, DDR5 RAM --- specs, Maximum update depth loop, and Windows Graphics deep link**
+8. **Fixed DLSS 5 card wrapping, colliding slider labels, Updates page icons, and all broken /logo.png paths for production builds**
+9. **Updated website public roadmap and controller documentation**
+
+### 📊 Architecture & Data Flow
+```mermaid
+graph TD
+    A["Mobile Client / DevTools (320px+)"] --> B[Responsive CSS & Layout Container]
+    B --> C[DocsClient Component & Cards]
+    C --> D[MobileDocsSidebar Drawer & Header Bar]
+    D --> E[Real-Time Mongo Telemetry & Render]
+```
+
+### 📦 Distribution Artifacts
+- **Linux**: `.deb` (Debian/Ubuntu), `.AppImage` (Universal), `.rpm` (Fedora/RHEL), `.tar.gz` (Portable)
+- **Windows**: `.exe` (Setup Installer), `.msi` (Enterprise), `.zip` (Portable)
+
+---
+
+## 📦 Version v4.3.1 — Controller Hub, Live Trigger Curves & Cleanup
 
 ### 🛠️ Key Highlights
 1. **Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck**

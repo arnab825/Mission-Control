@@ -90,7 +90,8 @@ graph TD
 
 | Version | Key Feature / Change Description |
 | :--- | :--- |
-| **v4.3.1 (Latest)** | **Controller Hub, Live Trigger Curves & Cleanup** — Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck. |
+| **v4.3.2 (Latest)** | **Telemetry Accuracy, Brand MUX Matrix, Stability Lab & UI Overhaul** — Added live Windows PDH iGPU utilization matching Task Manager across System Telemetry. |
+| **v4.3.1** | **Controller Hub, Live Trigger Curves & Cleanup** — Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck. |
 | **v4.3.0** | **Gamer-First Update: Resumable Downloads, Zero-Idle Power & UI Overhaul** — Added Steam-style .part byte-range resume and auto-pause while gaming. |
 | **v4.2.9** | **Steam-Style Resumable Updates, Zero-Idle-Capture Power Fix & UI Polish** — Added persistent .part byte-range resume and auto-pause while gaming. |
 | **v4.2.8** | **Settings UI & GPU Pipeline Overhaul** — Master-Detail Global GPU Preset with NVIDIA/AMD/Intel detection. |
@@ -252,5 +253,5 @@ graph TD
 
 ---
 
-*Last Updated: 01/01/2027*
+*Last Updated: 02/01/2027*
 

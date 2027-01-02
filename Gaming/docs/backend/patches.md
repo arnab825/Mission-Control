@@ -2,6 +2,18 @@
 
 This document contains a detailed history of all patches and updates for the AI Gaming Assistant.
 
+### Patch: 2027-01-02 — v4.3.2: Telemetry Accuracy, Brand MUX Matrix, Stability Lab & UI Overhaul
+
+- Added live Windows PDH iGPU utilization matching Task Manager across System Telemetry
+- Added brand and desktop/laptop/APU MUX capability matrix synced across System and Settings
+- Upgraded Cooling Analytics to real 30s auto-scaled chart with Min/Avg/Max and 1-click OEM fan curve launcher
+- Removed all simulated fan, power, temp, and random jitter values from Stability Lab
+- Added live Trigger Response Curve graph, presets, custom profile dropdowns, and hidapi backend support
+- Added dynamic page icons to top bar, real Google/Discord logos, and Account Gateway duplicate-provider hiding with delete confirmation
+- Fixed RTX 5050 power clamping, stale 60Hz refresh rate cache, DDR5 RAM --- specs, Maximum update depth loop, and Windows Graphics deep link
+- Fixed DLSS 5 card wrapping, colliding slider labels, Updates page icons, and all broken /logo.png paths for production builds
+- Updated website public roadmap and controller documentation
+
 ### Patch: 2027-01-01 — v4.3.1: Controller Hub, Live Trigger Curves & Cleanup
 
 - Added console-aware detection and dynamic glyphs for Xbox, PlayStation, Nintendo and Steam Deck
