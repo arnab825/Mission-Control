@@ -543,7 +543,7 @@ Download the latest binaries on our **[Downloads](/#download)** page:
 **🪟 Windows Packages**:
 - **⚙️ .EXE Installer**: Auto-updating setup (\`MissionControl-Setup.exe\`).
 - **📦 .MSI Package**: Enterprise domain/silent install (\`MissionControl-Setup.msi\`).
-- **📁 .ZIP Portable**: Standalone zero-installation package (\`MissionControl-Portable.zip\`).
+- **📁 .ZIP Portable**: Standalone zero-installation package (\`MissionControl-Setup.zip\`).
 
 **🐧 Linux Packages**:
 - **🚀 .AppImage**: Universal standalone binary for Ubuntu, Debian, Fedora, Arch.

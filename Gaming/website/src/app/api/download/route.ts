@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DownloadTypeSchema } from "@/lib/api-validation";
+import {
+  LINUX_APPIMAGE_URL,
+  LINUX_DEB_URL,
+  LINUX_RPM_URL,
+  LINUX_TAR_URL,
+  LINUX_ZIP_URL,
+  WINDOWS_INSTALLER_URL,
+  WINDOWS_MSI_URL,
+  WINDOWS_ZIP_URL,
+} from "@/lib/download";
 
 export const dynamic = "force-dynamic";
 
@@ -8,17 +18,21 @@ const GITHUB_LATEST_RELEASE_URL = `https://github.com/${GITHUB_REPO}/releases/la
 const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases`;
 
 const DIRECT_DOWNLOAD_FALLBACKS: Record<string, string> = {
-  exe: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Setup.exe`,
-  msi: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Setup.msi`,
-  zip: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Portable.zip`,
-  appimage: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Linux.AppImage`,
-  deb: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Linux.deb`,
-  rpm: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Linux.rpm`,
-  "tar.gz": `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Linux.tar.gz`,
-  tar: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Linux.tar.gz`,
-  linux: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Linux.AppImage`,
-  windows: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Setup.exe`,
-  win: `https://github.com/${GITHUB_REPO}/releases/latest/download/MissionControl-Setup.exe`,
+  exe: WINDOWS_INSTALLER_URL,
+  msi: WINDOWS_MSI_URL,
+  zip: WINDOWS_ZIP_URL,
+  "win-zip": WINDOWS_ZIP_URL,
+  appimage: LINUX_APPIMAGE_URL,
+  deb: LINUX_DEB_URL,
+  rpm: LINUX_RPM_URL,
+  "tar.gz": LINUX_TAR_URL,
+  tar: LINUX_TAR_URL,
+  tgz: LINUX_TAR_URL,
+  "linux-zip": LINUX_ZIP_URL,
+  linux_zip: LINUX_ZIP_URL,
+  linux: LINUX_APPIMAGE_URL,
+  windows: WINDOWS_INSTALLER_URL,
+  win: WINDOWS_INSTALLER_URL,
 };
 
 export async function GET(request: NextRequest) {
