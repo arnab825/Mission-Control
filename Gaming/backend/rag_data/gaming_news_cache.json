@@ -1,6 +1,126 @@
 {
-  "timestamp": 1798863207.3339825,
+  "timestamp": 1798891748.1360826,
   "items": [
+    {
+      "id": "https://www.eurogamer.net/playstation-plus-january-2027-ghost-of-yotei-legends-kena-party-animals",
+      "title": "PlayStation Plus January 2027 games include Ghost of Y\u014dtei Legends and Kena: Bridge of Spirits",
+      "link": "https://www.eurogamer.net/playstation-plus-january-2027-ghost-of-yotei-legends-kena-party-animals",
+      "description": "PlayStation has revealed its first PlayStation Plus Monthly Games of 2027, including Kena: Bridge of Spirits and Ghost of Y\u014dtei Legends. Read more",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 12:03:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/Ghost-of-Yotei-Legends-trailer-screenshot-showing-an-enemy-with-snakes-coming-from-their-face.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.tomshardware.com/laptops/intel-patents-new-way-to-reduce-coil-whine-in-laptops-and-it-works-like-anc-in-headphones-adds-up-to-30-minutes-of-battery-life-and-cuts-noise-by-4db",
+      "title": "Intel patents new way to reduce coil whine in laptops, and it works like ANC in headphones \u2014 adds up to 30 minutes of battery life and cuts noise by 4dB",
+      "link": "https://www.tomshardware.com/laptops/intel-patents-new-way-to-reduce-coil-whine-in-laptops-and-it-works-like-anc-in-headphones-adds-up-to-30-minutes-of-battery-life-and-cuts-noise-by-4db",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Sat, 02 Jan 2027 12:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/56E9UfCimKDwNc2BjqCSyT-1920-80.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/video/monoco-expedition-33-rich-keeble-favorite-lines/",
+      "title": "These are Rich Keeble's favorite Monoco voice lines",
+      "link": "https://www.polygon.com/video/monoco-expedition-33-rich-keeble-favorite-lines/",
+      "description": "Okay, bye.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 11:57:21 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/monoco-va-s-top-voice-lines-25492b2ef9a259f0f3f0bd96991bcfea.png"
+    },
+    {
+      "id": "https://www.tomshardware.com/tech-industry/artificial-intelligence/pewdiepie-releases-uncensored-ai-model-he-trained-at-home-free-to-run-on-your-own-pc-youtuber-says-openai-banned-him-at-least-a-dozen-more-times",
+      "title": "PewDiePie releases \u2018uncensored\u2019 AI model he trained at home, free to run on your own PC \u2014 YouTuber says OpenAI banned him at least a dozen more times",
+      "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/pewdiepie-releases-uncensored-ai-model-he-trained-at-home-free-to-run-on-your-own-pc-youtuber-says-openai-banned-him-at-least-a-dozen-more-times",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Sat, 02 Jan 2027 11:30:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/YNhTgEAw2goVDjJyKTy62f-1920-80.png"
+    },
+    {
+      "id": "https://www.polygon.com/mortal-kombat-2-streaming-hbo-max-prime-video/",
+      "title": "Karl Urban\u2019s R-Rated 116-Minute Action Fantasy Officially Lands on Prime Video",
+      "link": "https://www.polygon.com/mortal-kombat-2-streaming-hbo-max-prime-video/",
+      "description": "Mortal Kombat II stars Karl Urban as Johnny Cage, recapturing the campy fun of \u201990s video game adaptations. It's now streaming on Prime Video.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 11:00:20 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mcdmoko_wb046-eebebe032f2801ce7def304c11ce5a8a.jpg"
+    },
+    {
+      "id": "https://www.tomshardware.com/software/linux/linux-kernel-dev-revives-his-47-year-old-sun-3-workstation-by-cleaning-up-bit-rot-in-motorola-68000-cpu-code-claude-helps-fix-linux-code-for-sun-3-macintosh-and-palm-pilot-with-smp-support",
+      "title": "Linux kernel dev revives his 47-year-old Sun-3 workstation by cleaning up bit-rot in Motorola 68000 CPU code \u2014 Claude helps fix Linux code for Sun-3, Macintosh, and Palm Pilot with SMP support",
+      "link": "https://www.tomshardware.com/software/linux/linux-kernel-dev-revives-his-47-year-old-sun-3-workstation-by-cleaning-up-bit-rot-in-motorola-68000-cpu-code-claude-helps-fix-linux-code-for-sun-3-macintosh-and-palm-pilot-with-smp-support",
+      "description": "",
+      "source": "Tom's Hardware",
+      "category": "Hardware",
+      "pubDate": "Sat, 02 Jan 2027 11:00:00 +0000",
+      "imageUrl": "https://cdn.mos.cms.futurecdn.net/6MNjHwTSFKgPu8ioWyGF2Y-1920-80.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/gothic-horror-movies-binge-winter/",
+      "title": "5 Best Gothic Horror Movies To Binge This Winter",
+      "link": "https://www.polygon.com/gothic-horror-movies-binge-winter/",
+      "description": "Stories about grief, obsession, madness, and devotion.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 10:52:20 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/04/vampire-hunter-d-mier-link.jpg"
+    },
+    {
+      "id": "https://www.eurogamer.net/developers-tell-us-their-favourite-games-2026",
+      "title": "\"Smashing the forces of AI slop\" - developers tell us their favourite video games of 2026",
+      "link": "https://www.eurogamer.net/developers-tell-us-their-favourite-games-2026",
+      "description": "It's been another stellar year for video game releases, as Eurogamer's Top 50 Games of 2026 and our readers' top 50 picks can attest. But what's caught the eye of the people behind the games? Once again, as part of ou...",
+      "source": "Eurogamer",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 10:05:20 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/best-of-2026-header-dev-picks.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.polygon.com/peanuts-comics-lucy-new-years/",
+      "title": "68 Years Ago, 'Peanuts' Delivered Its Most Ruthless Take on New Year\u2019s Resolutions",
+      "link": "https://www.polygon.com/peanuts-comics-lucy-new-years/",
+      "description": "From Dec. 29, 1958 until Jan. 3, 1959, Charles Schulz\u2019s PEanuts comic featured a hilarious series starring Lucy handing each of her friends a list of",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 09:00:20 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/lucy-van-pelt-peanuts.jpg"
+    },
+    {
+      "id": "https://www.rockpapershotgun.com/what-are-we-all-playing-this-weekend-415",
+      "title": "What are we all playing this weekend?",
+      "link": "https://www.rockpapershotgun.com/what-are-we-all-playing-this-weekend-415",
+      "description": "Well, well, well, who is this fresh-faced fellow beaming out from my calendar. 2027, how the devil are you? I hope you're going to treat us well. Your sibling, 2026, I think it's fair to say, had some good days and so...",
+      "source": "Rock Paper Shotgun",
+      "category": "PC Gaming",
+      "pubDate": "Sat, 02 Jan 2027 08:00:00 +0000",
+      "imageUrl": "https://assetsio.gnwcdn.com/weekend-new-year.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
+    },
+    {
+      "id": "https://www.polygon.com/aliens-james-cameron-peacock-streaming/",
+      "title": "James Cameron\u2019s R-Rated 137-Minute Sci-Fi Action Masterpiece Officially Lands on Peacock",
+      "link": "https://www.polygon.com/aliens-james-cameron-peacock-streaming/",
+      "description": "James Cameron\u2019s 1986 film Aliens is now on Peacock. Watch it and relive the epic final battle with the alien queen.",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 04:47:56 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/bishop-the-android-from-aliens.jpg"
+    },
+    {
+      "id": "https://www.polygon.com/blade-runner-2049-streaming-netflix-january-2027/",
+      "title": "Ryan Gosling\u2019s R-Rated 164-Minute Sci-Fi Flop Officially Lands on Netflix",
+      "link": "https://www.polygon.com/blade-runner-2049-streaming-netflix-january-2027/",
+      "description": "Ryan Gosling and Harrison Ford\u2019s Blade Runner 2049 struggled in theaters but found a second life on streaming. Now, Denis Villeneuve\u2019s sci-fi epic is",
+      "source": "Polygon",
+      "category": "Gaming",
+      "pubDate": "Sat, 02 Jan 2027 04:28:31 GMT",
+      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/blade-runner-2049-ryan-gosling.png"
+    },
     {
       "id": "https://www.polygon.com/classic-nintendo-games-no-remakes/",
       "title": "5 Classic Nintendo Games That Are So Good They Never Need a Remake",
@@ -42,46 +162,6 @@
       "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/ar4sz-1.jpg"
     },
     {
-      "id": "https://www.polygon.com/wolfenstein-3-doom-new-xbox-games/",
-      "title": "New Doom Team Game and Wolfenstein 3 Are Officially Coming From Xbox",
-      "link": "https://www.polygon.com/wolfenstein-3-doom-new-xbox-games/",
-      "description": "id Software and MachineGames are working on new games for Xbox, including a proper Wolfenstein 3.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 02:30:20 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/25487321/doom_dark_ages.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/pokemon-go-treecko-community-day-classic-sceptile-moveset/",
-      "title": "Pok\u00e9mon Go Treecko Community Day Classic guide",
-      "link": "https://www.polygon.com/pokemon-go-treecko-community-day-classic-sceptile-moveset/",
-      "description": "Here's everything you need to know about Pok\u00e9mon Go's Treecko Community Day Classic event, including Sceptile's best moveset and the event bonuses.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 02:01:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/jlee_261221_1001_pogo_treeckocd.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-jan-1-7/",
-      "title": "Every Free Game on Steam Right Now (Jan. 1-7)",
-      "link": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-jan-1-7/",
-      "description": "Check out the free games you can try out this week across all digital platforms.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Fri, 01 Jan 2027 22:00:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/01/payday-3-keyart.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-january-1-3/",
-      "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (January 1 \u2013 3)",
-      "link": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-january-1-3/",
-      "description": "In this week's streaming movie column, there's one of the biggest blockbusters of the year, an underwatched action-thriller, and a polarizing drama.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Fri, 01 Jan 2027 22:00:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/mcdspma_sp146.jpg"
-    },
-    {
       "id": "https://www.tomshardware.com/monitors/gaming-monitors/samsungs-massive-49-inch-odyssey-oled-g9-drops-to-an-all-time-low-of-usd745-at-amazon-save-usd554-on-this-qd-oled-ultrawide",
       "title": "Samsung's massive 49-inch Odyssey OLED G9 drops to an all-time low of $745 at Amazon",
       "link": "https://www.tomshardware.com/monitors/gaming-monitors/samsungs-massive-49-inch-odyssey-oled-g9-drops-to-an-all-time-low-of-usd745-at-amazon-save-usd554-on-this-qd-oled-ultrawide",
@@ -92,16 +172,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/F8gayzzghBibksvkgULepY-1920-80.png"
     },
     {
-      "id": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-january-1-3/",
-      "title": "8 New TV Shows to Watch This Weekend on Netflix, Paramount, and Peacock (January 1 \u2013 3)",
-      "link": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-january-1-3/",
-      "description": "In this week's TV column, there's an intriguing doppelganger thriller, the return of a beloved police procedural, and more.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Fri, 01 Jan 2027 21:00:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/thetwin_001-d0db53cfe3758154f1d086a36ec059d6.png"
-    },
-    {
       "id": "https://www.tomshardware.com/pc-components/gpus/amds-next-gen-rdna-5-gpus-could-pack-3x-the-compute-units-of-the-flagship-rx-9070-xt-latest-adrenalin-driver-reportedly-leaves-room-for-up-to-192",
       "title": "AMD\u2019s next-gen RDNA 5 GPUs could pack 3X the compute units of the flagship RX 9070 XT \u2014 latest Adrenalin driver reportedly leaves room for up to 192",
       "link": "https://www.tomshardware.com/pc-components/gpus/amds-next-gen-rdna-5-gpus-could-pack-3x-the-compute-units-of-the-flagship-rx-9070-xt-latest-adrenalin-driver-reportedly-leaves-room-for-up-to-192",
@@ -110,16 +180,6 @@
       "category": "Hardware",
       "pubDate": "Fri, 01 Jan 2027 19:10:18 +0000",
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/qRpN28d55xmqtKEL8PXaES-1920-80.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/3-sci-fi-masterpieces-netflix-watch-january-2027/",
-      "title": "3 Underrated Sci-Fi Movies on Netflix That Are 10/10 Masterpieces",
-      "link": "https://www.polygon.com/3-sci-fi-masterpieces-netflix-watch-january-2027/",
-      "description": "A time-traveling hitman, a city-leveling monster, and a hungry UFO: stream these three sci-fi masterpieces on Netflix in January 2027.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Fri, 01 Jan 2027 19:00:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/23055440/image_w1280__1_.jpg"
     },
     {
       "id": "https://www.tomshardware.com/pc-components/amds-ryzen-7-7800x3d-drops-to-usd329-at-amazon-hitting-the-lowest-price-since-november-get-usd120-off-one-of-the-best-gaming-cpus-on-am5",
@@ -202,16 +262,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/aCn6GEeP9i6YWCxnXTRRcG-1920-80.jpg"
     },
     {
-      "id": "https://www.tomshardware.com/desktops/pc-building/modder-builds-real-life-kfc-console-gaming-pc-inside-a-7-5l-air-fryer-rtx-5050-blower-mod-keeps-fried-chicken-at-44-6c-during-30-minutes-of-cyberpunk-2077",
-      "title": "Modder builds real-life KFC Console by jamming gaming PC and fried chicken inside a 7.5L air fryer",
-      "link": "https://www.tomshardware.com/desktops/pc-building/modder-builds-real-life-kfc-console-gaming-pc-inside-a-7-5l-air-fryer-rtx-5050-blower-mod-keeps-fried-chicken-at-44-6c-during-30-minutes-of-cyberpunk-2077",
-      "description": "",
-      "source": "Tom's Hardware",
-      "category": "Hardware",
-      "pubDate": "Fri, 01 Jan 2027 15:24:15 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/EF2yPMnNhPeRZwq8f93mk8-1920-80.jpg"
-    },
-    {
       "id": "https://www.pcgamer.com/games/new-cozy-games-january-2027/",
       "title": "The cozy game launches in January are bringing all the flavors of simulation from godly prophecies to animal villages",
       "link": "https://www.pcgamer.com/games/new-cozy-games-january-2027/",
@@ -220,26 +270,6 @@
       "category": "PC Gaming",
       "pubDate": "Fri, 01 Jan 2027 15:00:00 +0000",
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/D9EWzuXeFckn2c45DkaLpW-1920-80.jpg"
-    },
-    {
-      "id": "https://www.tomshardware.com/tech-industry/artificial-intelligence/googles-tpus-emerge-as-nvidias-chief-rival-in-the-ai-race-with-over-25-percent-of-compute-in-mid-2026-report-claims-the-green-team-slid-slightly-but-still-provided-over-62-percent-of-ai-compute",
-      "title": "Google's TPUs emerge as Nvidia's chief rival in the AI race with over 25% of compute in mid-2026, report claims",
-      "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/googles-tpus-emerge-as-nvidias-chief-rival-in-the-ai-race-with-over-25-percent-of-compute-in-mid-2026-report-claims-the-green-team-slid-slightly-but-still-provided-over-62-percent-of-ai-compute",
-      "description": "",
-      "source": "Tom's Hardware",
-      "category": "Hardware",
-      "pubDate": "Fri, 01 Jan 2027 15:00:00 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/9yjpJGx28XVepArU3M5vBD-1920-80.jpg"
-    },
-    {
-      "id": "https://www.tomshardware.com/pc-components/gpu-drivers/open-source-driver-supports-using-nvidia-and-amd-gpus-with-apple-m4-windfall-metal-driver-demoed-pairing-macbook-air-m4-with-rtx-pro-6000-egpu-rivaling-m5-ultra-mac-studio-performance-in-some-workloads",
-      "title": "Open-source driver supports using Nvidia and AMD GPUs with Apple M4",
-      "link": "https://www.tomshardware.com/pc-components/gpu-drivers/open-source-driver-supports-using-nvidia-and-amd-gpus-with-apple-m4-windfall-metal-driver-demoed-pairing-macbook-air-m4-with-rtx-pro-6000-egpu-rivaling-m5-ultra-mac-studio-performance-in-some-workloads",
-      "description": "",
-      "source": "Tom's Hardware",
-      "category": "Hardware",
-      "pubDate": "Fri, 01 Jan 2027 14:40:00 +0000",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/78nQRPN38CpGwXFEezfsrB-1920-80.jpg"
     },
     {
       "id": "https://www.pcgamer.com/games/mmo/everquest-legends-and-wow-forever-won-over-this-mmo-hater-by-recalling-the-best-parts-of-muds/",
@@ -532,16 +562,6 @@
       "imageUrl": "https://kotaku.com/app/uploads/2026/12/Dead-games-2026-YEAR-final-1280x720.jpg"
     },
     {
-      "id": "https://www.eurogamer.net/warhammer-40000-dark-heresy-delayed-february-2027",
-      "title": "Warhammer 40,000: Dark Heresy delayed by four weeks as Owlcat takes more time to polish",
-      "link": "https://www.eurogamer.net/warhammer-40000-dark-heresy-delayed-february-2027",
-      "description": "Owlcat Games has delayed Warhammer 40,000: Dark Heresy by four weeks. Read more",
-      "source": "Eurogamer",
-      "category": "Gaming",
-      "pubDate": "Wed, 30 Dec 2026 17:12:50 +0000",
-      "imageUrl": "https://assetsio.gnwcdn.com/warhammer-40k-dark-heresy_rowA3Iz.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
-    },
-    {
       "id": "https://www.rockpapershotgun.com/marks-most-anticipated-pc-games-for-2027",
       "title": "Mark's most anticipated PC games for 2027",
       "link": "https://www.rockpapershotgun.com/marks-most-anticipated-pc-games-for-2027",
@@ -550,16 +570,6 @@
       "category": "PC Gaming",
       "pubDate": "Wed, 30 Dec 2026 17:00:00 +0000",
       "imageUrl": "https://assetsio.gnwcdn.com/most-aniticipated-mark.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
-    },
-    {
-      "id": "https://www.eurogamer.net/playstation-privacy-policy-ai-training-personal-data",
-      "title": "PlayStation's new privacy policy lets Sony use your data to train AI, and there's no dedicated opt-out",
-      "link": "https://www.eurogamer.net/playstation-privacy-policy-ai-training-personal-data",
-      "description": "If you have a PlayStation account, Sony can now use your personal information to help develop and train AI, and there's no dedicated way to opt out. Read more",
-      "source": "Eurogamer",
-      "category": "Gaming",
-      "pubDate": "Wed, 30 Dec 2026 16:14:20 +0000",
-      "imageUrl": "https://assetsio.gnwcdn.com/PS5_on-blue-background.png?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
     },
     {
       "id": "https://www.rockpapershotgun.com/the-rps-selection-box-jeremys-bonus-games-of-the-year-2026",
@@ -610,16 +620,6 @@
       "category": "PC Gaming",
       "pubDate": "Tue, 29 Dec 2026 16:00:00 +0000",
       "imageUrl": "https://assetsio.gnwcdn.com/Selection-box-james.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
-    },
-    {
-      "id": "https://www.rockpapershotgun.com/the-fifth-rps-christmas-cracker-2026",
-      "title": "The fifth RPS Christmas Cracker 2026",
-      "link": "https://www.rockpapershotgun.com/the-fifth-rps-christmas-cracker-2026",
-      "description": "In this strange twilight. 'twixt Yuletide and the next star voyage, the RPS treehouse hurriedly conspires. Quills scratch and parchments spill as its panicked denizens roll up their explosive-laced gambits: Christmas ...",
-      "source": "Rock Paper Shotgun",
-      "category": "PC Gaming",
-      "pubDate": "Tue, 29 Dec 2026 10:00:00 +0000",
-      "imageUrl": "https://assetsio.gnwcdn.com/2026-Advent-Calendar-header.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
     },
     {
       "id": "https://www.gamespot.com/articles/the-legend-of-zelda-movie-direct-trailer-and-all-the-big-reveals/",

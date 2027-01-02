@@ -1331,7 +1331,7 @@ def handle_open_oem_software(payload: dict, pipeline, bridge, config) -> None:
             ]
             search_terms = {
                 "alienware_awcc": ["alienware", "awcc"],
-                "hp_omen": ["omen", "gaming hub"],
+                "hp_omen": ["omen gaming hub", "omen command center"],
                 "asus_armoury_crate": ["armoury crate"],
                 "asus_ghelper": ["ghelper", "g-helper"],
                 "asus_myasus": ["myasus"],
@@ -1365,6 +1365,57 @@ def handle_open_oem_software(payload: dict, pipeline, bridge, config) -> None:
                                     return
         except Exception as scan_err:
             logger.warning(f"Error scanning Start Menu for OEM suite: {scan_err}")
+
+        # 4b. Microsoft Store (UWP / MSIX) instant lookup via winreg + AppxManifest.xml
+        try:
+            uwp_prefixes = {
+                "hp_omen": ["AD2F1837.OMENCommandCenter"],
+                "asus_armoury_crate": ["B9ECED6F.ArmouryCrate", "B9ECED6F.ArmouryCrateSE"],
+                "asus_myasus": ["B9ECED6F.ASUSPCAssistant"],
+                "lenovo_vantage": ["E046963F.LenovoCompanion", "E046963F.LenovoSettings", "LenovoCorporation.LenovoVantage"],
+                "alienware_awcc": ["DellInc.AlienwareCommandCenter"],
+                "dell_power_manager": ["DellInc.DellPowerManager", "DellInc.MyDell", "DellInc.DellOptimizer"],
+                "msi_center": ["9426MICRO-STARINTERNATION.MSICenter", "9426MICRO-STARINTERNATION.DragonCenter", "9426MICRO-STARINTERNATION.MSICenterM"],
+                "acer_predator_sense": ["AcerIncorporated.PredatorSense"],
+                "acer_nitrosense": ["AcerIncorporated.NitroSense"],
+                "samsung_settings": ["SAMSUNGELECTRONICSCoLtd.SamsungSettings"],
+                "lg_control_center": ["LGElectronics.LGControlCenter", "LGElectronics.LGSmartAssistant"],
+                "clevo_control_center": ["ControlCenter"],
+            }.get(suite_id, [])
+
+            if uwp_prefixes:
+                import winreg
+                import xml.etree.ElementTree as ET
+
+                pkg_reg = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, pkg_reg) as pk:
+                    n_pkgs, _, _ = winreg.QueryInfoKey(pk)
+                    pkg_names = [winreg.EnumKey(pk, idx) for idx in range(n_pkgs)]
+
+                    for prefix in uwp_prefixes:
+                        prefix_l = prefix.lower()
+                        matched_pkg = next((p for p in pkg_names if p.lower().startswith(prefix_l)), None)
+                        if not matched_pkg:
+                            continue
+                        with winreg.OpenKey(pk, matched_pkg) as sk:
+                            pkg_root, _ = winreg.QueryValueEx(sk, "PackageRootFolder")
+                        manifest_path = os.path.join(pkg_root, "AppxManifest.xml")
+                        if os.path.isfile(manifest_path):
+                            tree = ET.parse(manifest_path)
+                            app_ids = [
+                                el.attrib.get("Id")
+                                for el in tree.getroot().iter()
+                                if el.tag.endswith("Application") and el.attrib.get("Id")
+                            ]
+                            if app_ids:
+                                parts = matched_pkg.split("_")
+                                family_name = f"{parts[0]}_{parts[-1]}"
+                                full_app_id = f"{family_name}!{app_ids[0]}"
+                                subprocess.Popen(["explorer.exe", f"shell:AppsFolder\\{full_app_id}"], shell=False)
+                                logger.info(f"Launched OEM UWP app via shell:AppsFolder '{full_app_id}'.")
+                                return
+        except Exception as uwp_err:
+            logger.warning(f"Error launching OEM UWP app: {uwp_err}")
 
         # 5. Final universal graceful fallback: open Windows Display & Graphics settings
         logger.info("No native OEM companion found on disk; opening Windows Graphics Settings.")

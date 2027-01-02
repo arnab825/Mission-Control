@@ -652,7 +652,7 @@ class HardwareChecker:
                 "protocol": "omencommandcenter:",
                 "protocols": ["omencommandcenter", "omenapplication", "omen"],
                 "reg_keys": [r"Software\HP\OMEN Gaming Hub"],
-                "uwp_prefixes": ["AD2F1837.OMENCommandCenter", "AD2F1837.HPJumpStarts", "AD2F1837.myHP"],
+                "uwp_prefixes": ["AD2F1837.OMENCommandCenter"],
                 "shortcut_terms": ["omen gaming hub", "omen command center"],
                 "modes": {
                     "discrete": "OMEN Discrete Mode",
