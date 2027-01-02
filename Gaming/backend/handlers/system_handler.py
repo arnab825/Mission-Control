@@ -1182,13 +1182,57 @@ def handle_open_oem_software(payload: dict, pipeline, bridge, config) -> None:
             ],
             "acer_predator_sense": [
                 r"C:\Program Files\Acer\PredatorSense Service\PredatorSense.exe",
-                r"C:\Program Files\Acer\NitroSense Service\NitroSense.exe",
+                r"C:\Program Files (x86)\Acer\PredatorSense\PredatorSense.exe",
                 os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Acer\PredatorSense.lnk"),
+            ],
+            "acer_nitrosense": [
+                r"C:\Program Files\Acer\NitroSense Service\NitroSense.exe",
+                r"C:\Program Files (x86)\Acer\NitroSense\NitroSense.exe",
                 os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Acer\NitroSense.lnk"),
+            ],
+            "asus_myasus": [
+                os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\MyASUS.lnk"),
+            ],
+            "dell_power_manager": [
+                r"C:\Program Files\Dell\PowerManager\DPM.exe",
+                r"C:\Program Files\Dell\DellPowerManager\DellPowerManager.exe",
+                os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Dell\Dell Power Manager.lnk"),
+                os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\MyDell.lnk"),
             ],
             "gigabyte_gcc": [
                 r"C:\Program Files\GIGABYTE\ControlCenter\ControlCenter.exe",
                 os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\GIGABYTE\GIGABYTE Control Center.lnk"),
+            ],
+            "samsung_settings": [
+                os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Samsung Settings.lnk"),
+            ],
+            "lg_control_center": [
+                r"C:\Program Files\LG Electronics\LG Control Center\LGControlCenter.exe",
+                os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\LG Control Center.lnk"),
+            ],
+            "huawei_pc_manager": [
+                r"C:\Program Files\Huawei\PCManager\PCManager.exe",
+                r"C:\Program Files\Honor\PCManager\PCManager.exe",
+                os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\HUAWEI PC Manager.lnk"),
+            ],
+            "clevo_control_center": [
+                r"C:\Program Files\OEM\ControlCenter\ControlCenter.exe",
+                r"C:\Program Files (x86)\ControlCenter\ControlCenter.exe",
+                r"C:\Program Files\Eluktronics\Control Center\ControlCenter.exe",
+            ],
+            "fan_control": [
+                r"C:\Program Files\FanControl\FanControl.exe",
+                r"C:\Program Files (x86)\FanControl\FanControl.exe",
+                os.path.expandvars(r"%LOCALAPPDATA%\Programs\FanControl\FanControl.exe"),
+                os.path.expandvars(r"%ProgramData%\chocolatey\lib\fancontrol\tools\FanControl.exe"),
+            ],
+            "msi_afterburner": [
+                r"C:\Program Files (x86)\MSI Afterburner\MSIAfterburner.exe",
+                r"C:\Program Files\MSI Afterburner\MSIAfterburner.exe",
+            ],
+            "asus_gpu_tweak": [
+                r"C:\Program Files (x86)\ASUS\GPU TweakIII\GPU TweakIII.exe",
+                r"C:\Program Files\ASUS\GPU TweakIII\GPU TweakIII.exe",
             ],
         }
 
@@ -1224,8 +1268,15 @@ def handle_open_oem_software(payload: dict, pipeline, bridge, config) -> None:
             "alienware_awcc": "awcc:",
             "msi_center": "msi-center:",
             "acer_predator_sense": "predatorsense:",
+            "acer_nitrosense": "nitrosense:",
+            "asus_myasus": "myasus:",
+            "dell_power_manager": "mydell:",
             "razer_synapse": "razer:",
             "gigabyte_gcc": "gcc:",
+            "samsung_settings": "samsungsettings:",
+            "lg_control_center": "lgcontrolcenter:",
+            "huawei_pc_manager": "huaweipcmanager:",
+            "clevo_control_center": "controlcenter:",
             "nvidia_app": "nvidiaapp:",
             "amd_adrenalin": "amd:",
             "intel_gcc": "igcc:"
@@ -1283,8 +1334,22 @@ def handle_open_oem_software(payload: dict, pipeline, bridge, config) -> None:
                 "hp_omen": ["omen", "gaming hub"],
                 "asus_armoury_crate": ["armoury crate"],
                 "asus_ghelper": ["ghelper", "g-helper"],
-                "lenovo_vantage": ["vantage", "legion zone"],
+                "asus_myasus": ["myasus"],
+                "lenovo_vantage": ["vantage", "legion zone", "legion space"],
+                "lenovo_legion_toolkit": ["legion toolkit"],
                 "msi_center": ["msi center", "dragon center"],
+                "acer_predator_sense": ["predatorsense", "predator sense"],
+                "acer_nitrosense": ["nitrosense", "nitro sense"],
+                "dell_power_manager": ["dell power manager", "mydell", "dell optimizer"],
+                "razer_synapse": ["razer synapse"],
+                "gigabyte_gcc": ["gigabyte control center", "aorus control center"],
+                "samsung_settings": ["samsung settings"],
+                "lg_control_center": ["lg control center", "lg smart assistant"],
+                "huawei_pc_manager": ["huawei pc manager", "honor pc manager"],
+                "clevo_control_center": ["control center"],
+                "fan_control": ["fancontrol", "fan control"],
+                "msi_afterburner": ["msi afterburner"],
+                "asus_gpu_tweak": ["gpu tweak"],
             }.get(suite_id, [suite_id.replace("_", " ")] if suite_id else [])
 
             if search_terms:

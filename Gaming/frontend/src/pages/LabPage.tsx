@@ -833,26 +833,48 @@ const LabPage: React.FC<{
                 />
               </div>
             ) : (() => {
-              const primaryOem = (state?.system_specs as any)?.mux_switch?.primary_oem;
-              return primaryOem ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    sendCommand("open_oem_software", {
-                      protocol: primaryOem.protocol,
-                      suite_id: primaryOem.id,
-                    })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-neon-yellow/[0.06] hover:bg-neon-yellow/[0.12] border border-neon-yellow/20 hover:border-neon-yellow/40 text-[10.5px] font-bold text-zinc-100 hover:text-neon-yellow flex items-center justify-between gap-2 transition-all cursor-pointer group"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Wind className="w-3.5 h-3.5 text-neon-yellow shrink-0" />
-                    <span className="truncate">{primaryOem.name}</span>
-                  </span>
-                  <span className="text-[8.5px] font-mono font-black uppercase tracking-wider text-neon-yellow/80 group-hover:text-neon-yellow shrink-0">
-                    Fan Curves ↗
-                  </span>
-                </button>
+              const mux = state?.system_specs?.hardware?.mux_switch ?? (state?.system_specs as any)?.mux_switch;
+              const installedSuites = (mux?.installed_oem_suites ?? []) as Array<{
+                id: string;
+                name: string;
+                category: string;
+                protocol: string;
+              }>;
+              const primaryOem = mux?.primary_oem;
+              const fanCapableSuites = installedSuites.filter(
+                (s) => s.category === "oem_suite" || s.category === "fan_control"
+              );
+              if (
+                fanCapableSuites.length === 0 &&
+                primaryOem &&
+                (primaryOem.category === "oem_suite" || primaryOem.category === "fan_control")
+              ) {
+                fanCapableSuites.push(primaryOem);
+              }
+              return fanCapableSuites.length > 0 ? (
+                <div className="space-y-1.5">
+                  {fanCapableSuites.map((suite) => (
+                    <button
+                      key={suite.id}
+                      type="button"
+                      onClick={() =>
+                        sendCommand("open_oem_software", {
+                          protocol: suite.protocol,
+                          suite_id: suite.id,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-neon-yellow/[0.06] hover:bg-neon-yellow/[0.12] border border-neon-yellow/20 hover:border-neon-yellow/40 text-[10.5px] font-bold text-zinc-100 hover:text-neon-yellow flex items-center justify-between gap-2 transition-all cursor-pointer group"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Wind className="w-3.5 h-3.5 text-neon-yellow shrink-0" />
+                        <span className="truncate">{suite.name}</span>
+                      </span>
+                      <span className="text-[8.5px] font-mono font-black uppercase tracking-wider text-neon-yellow/80 group-hover:text-neon-yellow shrink-0">
+                        Fan Curves ↗
+                      </span>
+                    </button>
+                  ))}
+                </div>
               ) : (
                 <p className="text-[9.5px] text-zinc-500">
                   Chassis fan speeds are locked to your laptop firmware / OEM app.

@@ -51,6 +51,17 @@ class TestGpuMuxChecker(unittest.TestCase):
         self.assertIn("igpu_only", victus_vocab)
         self.assertIn("integrated", victus_vocab)
 
+    def test_additional_brand_command_centres_and_fan_tools(self):
+        # Verify new OEM brands & white-label chassis (Clevo/Tongfang/XMG/Samsung/LG/Huawei/Acer Nitro)
+        _, _, acer_vocab = self.checker._detect_oem_software(manufacturer="Acer", model="Nitro 5", scan_installed=False)
+        self.assertIn("Discrete GPU", acer_vocab["discrete"])
+
+        _, _, dell_vocab = self.checker._detect_oem_software(manufacturer="Dell Inc.", model="XPS 15", scan_installed=False)
+        self.assertIn("Direct dGPU", dell_vocab["discrete"])
+
+        _, _, clevo_vocab = self.checker._detect_oem_software(manufacturer="XMG", model="NEO 16", scan_installed=False)
+        self.assertIn("discrete", clevo_vocab)
+
     def test_get_basic_specs_includes_gpus_and_mux(self):
         specs = self.checker.get_basic_specs()
         self.assertIn("hardware", specs)

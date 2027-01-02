@@ -652,6 +652,8 @@ class HardwareChecker:
                 "protocol": "omencommandcenter:",
                 "protocols": ["omencommandcenter", "omenapplication", "omen"],
                 "reg_keys": [r"Software\HP\OMEN Gaming Hub"],
+                "uwp_prefixes": ["AD2F1837.OMENCommandCenter", "AD2F1837.HPJumpStarts", "AD2F1837.myHP"],
+                "shortcut_terms": ["omen gaming hub", "omen command center"],
                 "modes": {
                     "discrete": "OMEN Discrete Mode",
                     "hybrid": "OMEN Hybrid Mode",
@@ -667,6 +669,8 @@ class HardwareChecker:
                 "protocol": "armoury-crate:",
                 "protocols": ["armoury-crate", "asus-armourycrate", "armourycrate"],
                 "reg_keys": [r"Software\ASUS\Armoury Crate"],
+                "uwp_prefixes": ["B9ECED6F.ArmouryCrate", "B9ECED6F.ArmouryCrateSE"],
+                "shortcut_terms": ["armoury crate"],
                 "modes": {
                     "discrete": "Ultimate Mode (Direct MUX)",
                     "hybrid": "Standard Mode (Optimus)",
@@ -682,6 +686,7 @@ class HardwareChecker:
                 "protocol": "ghelper:",
                 "protocols": ["ghelper"],
                 "reg_keys": [],
+                "shortcut_terms": ["g-helper", "ghelper"],
                 "modes": {
                     "discrete": "Ultimate (dGPU Direct)",
                     "hybrid": "Standard (Hybrid)",
@@ -695,8 +700,10 @@ class HardwareChecker:
                 "brand": "Lenovo",
                 "category": "oem_suite",
                 "protocol": "lenovovantage:",
-                "protocols": ["lenovovantage", "vantage", "lenovolegion"],
+                "protocols": ["lenovovantage", "vantage", "lenovolegion", "legionspace"],
                 "reg_keys": [r"Software\Lenovo\Vantage"],
+                "uwp_prefixes": ["E046963F.LenovoCompanion", "E046963F.LenovoSettings", "LenovoCorporation.LenovoVantage"],
+                "shortcut_terms": ["lenovo vantage", "legion zone", "legion space"],
                 "modes": {
                     "discrete": "dGPU Mode (Discrete Only)",
                     "hybrid": "Hybrid Mode (Dynamic)",
@@ -712,6 +719,7 @@ class HardwareChecker:
                 "protocol": "legiontoolkit:",
                 "protocols": ["legiontoolkit"],
                 "reg_keys": [],
+                "shortcut_terms": ["lenovo legion toolkit"],
                 "modes": {
                     "discrete": "dGPU Mode",
                     "hybrid": "Hybrid Mode",
@@ -728,6 +736,8 @@ class HardwareChecker:
                 "protocol": "awcc:",
                 "protocols": ["awcc", "alienware-command-center"],
                 "reg_keys": [r"Software\Alienware\Alienware Command Center"],
+                "uwp_prefixes": ["DellInc.AlienwareCommandCenter"],
+                "shortcut_terms": ["alienware command center", "awcc"],
                 "modes": {
                     "discrete": "Direct dGPU Display Mode",
                     "hybrid": "NVIDIA Advanced Optimus",
@@ -742,7 +752,9 @@ class HardwareChecker:
                 "category": "oem_suite",
                 "protocol": "msi-center:",
                 "protocols": ["msi-center", "dragon-center", "msicenter"],
-                "reg_keys": [r"Software\MSI\MSI Center"],
+                "reg_keys": [r"Software\MSI\MSI Center", r"Software\MSI\Dragon Center"],
+                "uwp_prefixes": ["9426MICRO-STARINTERNATION.MSICenter", "9426MICRO-STARINTERNATION.DragonCenter", "9426MICRO-STARINTERNATION.MSICenterM"],
+                "shortcut_terms": ["msi center", "dragon center"],
                 "modes": {
                     "discrete": "Discrete Graphics Mode",
                     "hybrid": "MSHybrid Graphics Mode",
@@ -756,12 +768,66 @@ class HardwareChecker:
                 "brand": "Acer",
                 "category": "oem_suite",
                 "protocol": "predatorsense:",
-                "protocols": ["predatorsense", "nitrosense"],
-                "reg_keys": [r"Software\Acer\PredatorSense", r"Software\Acer\NitroSense"],
+                "protocols": ["predatorsense"],
+                "reg_keys": [r"Software\Acer\PredatorSense"],
+                "uwp_prefixes": ["AcerIncorporated.PredatorSense"],
+                "shortcut_terms": ["predatorsense", "predator sense"],
                 "modes": {
                     "discrete": "Discrete GPU Only",
                     "hybrid": "Optimus Mode",
                     "igpu_only": "Integrated Only",
+                    "auto": "Dynamic Switching"
+                }
+            },
+            {
+                "id": "acer_nitrosense",
+                "name": "Acer NitroSense",
+                "brand": "Acer",
+                "category": "oem_suite",
+                "protocol": "nitrosense:",
+                "protocols": ["nitrosense"],
+                "reg_keys": [r"Software\Acer\NitroSense"],
+                "uwp_prefixes": ["AcerIncorporated.NitroSense"],
+                "shortcut_terms": ["nitrosense", "nitro sense"],
+                "modes": {
+                    "discrete": "Discrete GPU Only",
+                    "hybrid": "Optimus Mode",
+                    "igpu_only": "Integrated Only",
+                    "auto": "Dynamic Switching"
+                }
+            },
+            {
+                "id": "asus_myasus",
+                "name": "MyASUS",
+                "brand": "ASUS",
+                "category": "oem_suite",
+                "protocol": "myasus:",
+                "protocols": ["myasus"],
+                "reg_keys": [r"Software\ASUS\MyASUS"],
+                "uwp_prefixes": ["B9ECED6F.ASUSPCAssistant"],
+                "shortcut_terms": ["myasus"],
+                "modes": {
+                    "discrete": "Discrete GPU Mode",
+                    "hybrid": "Standard Mode (Optimus)",
+                    "igpu_only": "Eco Mode",
+                    "auto": "Optimized Mode"
+                }
+            },
+            {
+                "id": "dell_power_manager",
+                "name": "Dell Power Manager / MyDell",
+                "brand": "Dell",
+                "brands": ["Dell", "Alienware"],
+                "category": "oem_suite",
+                "protocol": "mydell:",
+                "protocols": ["mydell", "dellpowermanager"],
+                "reg_keys": [r"Software\Dell\Dell Power Manager", r"Software\Dell\MyDell"],
+                "uwp_prefixes": ["DellInc.DellPowerManager", "DellInc.MyDell", "DellInc.DellOptimizer"],
+                "shortcut_terms": ["dell power manager", "mydell", "dell optimizer"],
+                "modes": {
+                    "discrete": "Discrete GPU Mode",
+                    "hybrid": "NVIDIA Optimus",
+                    "igpu_only": "Integrated Graphics",
                     "auto": "Dynamic Switching"
                 }
             },
@@ -771,8 +837,9 @@ class HardwareChecker:
                 "brand": "Razer",
                 "category": "oem_suite",
                 "protocol": "razer:",
-                "protocols": ["razer", "synapse"],
-                "reg_keys": [r"Software\Razer\Synapse3"],
+                "protocols": ["razer", "synapse", "rzsynapse"],
+                "reg_keys": [r"Software\Razer\Synapse3", r"Software\Razer\Synapse4"],
+                "shortcut_terms": ["razer synapse"],
                 "modes": {
                     "discrete": "Dedicated GPU Only",
                     "hybrid": "NVIDIA Optimus",
@@ -787,13 +854,120 @@ class HardwareChecker:
                 "category": "oem_suite",
                 "protocol": "gcc:",
                 "protocols": ["gcc", "gigabytecontrolcenter", "aorus"],
-                "reg_keys": [r"Software\GIGABYTE\GigabyteControlCenter"],
+                "reg_keys": [r"Software\GIGABYTE\GigabyteControlCenter", r"Software\GIGABYTE\ControlCenter"],
+                "shortcut_terms": ["gigabyte control center", "aorus control center"],
                 "modes": {
                     "discrete": "dGPU Direct Mode",
                     "hybrid": "Dynamic Switch (Optimus)",
                     "igpu_only": "iGPU Only Mode",
                     "auto": "Smart Switch"
                 }
+            },
+            {
+                "id": "samsung_settings",
+                "name": "Samsung Settings",
+                "brand": "Samsung",
+                "category": "oem_suite",
+                "protocol": "samsungsettings:",
+                "protocols": ["samsungsettings"],
+                "reg_keys": [r"Software\Samsung\Samsung Settings"],
+                "uwp_prefixes": ["SAMSUNGELECTRONICSCoLtd.SamsungSettings"],
+                "shortcut_terms": ["samsung settings"],
+                "modes": {
+                    "discrete": "Discrete GPU Mode",
+                    "hybrid": "Optimus Mode",
+                    "igpu_only": "Integrated Only",
+                    "auto": "Auto Mode"
+                }
+            },
+            {
+                "id": "lg_control_center",
+                "name": "LG Control Center",
+                "brand": "LG",
+                "category": "oem_suite",
+                "protocol": "lgcontrolcenter:",
+                "protocols": ["lgcontrolcenter"],
+                "reg_keys": [r"Software\LG Electronics\LG Control Center"],
+                "uwp_prefixes": ["LGElectronics.LGControlCenter", "LGElectronics.LGSmartAssistant"],
+                "shortcut_terms": ["lg control center", "lg smart assistant"],
+                "modes": {
+                    "discrete": "Discrete GPU Mode",
+                    "hybrid": "Optimus Mode",
+                    "igpu_only": "Integrated Only",
+                    "auto": "Auto Mode"
+                }
+            },
+            {
+                "id": "huawei_pc_manager",
+                "name": "Huawei PC Manager",
+                "brand": "Huawei",
+                "brands": ["Huawei", "Honor"],
+                "category": "oem_suite",
+                "protocol": "huaweipcmanager:",
+                "protocols": ["huaweipcmanager", "honorpcmanager"],
+                "reg_keys": [r"Software\Huawei\PCManager", r"Software\Honor\PCManager"],
+                "shortcut_terms": ["huawei pc manager", "honor pc manager"],
+                "modes": {
+                    "discrete": "Discrete GPU Mode",
+                    "hybrid": "Hybrid Mode",
+                    "igpu_only": "Integrated Only",
+                    "auto": "Smart Mode"
+                }
+            },
+            {
+                "id": "clevo_control_center",
+                "name": "OEM Control Center (Clevo / Tongfang / XMG)",
+                "brand": "Clevo",
+                "brands": [
+                    "Clevo", "Tongfang", "XMG", "Schenker", "Eluktronics",
+                    "Sager", "Maingear", "Origin", "Metabox", "Tuxedo",
+                    "CyberPowerPC", "iBUYPOWER", "PCSpecialist"
+                ],
+                "category": "oem_suite",
+                "protocol": "controlcenter:",
+                "protocols": ["controlcenter"],
+                "reg_keys": [r"Software\OEM\ControlCenter", r"Software\ControlCenter"],
+                "uwp_prefixes": ["ControlCenter"],
+                "shortcut_terms": ["control center 3.0", "eluktronics control center", "xmg control center"],
+                "modes": {
+                    "discrete": "dGPU Only (MUX)",
+                    "hybrid": "MSHybrid (Optimus)",
+                    "igpu_only": "iGPU Only",
+                    "auto": "Dynamic Mode"
+                }
+            },
+            {
+                "id": "fan_control",
+                "name": "FanControl",
+                "brand": "Universal",
+                "category": "fan_control",
+                "protocol": "",
+                "protocols": [],
+                "reg_keys": [],
+                "shortcut_terms": ["fancontrol", "fan control"],
+                "modes": {}
+            },
+            {
+                "id": "msi_afterburner",
+                "name": "MSI Afterburner",
+                "brand": "MSI",
+                "category": "fan_control",
+                "protocol": "",
+                "protocols": [],
+                "reg_keys": [r"Software\MSI\Afterburner"],
+                "shortcut_terms": ["msi afterburner"],
+                "modes": {}
+            },
+            {
+                "id": "asus_gpu_tweak",
+                "name": "ASUS GPU Tweak III",
+                "brand": "ASUS",
+                "category": "fan_control",
+                "protocol": "",
+                "protocols": [],
+                "reg_keys": [r"Software\ASUS\GPU TweakIII", r"Software\ASUS\GPU TweakII"],
+                "shortcut_terms": ["gpu tweak"],
+                "modes": {}
             },
             {
                 "id": "nvidia_app",
@@ -887,14 +1061,65 @@ class HardwareChecker:
                     r"C:\Program Files\MSI\MSI Center\MSI Center.exe",
                     os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\MSI Center.lnk"),
                 ],
+                "acer_predator_sense": [
+                    r"C:\Program Files\Acer\PredatorSense Service\PredatorSense.exe",
+                    r"C:\Program Files (x86)\Acer\PredatorSense\PredatorSense.exe",
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Acer\PredatorSense.lnk"),
+                ],
+                "acer_nitrosense": [
+                    r"C:\Program Files\Acer\NitroSense Service\NitroSense.exe",
+                    r"C:\Program Files (x86)\Acer\NitroSense\NitroSense.exe",
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Acer\NitroSense.lnk"),
+                ],
+                "asus_myasus": [
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\MyASUS.lnk"),
+                ],
+                "dell_power_manager": [
+                    r"C:\Program Files\Dell\PowerManager\DPM.exe",
+                    r"C:\Program Files\Dell\DellPowerManager\DellPowerManager.exe",
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Dell\Dell Power Manager.lnk"),
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\MyDell.lnk"),
+                ],
                 "razer_synapse": [
                     r"C:\Program Files (x86)\Razer\Synapse3\WPFUI\Framework\Razer Synapse 3 Host.exe",
                     r"C:\Program Files\Razer\Synapse3\WPFUI\Framework\Razer Synapse 3 Host.exe",
+                    r"C:\Program Files\Razer\RazerAppEngine\RazerAppEngine.exe",
                     os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Razer\Razer Synapse.lnk"),
                 ],
                 "gigabyte_gcc": [
                     r"C:\Program Files\GIGABYTE\ControlCenter\ControlCenter.exe",
                     os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\GIGABYTE\GIGABYTE Control Center.lnk"),
+                ],
+                "samsung_settings": [
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\Samsung Settings.lnk"),
+                ],
+                "lg_control_center": [
+                    r"C:\Program Files\LG Electronics\LG Control Center\LGControlCenter.exe",
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\LG Control Center.lnk"),
+                ],
+                "huawei_pc_manager": [
+                    r"C:\Program Files\Huawei\PCManager\PCManager.exe",
+                    r"C:\Program Files\Honor\PCManager\PCManager.exe",
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs\HUAWEI PC Manager.lnk"),
+                ],
+                "clevo_control_center": [
+                    r"C:\Program Files\OEM\ControlCenter\ControlCenter.exe",
+                    r"C:\Program Files (x86)\ControlCenter\ControlCenter.exe",
+                    r"C:\Program Files\Eluktronics\Control Center\ControlCenter.exe",
+                ],
+                "fan_control": [
+                    r"C:\Program Files\FanControl\FanControl.exe",
+                    r"C:\Program Files (x86)\FanControl\FanControl.exe",
+                    os.path.expandvars(r"%LOCALAPPDATA%\Programs\FanControl\FanControl.exe"),
+                    os.path.expandvars(r"%ProgramData%\chocolatey\lib\fancontrol\tools\FanControl.exe"),
+                ],
+                "msi_afterburner": [
+                    r"C:\Program Files (x86)\MSI Afterburner\MSIAfterburner.exe",
+                    r"C:\Program Files\MSI Afterburner\MSIAfterburner.exe",
+                ],
+                "asus_gpu_tweak": [
+                    r"C:\Program Files (x86)\ASUS\GPU TweakIII\GPU TweakIII.exe",
+                    r"C:\Program Files\ASUS\GPU TweakIII\GPU TweakIII.exe",
                 ],
                 "nvidia_app": [
                     r"C:\Program Files\NVIDIA Corporation\NVIDIA App\NVIDIA App.exe",
@@ -915,6 +1140,33 @@ class HardwareChecker:
 
             try:
                 import winreg
+
+                # Pre-index installed Microsoft Store (UWP/MSIX) package names once (<5ms)
+                uwp_packages: list[str] = []
+                try:
+                    pkg_reg = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, pkg_reg) as pk:
+                        n_pkgs, _, _ = winreg.QueryInfoKey(pk)
+                        for idx in range(n_pkgs):
+                            try:
+                                uwp_packages.append(winreg.EnumKey(pk, idx).lower())
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+
+                # Pre-index Start Menu .lnk filenames once to catch OEM apps installed in non-standard paths
+                start_menu_lnks: list[tuple[str, str]] = []
+                for sm_dir in (
+                    os.path.expandvars(r"%ProgramData%\Microsoft\Windows\Start Menu\Programs"),
+                    os.path.expandvars(r"%APPDATA%\Microsoft\Windows\Start Menu\Programs"),
+                ):
+                    if os.path.isdir(sm_dir):
+                        for root_dir, _, files in os.walk(sm_dir):
+                            for fname in files:
+                                if fname.lower().endswith(".lnk"):
+                                    start_menu_lnks.append((fname.lower(), os.path.join(root_dir, fname)))
+
                 for suite in known_suites:
                     is_installed = False
                     active_protocol = suite["protocol"]
@@ -923,9 +1175,30 @@ class HardwareChecker:
                     for c_path in oem_binary_candidates.get(suite["id"], []):
                         if os.path.exists(c_path):
                             is_installed = True
+                            if c_path.lower().endswith(".lnk") and not active_protocol:
+                                active_protocol = c_path
                             break
 
-                    # 2. Check registry keys with target validation
+                    # 2. Check Microsoft Store (UWP / MSIX) packages
+                    if not is_installed and uwp_packages:
+                        for prefix in suite.get("uwp_prefixes", []):
+                            prefix_l = prefix.lower()
+                            if any(pkg.startswith(prefix_l) for pkg in uwp_packages):
+                                is_installed = True
+                                break
+
+                    # 3. Check Start Menu shortcuts by keyword
+                    if not is_installed and start_menu_lnks:
+                        terms = suite.get("shortcut_terms", [])
+                        if terms:
+                            for fname_l, full_lnk in start_menu_lnks:
+                                if any(t in fname_l for t in terms):
+                                    is_installed = True
+                                    if not active_protocol:
+                                        active_protocol = full_lnk
+                                    break
+
+                    # 4. Check registry keys with target validation
                     if not is_installed:
                         for rk in suite["reg_keys"]:
                             for root in [winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER]:
@@ -941,7 +1214,7 @@ class HardwareChecker:
                             if is_installed:
                                 break
 
-                    # 3. Protocol check: verify protocol has an active shell\open\command
+                    # 5. Protocol check: verify protocol has an active shell\open\command
                     if not is_installed:
                         for p in suite["protocols"]:
                             if p in protocols:
@@ -986,7 +1259,12 @@ class HardwareChecker:
 
         # 2. If no suite matched the manufacturer, but manufacturer is a known laptop brand,
         # do not let a different OEM brand's suite hijack this laptop's profile
-        known_laptop_brands = ["ASUS", "ASUSTEK", "LENOVO", "HP", "HEWLETT-PACKARD", "DELL", "ALIENWARE", "MSI", "MICRO-STAR", "ACER", "RAZER", "GIGABYTE"]
+        known_laptop_brands = [
+            "ASUS", "ASUSTEK", "LENOVO", "HP", "HEWLETT-PACKARD", "DELL", "ALIENWARE",
+            "MSI", "MICRO-STAR", "ACER", "RAZER", "GIGABYTE", "SAMSUNG", "LG",
+            "HUAWEI", "HONOR", "CLEVO", "TONGFANG", "XMG", "SCHENKER", "ELUKTRONICS",
+            "SAGER", "MAINGEAR", "TUXEDO", "METABOX",
+        ]
         has_known_mfg = any(b in mfg_upper for b in known_laptop_brands)
 
         # 3. Only fallback to another installed OEM suite if manufacturer is generic (e.g. custom desktop)

@@ -438,7 +438,7 @@ export interface OemSoftwareSuite {
   id: string;
   name: string;
   brand: string;
-  category: 'oem_suite' | 'gpu_vendor' | 'system_utility';
+  category: 'oem_suite' | 'fan_control' | 'gpu_vendor' | 'system_utility';
   protocol: string;
   modes?: Record<string, string>;
 }
