@@ -329,12 +329,16 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ state, onCommand, onNavig
       {/* Header section (shrink-0) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0">
         <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-neon-green/45 flex items-center justify-center bg-neon-green/5 overflow-hidden p-1 shadow-[0_0_18px_rgba(118,185,0,0.2)] shrink-0">
-            <img src="/logo.png" className="w-full h-full object-contain" alt="Logo" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-neon-green/40 flex items-center justify-center bg-neon-green/10 text-neon-green shadow-[0_0_18px_rgba(118,185,0,0.18)] shrink-0">
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-linear-to-r from-neon-green to-purple-500 tracking-tighter leading-tight uppercase drop-shadow-[0_0_15px_rgba(118,185,0,0.8)] truncate">Mission Control</h2>
-            <p className="text-[9px] sm:text-[10px] font-black text-neon-green uppercase tracking-[0.25em] sm:tracking-[0.3em] mt-0.5 sm:mt-1 truncate">Status: System Nominal</p>
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight uppercase truncate">
+              Command Overview
+            </h2>
+            <p className="text-[9px] sm:text-[10px] font-black text-neon-green uppercase tracking-[0.22em] sm:tracking-[0.28em] mt-0.5 truncate">
+              Status: System Nominal
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
@@ -434,8 +438,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ state, onCommand, onNavig
               <div className="p-1.5 rounded-lg bg-neon-green/10 border border-neon-green/20 shrink-0">
                 <BrainCircuit className="w-3.5 h-3.5 text-neon-green" />
               </div>
-              <span className="text-xs font-black text-transparent bg-clip-text bg-linear-to-r from-neon-green to-white uppercase tracking-widest whitespace-nowrap shrink-0 drop-shadow-[0_0_10px_rgba(118,185,0,0.8)]">
-                Mission Control
+              <span className="text-xs font-black text-white uppercase tracking-widest whitespace-nowrap shrink-0">
+                System Logs
               </span>
               <div className="px-1.5 py-0.5 rounded bg-neon-green/10 border border-neon-green/20 flex items-center gap-1 shrink-0">
                 <span className="w-1 h-1 rounded-full bg-neon-green animate-pulse shadow-[0_0_5px_#76b900]" />

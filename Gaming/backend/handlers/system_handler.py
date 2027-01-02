@@ -131,22 +131,41 @@ def handle_set_cooling_mode(payload: dict, pipeline, bridge, config) -> None:
                     except Exception:
                         try:
                             watts = new_limit // 1000
-                            subprocess.run(["nvidia-smi", "-i", "0", "-pl", str(watts)], capture_output=True, timeout=5, creationflags=0x08000000 if os.name == "nt" else 0)
-                            gpu_applied = True
+                            res = subprocess.run(
+                                ["nvidia-smi", "-i", "0", "-pl", str(watts)],
+                                capture_output=True,
+                                timeout=5,
+                                creationflags=0x08000000 if os.name == "nt" else 0,
+                            )
+                            if res.returncode == 0:
+                                gpu_applied = True
+                                logger.info("Cooling mode '%s' GPU limit applied via nvidia-smi: %dW", mode, watts)
+                            else:
+                                logger.debug("nvidia-smi -pl unsupported on this GPU (rc=%s)", res.returncode)
                         except Exception:
                             pass
-                    logger.info("Cooling mode '%s' GPU limit applied: %dW", mode, new_limit // 1000)
+                    if gpu_applied:
+                        logger.info("Cooling mode '%s' GPU limit applied: %dW", mode, new_limit // 1000)
                 except Exception as nvml_err:
                     logger.warning("Could not apply GPU power limit via NVML: %s", nvml_err)
+
+        if gpu_applied:
+            cooling_msg = f"Power plan & GPU limit updated ({mode.capitalize()})."
+        elif pw_success:
+            cooling_msg = f"Windows power plan set to {mode.capitalize()}. Fan curves are controlled by your laptop's OEM app."
+        else:
+            cooling_msg = pw_msg or "Unable to apply cooling mode on this system."
 
         if pipeline and hasattr(pipeline, "_game_state"):
             with pipeline._state_lock:
                 pipeline._game_state["cooling_mode"] = mode
                 pipeline._game_state["cooling_applied"] = pw_success or gpu_applied
+                pipeline._game_state["cooling_message"] = cooling_msg
 
         bridge.update_state({
             "cooling_mode": mode,
             "cooling_applied": pw_success or gpu_applied,
+            "cooling_message": cooling_msg,
         })
     except Exception as e:
         logger.error("Cooling mode change failed: %s", e, exc_info=True)

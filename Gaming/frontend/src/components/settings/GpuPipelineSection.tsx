@@ -1255,42 +1255,71 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
-              {[
-                { key: 'hybrid', label: 'Hybrid (Optimus)', desc: 'Balanced battery + games' },
-                { key: 'discrete', label: 'dGPU Direct', desc: '0ms lowest latency' },
-                { key: 'igpu_only', label: 'iGPU Only (Eco)', desc: 'Maximum battery' },
-                { key: 'auto', label: 'Auto (Advanced)', desc: 'Dynamic Optimus' }
-              ].map(opt => {
-                const currentMode = localConfig.gpu_working_mode || state?.system_specs?.hardware?.mux_switch?.user_preferred_mode || state?.system_specs?.hardware?.mux_switch?.effective_mode || state?.system_specs?.hardware?.mux_switch?.current_mode || 'hybrid';
+              {([
+                { key: 'hybrid', capKey: 'hybrid', label: 'Hybrid (Optimus)', desc: 'Balanced battery + games' },
+                { key: 'discrete', capKey: 'discrete', label: 'dGPU Direct', desc: '0ms lowest latency' },
+                { key: 'igpu_only', capKey: 'integrated', label: 'iGPU Only (Eco)', desc: 'Maximum battery' },
+                { key: 'auto', capKey: 'auto', label: 'Auto (Advanced)', desc: 'Dynamic Optimus' },
+              ] as const).map(opt => {
+                const muxObj: any = state?.system_specs?.hardware?.mux_switch || (state?.system_specs as any)?.mux_switch;
+                const currentMode = localConfig.gpu_working_mode || muxObj?.user_preferred_mode || muxObj?.effective_mode || muxObj?.current_mode || 'hybrid';
                 const isSelected = currentMode === opt.key || (opt.key === 'igpu_only' && currentMode === 'integrated');
-                const vocab = state?.system_specs?.hardware?.mux_switch?.brand_vocabulary;
-                const brandAlias = vocab?.[opt.key as keyof typeof vocab] || (opt.key === 'igpu_only' ? (vocab as any)?.integrated : undefined);
+                const vocab = muxObj?.brand_vocabulary;
+                const brandAlias = vocab?.[opt.key as keyof typeof vocab] || (opt.key === 'igpu_only' ? vocab?.integrated : undefined);
+                const modeCap = muxObj?.mode_capabilities?.[opt.capKey];
+                const isDisabled = modeCap ? !modeCap.supported : false;
+                const badgeText: string | undefined = modeCap?.badge;
+                const badgeStatus: string = modeCap?.status || (isDisabled ? 'unsupported' : 'oem_required');
+                const badgeClass =
+                  badgeStatus === 'fixed' || badgeStatus === 'live'
+                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
+                    : badgeStatus === 'reboot'
+                    ? 'bg-amber-500/10 border-amber-500/25 text-amber-400'
+                    : badgeStatus === 'oem_required'
+                    ? 'bg-white/[0.05] border-white/10 text-zinc-300'
+                    : 'bg-white/[0.02] border-white/5 text-zinc-500';
                 return (
                   <button
                     key={opt.key}
                     type="button"
+                    disabled={isDisabled}
+                    title={modeCap?.reason}
                     onClick={() => {
+                      if (isDisabled) return;
                       setLocalConfig((prev: any) => ({ ...prev, gpu_working_mode: opt.key }));
                       sendCommand('set_gpu_working_mode', { mode: opt.key });
                     }}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer active:scale-[0.98] min-w-0 ${
-                      isSelected
-                        ? 'bg-neon-yellow/10 border-neon-yellow/40 text-white shadow-[0_0_14px_rgba(191,255,0,0.18)] ring-1 ring-neon-yellow/30'
-                        : 'bg-white/[0.02] border-white/5 text-zinc-400 hover:text-white hover:border-white/15 hover:bg-white/[0.04]'
+                    className={`p-3 rounded-xl border text-left transition-all min-w-0 flex flex-col justify-between gap-2 ${
+                      isDisabled
+                        ? 'opacity-45 cursor-not-allowed bg-white/[0.01] border-white/5 text-zinc-600'
+                        : isSelected
+                        ? 'bg-neon-yellow/10 border-neon-yellow/40 text-white shadow-[0_0_14px_rgba(191,255,0,0.18)] ring-1 ring-neon-yellow/30 cursor-pointer active:scale-[0.98]'
+                        : 'bg-white/[0.02] border-white/5 text-zinc-400 hover:text-white hover:border-white/15 hover:bg-white/[0.04] cursor-pointer active:scale-[0.98]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className={`text-[10px] font-black uppercase tracking-wider truncate ${isSelected ? 'text-neon-yellow' : 'text-zinc-200'}`}>
-                        {opt.label}
+                    <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className={`text-[10px] font-black uppercase tracking-wider truncate ${
+                          isDisabled ? 'text-zinc-500' : isSelected ? 'text-neon-yellow' : 'text-zinc-200'
+                        }`}>
+                          {opt.label}
+                        </span>
+                        {isSelected && !isDisabled && <Check className="w-3.5 h-3.5 text-neon-yellow shrink-0" />}
+                      </div>
+                      {brandAlias && brandAlias !== opt.label && (
+                        <span className="text-[7.5px] font-bold text-neon-yellow/80 block mt-0.5 tracking-tight truncate">
+                          {brandAlias}
+                        </span>
+                      )}
+                      <span className="text-[8px] text-zinc-500 block mt-1 leading-tight">
+                        {isDisabled && modeCap?.reason ? modeCap.reason : opt.desc}
                       </span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-neon-yellow shrink-0" />}
                     </div>
-                    {brandAlias && brandAlias !== opt.label && (
-                      <span className="text-[7.5px] font-bold text-neon-yellow/80 block mt-0.5 tracking-tight truncate">
-                        {brandAlias}
+                    {badgeText && (
+                      <span className={`self-start px-1.5 py-0.5 rounded border text-[7px] font-mono font-black uppercase tracking-wider whitespace-nowrap ${badgeClass}`}>
+                        {badgeText}
                       </span>
                     )}
-                    <span className="text-[8px] text-zinc-500 block mt-1 leading-tight">{opt.desc}</span>
                   </button>
                 );
               })}
@@ -1318,7 +1347,7 @@ export const GpuPipelineSection: React.FC<GpuPipelineSectionProps> = ({
                 onClick={() => {
                   sendCommand('open_graphics_settings');
                   if ((window as any).electronAPI?.openExternal) {
-                    (window as any).electronAPI.openExternal('ms-settings:display-advanced-graphics').catch(() => {});
+                    (window as any).electronAPI.openExternal('ms-settings:display-advancedgraphics').catch(() => {});
                   }
                 }}
                 className={`w-full min-w-0 py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white text-[9px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 ${

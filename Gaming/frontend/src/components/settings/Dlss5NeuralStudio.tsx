@@ -134,6 +134,9 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                   Advisory Mode (Non-RTX GPU)
                 </span>
               )}
+              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[7.5px] font-mono font-bold uppercase tracking-wider whitespace-nowrap">
+                Saved Preference · Advisory
+              </span>
             </div>
             <p className="text-[10px] text-zinc-400 font-medium leading-relaxed mt-0.5">
               Continuous neural representation replacing traditional rasterization with real-time diffusion transformers, aesthetic transfer, and dynamic multi frame generation.
@@ -224,7 +227,7 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {DLSS5_AESTHETIC_STYLES.map((style) => {
                     const isSelected = activeStyleId === style.id;
                     return (
@@ -232,34 +235,55 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                         key={style.id}
                         type="button"
                         onClick={() => updateFeature('dlss5_aesthetic_style', style.id)}
-                        className={`p-3.5 rounded-xl border text-left transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer group ${
+                        className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between gap-3 cursor-pointer group ${
                           isSelected
-                            ? 'bg-purple-950/30 border-purple-500/50 text-white shadow-[0_0_15px_rgba(168,85,247,0.15)] ring-1 ring-purple-500/30'
-                            : 'bg-white/2 border-white/5 text-zinc-400 hover:bg-white/4 hover:border-white/10 hover:text-zinc-200'
+                            ? 'bg-purple-950/30 border-purple-500/50 text-white shadow-[0_0_18px_rgba(168,85,247,0.16)] ring-1 ring-purple-500/30'
+                            : 'bg-white/[0.02] border-white/8 text-zinc-400 hover:bg-white/[0.045] hover:border-white/15 hover:text-zinc-200'
                         }`}
                       >
-                        <div>
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <span className="text-[10.5px] font-black uppercase tracking-wider text-white leading-snug">
-                              {style.name}
-                            </span>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
                             <span
-                              className={`text-[7.5px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border whitespace-nowrap shrink-0 ${style.accentColor}`}
+                              className={`text-[7.5px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border whitespace-nowrap ${style.accentColor}`}
                             >
                               {style.badge}
                             </span>
+                            <span
+                              className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+                                isSelected
+                                  ? 'bg-purple-500/25 border-purple-400 text-purple-300'
+                                  : 'border-white/10 text-transparent group-hover:border-white/25'
+                              }`}
+                            >
+                              <Check className="w-2.5 h-2.5" />
+                            </span>
                           </div>
-                          <p className="text-[9px] font-semibold text-zinc-300 leading-relaxed mb-1.5">
+                          <h6 className="text-[11px] font-black uppercase tracking-wider text-white leading-tight truncate">
+                            {style.name}
+                          </h6>
+                          <p className="text-[9.5px] font-semibold text-zinc-300 leading-snug line-clamp-1">
                             {style.subtitle}
                           </p>
-                          <p className="text-[8.5px] text-zinc-500 leading-relaxed line-clamp-2">
+                          <p className="text-[9px] text-zinc-500 leading-relaxed line-clamp-2">
                             {style.description}
                           </p>
                         </div>
 
-                        <div className="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[8px] font-mono text-zinc-400">
-                          <span>Style Influence: {styleIntensity}%</span>
-                          {isSelected && <Check className="w-3 h-3 text-purple-400" />}
+                        <div className="pt-2.5 border-t border-white/5 space-y-1.5">
+                          <div className="flex items-center justify-between text-[8.5px] font-mono text-zinc-400">
+                            <span>Style Influence</span>
+                            <span className={isSelected ? 'text-purple-300 font-bold' : 'text-zinc-300'}>
+                              {styleIntensity}%
+                            </span>
+                          </div>
+                          <div className="h-1 w-full rounded-full bg-white/5 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                isSelected ? 'bg-purple-400' : 'bg-white/20'
+                              }`}
+                              style={{ width: `${styleIntensity}%` }}
+                            />
+                          </div>
                         </div>
                       </button>
                     );
@@ -271,12 +295,17 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
               <div className="p-4 sm:p-5 rounded-xl bg-black/40 border border-white/5 space-y-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h5 className="text-[10px] font-black uppercase tracking-widest text-zinc-300 flex items-center gap-2">
-                      <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Fine-Tuning Intensity Sliders</span>
-                    </h5>
-                    <p className="text-[9px] text-zinc-500">
-                      Calibrate neural model reconstruction weights, geometry sharpness, and temporal filters.
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h5 className="text-[10px] font-black uppercase tracking-widest text-zinc-300 flex items-center gap-2">
+                        <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Fine-Tuning Intensity Sliders</span>
+                      </h5>
+                      <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[7.5px] font-mono font-bold uppercase tracking-wider">
+                        Saved Profile Preference
+                      </span>
+                    </div>
+                    <p className="text-[9px] text-zinc-500 mt-0.5">
+                      Saved as target calibration preferences for your profile (not direct driver hooks).
                     </p>
                   </div>
                   <button
@@ -309,10 +338,10 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                       onChange={(e) => updateFeature('dlss5_style_intensity', parseInt(e.target.value, 10))}
                       className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
                     />
-                    <div className="flex justify-between text-[7.5px] font-mono text-zinc-500 uppercase tracking-widest">
-                      <span>0% (Raw Engine Shading)</span>
-                      <span>50% (Balanced Blend)</span>
-                      <span>100% (Pure Neural Style)</span>
+                    <div className="grid grid-cols-3 gap-2 text-[8px] font-mono text-zinc-500 uppercase tracking-wider pt-0.5">
+                      <span>0% · Raw</span>
+                      <span className="text-center">50% · Balanced</span>
+                      <span className="text-right">100% · Pure Style</span>
                     </div>
                     <p className="text-[8px] text-zinc-400 leading-normal pt-1">
                       Blends between standard rasterized pipeline output and the selected neural aesthetic color matrix.
@@ -337,10 +366,10 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                       onChange={(e) => updateFeature('dlss5_detail_reconstruction', parseInt(e.target.value, 10))}
                       className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
                     />
-                    <div className="flex justify-between text-[7.5px] font-mono text-zinc-500 uppercase tracking-widest">
-                      <span>0% (Soft Edges)</span>
-                      <span>85% (Calibrated)</span>
-                      <span>100% (Extreme Micro-Detail)</span>
+                    <div className="grid grid-cols-3 gap-2 text-[8px] font-mono text-zinc-500 uppercase tracking-wider pt-0.5">
+                      <span>0% · Soft</span>
+                      <span className="text-center">85% · Calibrated</span>
+                      <span className="text-right">100% · Max Detail</span>
                     </div>
                     <p className="text-[8px] text-zinc-400 leading-normal pt-1">
                       Controls Tensor-Core micro-geometry synthesis, surface porosity, and high-frequency texture hallucination.
@@ -365,10 +394,10 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                       onChange={(e) => updateFeature('dlss5_temporal_denoising', parseInt(e.target.value, 10))}
                       className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-neon-green"
                     />
-                    <div className="flex justify-between text-[7.5px] font-mono text-zinc-500 uppercase tracking-widest">
-                      <span>0% (Raw Grain)</span>
-                      <span>90% (Zero Ghosting)</span>
-                      <span>100% (Max Temporal Smooth)</span>
+                    <div className="grid grid-cols-3 gap-2 text-[8px] font-mono text-zinc-500 uppercase tracking-wider pt-0.5">
+                      <span>0% · Raw Grain</span>
+                      <span className="text-center">90% · Crisp</span>
+                      <span className="text-right">100% · Max Smooth</span>
                     </div>
                     <p className="text-[8px] text-zinc-400 leading-normal pt-1">
                       Normalizes sub-pixel optical flow vectors to eliminate thin-line shimmer and trailing artifacts behind fast actors.
@@ -393,10 +422,10 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                       onChange={(e) => updateFeature('dlss5_neural_polish', parseInt(e.target.value, 10))}
                       className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
                     />
-                    <div className="flex justify-between text-[7.5px] font-mono text-zinc-500 uppercase tracking-widest">
-                      <span>0% (Subdued Sheen)</span>
-                      <span>70% (Filmic Gloss)</span>
-                      <span>100% (High Specular Lustre)</span>
+                    <div className="grid grid-cols-3 gap-2 text-[8px] font-mono text-zinc-500 uppercase tracking-wider pt-0.5">
+                      <span>0% · Subdued</span>
+                      <span className="text-center">70% · Filmic</span>
+                      <span className="text-right">100% · High Gloss</span>
                     </div>
                     <p className="text-[8px] text-zinc-400 leading-normal pt-1">
                       Refines path-traced glossy reflections, subsurface skin scattering, and chromatic reflection dispersion.
@@ -412,12 +441,17 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <div>
-                  <h5 className="text-[10px] font-black uppercase tracking-widest text-zinc-300 flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5 text-blue-400" />
-                    <span>Dynamic Multi Frame Generation (DMFG) Modes</span>
-                  </h5>
-                  <p className="text-[9px] text-zinc-500">
-                    Control how many AI frames are generated per conventionally rendered frame and pacing strategies.
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h5 className="text-[10px] font-black uppercase tracking-widest text-zinc-300 flex items-center gap-2">
+                      <Zap className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Dynamic Multi Frame Generation (DMFG) Modes</span>
+                    </h5>
+                    <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[7.5px] font-mono font-bold uppercase tracking-wider">
+                      Saved Profile Preference
+                    </span>
+                  </div>
+                  <p className="text-[9px] text-zinc-500 mt-0.5">
+                    Target pacing preference saved to your profile — enable inside supported games.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -445,29 +479,37 @@ export const Dlss5NeuralStudio: React.FC<Dlss5NeuralStudioProps> = ({
                         else if (mode.id === 'fixed_6x') updateFeature('frame_gen_multiplier', '6x');
                         else updateFeature('frame_gen_multiplier', 'Dynamic');
                       }}
-                      className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden flex flex-col justify-between cursor-pointer group ${
+                      className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between gap-3 cursor-pointer group ${
                         isSelected
-                          ? 'bg-blue-950/30 border-blue-500/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.2)] ring-1 ring-blue-500/30'
-                          : 'bg-white/2 border-white/5 text-zinc-400 hover:bg-white/4 hover:border-white/10 hover:text-zinc-200'
+                          ? 'bg-blue-950/30 border-blue-500/50 text-white shadow-[0_0_18px_rgba(59,130,246,0.2)] ring-1 ring-blue-500/30'
+                          : 'bg-white/[0.02] border-white/8 text-zinc-400 hover:bg-white/[0.045] hover:border-white/15 hover:text-zinc-200'
                       }`}
                     >
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-white leading-snug">
-                            {mode.name}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/30 text-blue-300 text-[8px] font-mono font-black uppercase whitespace-nowrap shrink-0">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/30 text-blue-300 text-[8px] font-mono font-black uppercase whitespace-nowrap">
                             {mode.multiplier}
                           </span>
+                          <span
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+                              isSelected
+                                ? 'bg-blue-500/25 border-blue-400 text-blue-300'
+                                : 'border-white/10 text-transparent group-hover:border-white/25'
+                            }`}
+                          >
+                            <Check className="w-2.5 h-2.5" />
+                          </span>
                         </div>
-                        <p className="text-[8.5px] text-zinc-400 leading-relaxed mb-3">
+                        <h6 className="text-[10.5px] font-black uppercase tracking-wider text-white leading-tight truncate">
+                          {mode.name}
+                        </h6>
+                        <p className="text-[8.5px] text-zinc-400 leading-relaxed line-clamp-2">
                           {mode.description}
                         </p>
                       </div>
 
                       <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[8px] font-mono">
-                        <span className="text-zinc-500">{mode.latencyNote}</span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
+                        <span className="text-zinc-500 truncate">{mode.latencyNote}</span>
                       </div>
                     </button>
                   );

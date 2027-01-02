@@ -22,7 +22,7 @@ const Titlebar: React.FC<TitlebarProps> = ({ showHUD, onToggleHUD, gameModeActiv
       style={{ WebkitAppRegion: 'drag' } as any}
     >
       <div className="flex items-center gap-2 px-3">
-        <img src="/logo.png" className="w-3.5 h-3.5 object-contain" alt="Logo" />
+        <img src="./logo.png" className="w-3.5 h-3.5 object-contain" alt="Logo" />
         <span className="text-[10px] font-black tracking-widest text-zinc-400 uppercase">Mission Control</span>
       </div>
 

@@ -506,7 +506,7 @@ const SSOCallback: React.FC = () => {
                 animation: 'spin 0.8s linear infinite',
               }}
             />
-            <img src="/logo.png" style={{ width: 32, height: 32, objectFit: 'contain' }} alt="Mission Control Logo" />
+            <img src="./logo.png" style={{ width: 32, height: 32, objectFit: 'contain' }} alt="Mission Control Logo" />
           </div>
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           <p

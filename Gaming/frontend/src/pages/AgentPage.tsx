@@ -2230,7 +2230,7 @@ const AgentPage: React.FC<{
                 </button>
               )}
               <div className="w-5 h-5 rounded-md bg-neon-green/10 border border-neon-green/30 p-0.5 overflow-hidden shrink-0 flex items-center justify-center shadow-[0_0_8px_rgba(118,185,0,0.25)]">
-                <img src="/logo.png" alt="Mission Control" className="w-full h-full object-contain" />
+                <img src="./logo.png" alt="AI Agent" className="w-full h-full object-contain" />
               </div>
               <div className="w-1.5 h-1.5 rounded-full bg-neon-green/80 shadow-[0_0_8px_rgba(118,185,0,0.8)] animate-pulse shrink-0" />
               <span className="text-[11px] font-black text-white/90 uppercase tracking-wider truncate min-w-0 flex-1 block" title={headline}>

@@ -32,7 +32,21 @@ import type { TelemetryState } from './types/telemetry';
 import { ThemeQuickMenu } from './components/ThemeQuickMenu';
 import { useTheme } from './context/ThemeContext';
 import type { CategoryId } from './pages/SettingsPage';
-import { ChevronDown, ToggleRight, ToggleLeft, Menu, Sparkles } from 'lucide-react';
+import {
+  ChevronDown,
+  ToggleRight,
+  ToggleLeft,
+  Menu,
+  Sparkles,
+  Activity,
+  Monitor,
+  FlaskConical,
+  Gamepad2,
+  Cpu,
+  ShieldCheck,
+  RefreshCw,
+  Settings,
+} from 'lucide-react';
 import { useAuth, useSignIn, useSignUp, useClerk, useUser } from './lib/safeClerk';
 import { MotionConfig } from 'framer-motion';
 import { HUDWindowView } from './components/views/HUDWindowView';
@@ -1372,25 +1386,42 @@ const App: React.FC = () => {
                     <Menu className="w-4 h-4" />
                   </button>
 
-                  <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-                    <div className={`w-7 h-7 rounded-xl flex items-center justify-center border border-white/10 overflow-hidden p-0.5 bg-white/[0.04] backdrop-blur-md shadow-[0_0_12px_rgba(118,185,0,0.2)] shrink-0 ${preferences.gamerProfile?.avatarAura ? 'gamer-aura-glow ring-1 ring-neon-green/40' : ''}`}>
-                      <img src="/logo.png" className="w-full h-full object-contain" alt="Logo" />
-                    </div>
-                    <div className="flex items-center gap-2 min-w-0 shrink-0">
-                      <h1 className="text-xs font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-zinc-400 uppercase font-sans whitespace-nowrap shrink-0">
-                        Mission Control
-                      </h1>
-                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase text-neon-green bg-neon-green/10 border border-neon-green/30 px-2.5 py-0.5 rounded-full shadow-[0_0_10px_rgba(118,185,0,0.15)] select-none whitespace-nowrap shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse shadow-[0_0_6px_#76b900] shrink-0" />
-                        {preferences.gamerProfile?.callsign || 'OPERATIVE-01'}
-                      </span>
-                    </div>
-                    {activeGameTheme && (
-                      <span className="hidden 2xl:inline-flex items-center gap-1.5 text-[8.5px] font-mono font-bold uppercase text-neon-yellow bg-neon-yellow/15 border border-neon-yellow/30 px-2.5 py-0.5 rounded-full animate-pulse ml-1 shadow-[0_0_10px_rgba(191,255,0,0.2)] whitespace-nowrap shrink-0">
-                        🎮 {state?.current_game || 'Game'} Sync
-                      </span>
-                    )}
-                  </div>
+                  {(() => {
+                    const PAGE_HEADER_META: Record<string, { label: string; icon: React.ElementType }> = {
+                      dashboard: { label: 'Dashboard', icon: Activity },
+                      vision: { label: 'Vision', icon: Monitor },
+                      lab: { label: 'Stability Lab', icon: FlaskConical },
+                      agent: { label: 'Agent', icon: Sparkles },
+                      games: { label: 'Library', icon: Gamepad2 },
+                      system: { label: 'System', icon: Cpu },
+                      readiness: { label: 'Readiness', icon: ShieldCheck },
+                      updates: { label: 'Updates', icon: RefreshCw },
+                      settings: { label: 'Settings', icon: Settings },
+                    };
+                    const meta = PAGE_HEADER_META[activePage] || PAGE_HEADER_META.dashboard;
+                    const PageIcon = meta.icon;
+                    return (
+                      <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+                        <div className="w-7 h-7 rounded-xl flex items-center justify-center border border-neon-green/30 bg-neon-green/10 text-neon-green shrink-0">
+                          <PageIcon className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="flex items-center gap-2 min-w-0 shrink-0">
+                          <h1 className="text-xs font-black tracking-widest text-white uppercase font-sans whitespace-nowrap shrink-0">
+                            {meta.label}
+                          </h1>
+                          <span className="hidden sm:inline-flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase text-neon-green bg-neon-green/10 border border-neon-green/30 px-2.5 py-0.5 rounded-full shadow-[0_0_10px_rgba(118,185,0,0.15)] select-none whitespace-nowrap shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse shadow-[0_0_6px_#76b900] shrink-0" />
+                            {preferences.gamerProfile?.callsign || 'OPERATIVE-01'}
+                          </span>
+                        </div>
+                        {activeGameTheme && (
+                          <span className="hidden 2xl:inline-flex items-center gap-1.5 text-[8.5px] font-mono font-bold uppercase text-neon-yellow bg-neon-yellow/15 border border-neon-yellow/30 px-2.5 py-0.5 rounded-full animate-pulse ml-1 shadow-[0_0_10px_rgba(191,255,0,0.2)] whitespace-nowrap shrink-0">
+                            🎮 {state?.current_game || 'Game'} Sync
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Agent Controls & Sync */}

@@ -55,7 +55,7 @@ export const AuthPopupHandlerView: React.FC<AuthPopupHandlerViewProps> = ({
                   boxShadow: `0 0 20px ${brandGlow}`
                 }}
               />
-              <img src="/logo.png" className="w-8 h-8 object-contain" alt="Mission Control Logo" />
+              <img src="./logo.png" className="w-8 h-8 object-contain" alt="Mission Control Logo" />
             </>
           )}
         </div>

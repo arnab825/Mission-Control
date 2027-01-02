@@ -101,12 +101,9 @@ const LabPage: React.FC<{
 }> = ({ state, sendCommand }) => {
   const { userId } = useAuth();
   const [stabilityHistory, setStabilityHistory] = useState<number[]>(Array(10).fill(0));
-  const [tempHistory, setTempHistory] = useState<number[]>(Array(10).fill(0));
+  const [tempHistory, setTempHistory] = useState<number[]>([]);
   const [coolingMode, setCoolingMode] = useState<CoolingMode>("balanced");
   const [coolingFeedback, setCoolingFeedback] = useState<string | null>(null);
-
-  // Dynamic offset state for premium micro-fluctuations
-  const [fluctuationOffset, setFluctuationOffset] = useState(0);
 
   // Benchmark suite state & callbacks
   const [copiedReport, setCopiedReport] = useState(false);
@@ -193,18 +190,12 @@ const LabPage: React.FC<{
 
   // Refs to track last update time (debounce history updates)
   const lastHistoryUpdateRef = useRef<number>(0);
-  const HISTORY_UPDATE_INTERVAL = 150; // Update history every 150ms max
+  const lastTempUpdateRef = useRef<number>(0);
+  const HISTORY_UPDATE_INTERVAL = 150; // Stability history debounce
+  const TEMP_SAMPLE_INTERVAL = 1000; // Real 30s thermal timeline (1 sample/sec)
 
   // Track if we've recently sent a VRAM warning to avoid notification spam
   const vramWarningSentRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      // Small natural micro-fluctuations between -1.2% and +1.2%
-      setFluctuationOffset((Math.random() - 0.5) * 2.4);
-    }, 800);
-    return () => clearInterval(timer);
-  }, []);
 
   const isGameActive = !!(
     state?.is_game_active ||
@@ -218,42 +209,42 @@ const LabPage: React.FC<{
     }
   }, [(state as any)?.cooling_mode]);
 
-  // Debounced history updates - only update if enough time has passed
+  // Debounced history updates - track real telemetry only (no random jitter)
   useEffect(() => {
+    if (!state) return;
     const now = Date.now();
     if (now - lastHistoryUpdateRef.current < HISTORY_UPDATE_INTERVAL) {
-      return; // Skip update if too soon
+      return;
     }
     lastHistoryUpdateRef.current = now;
 
-    if (isGameActive) {
-      setStabilityHistory(prev => {
-        let fps = state?.fps ?? 0;
-        let val: number;
-        if (fps > 5) {
-          // Real game is running, calculate from real FPS
-          val = Math.max(0, Math.min(100, fps * 1.66));
-        } else {
-          // Manual optimization mode active, simulate premium ~98% stability with micro-fluctuations
-          val = 97.5 + (Math.random() - 0.5) * 1.6;
-        }
-        return [...prev.slice(1), val];
-      });
-    } else {
-      setStabilityHistory(prev => [...prev.slice(1), 0]);
-    }
+    const rawTemp = state.gpu_metrics?.temp ?? state.gpu_metrics?.temperature ?? state.cpu_temp ?? 0;
+    const temp = (typeof rawTemp === 'number' && !isNaN(rawTemp) && rawTemp > 0) ? rawTemp : 0;
 
-    // Track temperature
-    setTempHistory(prev => {
-      let temp = state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? state?.cpu_temp ?? 0;
-      if (typeof temp !== 'number' || isNaN(temp) || temp <= 0) {
-        temp = isGameActive ? (coolingMode === "max" ? 72.8 : coolingMode === "silent" ? 58.4 : 64.5) : 44.2;
+    setStabilityHistory(prev => {
+      const fps = state.fps ?? 0;
+      let val: number;
+      if (isGameActive && fps > 5) {
+        val = Math.max(0, Math.min(100, fps * 1.66));
+      } else {
+        // Real system headroom stability computed from live CPU, RAM, and temperature
+        const cpu = typeof state.cpu_pct === 'number' ? state.cpu_pct : 0;
+        const mem = typeof state.mem_pct === 'number' ? state.mem_pct : 0;
+        let score = 100;
+        if (mem > 80) score -= (mem - 80) * 1.2;
+        if (cpu > 75) score -= (cpu - 75) * 1.0;
+        if (temp > 75) score -= (temp - 75) * 1.5;
+        val = Math.max(0, Math.min(100, Math.round(score)));
       }
-      // Add a tiny random fluctuation so the chart feels active
-      temp += (Math.random() - 0.5) * 1.2;
-      return [...prev.slice(1), temp];
+      return [...prev.slice(1), val];
     });
-  }, [state, isGameActive, coolingMode]);
+
+    // Sample real temperature at 1Hz for a meaningful 30-second thermal timeline
+    if (temp > 0 && now - lastTempUpdateRef.current >= TEMP_SAMPLE_INTERVAL) {
+      lastTempUpdateRef.current = now;
+      setTempHistory(prev => [...prev.slice(-29), temp]);
+    }
+  }, [state, isGameActive]);
 
   useEffect(() => {
     if (!coolingFeedback) return;
@@ -262,47 +253,61 @@ const LabPage: React.FC<{
   }, [coolingFeedback]);
 
   const avgStability = useMemo(() => stabilityHistory.reduce((a, b) => a + b, 0) / 10, [stabilityHistory]);
+  const hasTelemetry = Boolean(state);
   const stabilityPercent = useMemo(() =>
-    isGameActive ? Math.min(99.9, avgStability).toFixed(1) : "0.0",
-    [isGameActive, avgStability]
+    hasTelemetry ? Math.min(99.9, avgStability).toFixed(1) : "0.0",
+    [hasTelemetry, avgStability]
   );
 
-  // Memoize chart paths
-  const { pathD, areaD } = useMemo(() => {
-    const pathD = tempHistory.map((t, i) => {
-      const x = i * (100 / 9);
-      const y = 40 - Math.max(0, Math.min(40, ((t - 20) / 80) * 40));
+  // Auto-scaled real thermal chart + Min / Avg / Max stats
+  const { pathD, areaD, tempMin, tempAvg, tempMax } = useMemo(() => {
+    if (tempHistory.length === 0) {
+      return { pathD: "", areaD: "", tempMin: null, tempAvg: null, tempMax: null };
+    }
+    const minVal = Math.min(...tempHistory);
+    const maxVal = Math.max(...tempHistory);
+    const avgVal = tempHistory.reduce((a, b) => a + b, 0) / tempHistory.length;
+    const pad = Math.max(3, (maxVal - minVal) * 0.45);
+    const yMin = minVal - pad;
+    const yMax = maxVal + pad;
+    const span = Math.max(1, yMax - yMin);
+    const step = tempHistory.length > 1 ? 100 / (tempHistory.length - 1) : 100;
+
+    const pts = tempHistory.map((t, i) => {
+      const x = tempHistory.length > 1 ? i * step : 100;
+      const y = 38 - Math.max(2, Math.min(36, ((t - yMin) / span) * 34));
       return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(" ");
+    });
+    const pathD = tempHistory.length === 1
+      ? `M0,${pts[0].split(",")[1]} L100,${pts[0].split(",")[1]}`
+      : pts.join(" ");
     const areaD = `${pathD} L100,40 L0,40 Z`;
-    return { pathD, areaD };
+    return {
+      pathD,
+      areaD,
+      tempMin: Math.round(minVal),
+      tempAvg: Math.round(avgVal),
+      tempMax: Math.round(maxVal),
+    };
   }, [tempHistory]);
 
-  // Memoize CPU calculations
+  // Memoize real CPU calculations (no random jitter)
   const { cpuHeadroom, cpuPctVal } = useMemo(() => {
-    const baseCpuPct = (state && typeof state.cpu_pct === 'number' && !isNaN(state.cpu_pct))
-      ? state.cpu_pct
-      : (isGameActive ? 42.5 : 8.4);
-    const cpuHeadroom = Math.round(Math.max(1, Math.min(99, 100 - baseCpuPct + fluctuationOffset * 0.6)));
-    const cpuPctVal = Math.round(Math.max(1, Math.min(99, baseCpuPct + fluctuationOffset * 0.6)));
+    const baseCpuPct = (state && typeof state.cpu_pct === 'number' && !isNaN(state.cpu_pct)) ? state.cpu_pct : 0;
+    const cpuPctVal = Math.round(Math.max(0, Math.min(100, baseCpuPct)));
+    const cpuHeadroom = Math.round(Math.max(0, Math.min(100, 100 - cpuPctVal)));
     return { cpuHeadroom, cpuPctVal };
-  }, [state?.cpu_pct, isGameActive, fluctuationOffset]);
+  }, [state?.cpu_pct]);
 
-  // Memoize GPU calculations
+  // Memoize real GPU calculations (no random jitter)
   const { gpuHeadroom, vramLoad } = useMemo(() => {
     const gpuUtilVal = state?.gpu_metrics?.utilization ?? state?.gpu_metrics?.gpu_util;
-    const baseGpuUtil = (gpuUtilVal !== undefined && typeof gpuUtilVal === 'number' && !isNaN(gpuUtilVal))
-      ? gpuUtilVal
-      : (isGameActive ? 74.8 : 4.8);
-    const gpuHeadroom = Math.round(Math.max(1, Math.min(99, 100 - baseGpuUtil + fluctuationOffset)));
-
-    const baseVramLoad = (state?.gpu_metrics?.vram_percent !== undefined && typeof state.gpu_metrics.vram_percent === 'number' && !isNaN(state.gpu_metrics.vram_percent))
-      ? state.gpu_metrics.vram_percent
-      : (isGameActive ? 68.2 : 14.3);
-    const vramLoad = Math.round(Math.max(1, Math.min(99, baseVramLoad + fluctuationOffset * 0.4)));
-
+    const baseGpuUtil = (gpuUtilVal !== undefined && typeof gpuUtilVal === 'number' && !isNaN(gpuUtilVal)) ? gpuUtilVal : 0;
+    const gpuHeadroom = Math.round(Math.max(0, Math.min(100, 100 - baseGpuUtil)));
+    const baseVramLoad = (state?.gpu_metrics?.vram_percent !== undefined && typeof state?.gpu_metrics?.vram_percent === 'number' && !isNaN(state?.gpu_metrics?.vram_percent)) ? state.gpu_metrics.vram_percent : 0;
+    const vramLoad = Math.round(Math.max(0, Math.min(100, baseVramLoad)));
     return { gpuHeadroom, vramLoad };
-  }, [state?.gpu_metrics, isGameActive, fluctuationOffset]);
+  }, [state?.gpu_metrics]);
 
   // Roadmap Item 4: HUD Notification & Native Toast Integration
   useEffect(() => {
@@ -327,74 +332,68 @@ const LabPage: React.FC<{
     }
   }, [vramLoad]);
 
-  // Memoize fan speed calculation
+  // Memoize real fan speed (no simulated fallback)
   const fanSpeed = useMemo(() => {
     const fanSpeedRaw = state?.gpu_metrics?.fan_speed;
-    const simulatedFanIdleMap: Record<CoolingMode, number> = {
-      silent: 18,
-      balanced: 38,
-      max: 78
-    };
-    const simulatedFanActiveMap: Record<CoolingMode, number> = {
-      silent: 35,
-      balanced: 65,
-      max: 95
-    };
-    const baseFanSpeed = (typeof fanSpeedRaw === 'number' && !isNaN(fanSpeedRaw) && fanSpeedRaw > 0)
-      ? fanSpeedRaw
-      : (isGameActive ? simulatedFanActiveMap[coolingMode] : simulatedFanIdleMap[coolingMode]);
-    return Math.round(Math.max(1, Math.min(99, baseFanSpeed + fluctuationOffset * 0.5)));
-  }, [state?.gpu_metrics?.fan_speed, isGameActive, coolingMode, fluctuationOffset]);
+    if (typeof fanSpeedRaw === 'number' && !isNaN(fanSpeedRaw) && fanSpeedRaw > 0) {
+      return Math.round(Math.max(0, Math.min(100, fanSpeedRaw)));
+    }
+    return null;
+  }, [state?.gpu_metrics?.fan_speed]);
 
-  // Memoize power calculations
+  // Memoize real GPU power draw & limit (no simulated fallback)
   const { powerTarget, powerLabel } = useMemo(() => {
-    const powerDrawRaw = state?.gpu_metrics?.power_draw ?? state?.gpu_metrics?.power_draw_w;
-    const powerDraw = (powerDrawRaw !== undefined && typeof powerDrawRaw === 'number' && !isNaN(powerDrawRaw) && powerDrawRaw > 0)
-      ? powerDrawRaw
-      : (isGameActive ? (coolingMode === "max" ? 42.4 : coolingMode === "silent" ? 18.2 : 28.5) : 12.8);
+    const powerDrawRaw = state?.gpu_metrics?.power_draw;
+    const maxLimitRaw = state?.gpu_metrics?.power_limit_max;
+    const powerLimitRaw = state?.gpu_metrics?.power_limit;
 
-    const maxLimitRaw = state?.gpu_metrics?.power_limit_max_w ?? state?.gpu_metrics?.power_limit_max;
-    const powerLimitRaw = state?.gpu_metrics?.power_limit_w ?? state?.gpu_metrics?.power_limit;
-    
-    let powerLimitW = (maxLimitRaw !== undefined && typeof maxLimitRaw === 'number' && !isNaN(maxLimitRaw) && maxLimitRaw > 0)
+    const hasDraw = typeof powerDrawRaw === 'number' && !isNaN(powerDrawRaw) && powerDrawRaw >= 0;
+    const rawLimit = (typeof maxLimitRaw === 'number' && !isNaN(maxLimitRaw) && maxLimitRaw > 0)
       ? maxLimitRaw
-      : (powerLimitRaw !== undefined && typeof powerLimitRaw === 'number' && !isNaN(powerLimitRaw) && powerLimitRaw > 0)
+      : (typeof powerLimitRaw === 'number' && !isNaN(powerLimitRaw) && powerLimitRaw > 0)
         ? powerLimitRaw
-        : (coolingMode === "max" ? 75.0 : coolingMode === "silent" ? 35.0 : 50.0);
+        : null;
 
-    if (powerDrawRaw !== undefined && powerDrawRaw > 0) {
-      powerLimitW = Math.max(powerLimitW, Math.ceil(powerDrawRaw * 1.1));
+    if (!hasDraw) {
+      return { powerTarget: 0, powerLabel: '—' };
+    }
+    if (!rawLimit) {
+      return { powerTarget: 0, powerLabel: `${powerDrawRaw.toFixed(1)}W` };
     }
 
-    const powerPercent = Math.round((powerDraw / powerLimitW) * 100);
-    const powerTarget = Math.min(100, powerPercent);
-    const powerLabel = `${powerDraw.toFixed(1)}W / ${powerLimitW.toFixed(0)}W limit (${powerPercent}%)`;
+    const powerPercent = Math.min(100, Math.round((powerDrawRaw / rawLimit) * 100));
+    const limitTag = maxLimitRaw && maxLimitRaw > 0 ? 'MAX' : 'LIMIT';
+    return {
+      powerTarget: powerPercent,
+      powerLabel: `${powerDrawRaw.toFixed(1)}W / ${rawLimit.toFixed(0)}W ${limitTag} (${powerPercent}%)`,
+    };
+  }, [state?.gpu_metrics?.power_draw, state?.gpu_metrics?.power_limit, state?.gpu_metrics?.power_limit_max]);
 
-    return { powerTarget, powerLabel };
-  }, [state?.gpu_metrics?.power_draw, state?.gpu_metrics?.power_draw_w, state?.gpu_metrics?.power_limit, state?.gpu_metrics?.power_limit_w, state?.gpu_metrics?.power_limit_max, state?.gpu_metrics?.power_limit_max_w, isGameActive, coolingMode]);
-
-  // Memoize temperature calculation
+  // Memoize real temperature (no simulated fallback)
   const { currentTemp, tempColor } = useMemo(() => {
-    let currentTemp = state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? state?.cpu_temp ?? 0;
-    if (typeof currentTemp !== 'number' || isNaN(currentTemp) || currentTemp <= 0) {
-      currentTemp = isGameActive ? (coolingMode === "max" ? 74 : coolingMode === "silent" ? 56 : 64) : 42;
-    }
-    currentTemp = Math.round(currentTemp + fluctuationOffset * 0.3);
-    const tempColor = currentTemp >= 85 ? "#f43f5e" : currentTemp >= 70 ? "#f97316" : "#76b900";
-    return { currentTemp, tempColor };
-  }, [state?.gpu_metrics?.temp, state?.gpu_metrics?.temperature, state?.cpu_temp, isGameActive, coolingMode, fluctuationOffset]);
+    const rawTemp = state?.gpu_metrics?.temp ?? state?.gpu_metrics?.temperature ?? state?.cpu_temp ?? 0;
+    const temp = (typeof rawTemp === 'number' && !isNaN(rawTemp) && rawTemp > 0) ? Math.round(rawTemp) : null;
+    const color = temp === null ? '#71717a' : temp >= 85 ? '#f43f5e' : temp >= 70 ? '#f97316' : '#76b900';
+    return { currentTemp: temp, tempColor: color };
+  }, [state?.gpu_metrics?.temp, state?.gpu_metrics?.temperature, state?.cpu_temp]);
 
   // Memoize handler
   const handleCoolingMode = useCallback((mode: CoolingMode) => {
     setCoolingMode(mode);
     sendCommand("set_cooling_mode", { mode, userId });
     const labels: Record<CoolingMode, string> = {
-      silent: "Silent mode applied — low power target",
-      balanced: "Balanced mode restored",
-      max: "Max Cooling engaged — full power target",
+      silent: fanSpeed !== null
+        ? "Silent mode applied — low power target"
+        : "Windows Power Saver applied. Adjust chassis fans in your OEM app.",
+      balanced: fanSpeed !== null
+        ? "Balanced mode restored"
+        : "Windows Balanced plan restored. Chassis fans are OEM-managed.",
+      max: fanSpeed !== null
+        ? "Max Cooling engaged — full power target"
+        : "Windows High Performance applied. Set max fans in your OEM app.",
     };
     setCoolingFeedback(labels[mode]);
-  }, [sendCommand]);
+  }, [sendCommand, userId, fanSpeed]);
 
 
   return (
@@ -653,65 +652,153 @@ const LabPage: React.FC<{
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
 
         {/* ── LEFT: Bottleneck + Stability ── */}
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4 h-full">
 
           {/* Bottleneck */}
-          <div className="bg-white/[0.06] border border-white/15 rounded-3xl p-5 sm:p-7 space-y-4 shadow-[0_0_15px_rgba(118, 185, 0,0.03)]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-neon-green shrink-0" />
-                <h3 className="text-base font-black text-white tracking-tight">Bottleneck Analysis</h3>
+          <div className="bg-white/[0.06] border border-white/15 rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 flex-1 shadow-[0_0_15px_rgba(118, 185, 0,0.03)]">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-neon-green shrink-0" />
+                  <h3 className="text-base font-black text-white tracking-tight">Bottleneck Analysis</h3>
+                </div>
+                <InfoTooltip explanation={metricExplanations.bottleneck} align="right" position="top" />
               </div>
-              <InfoTooltip explanation={metricExplanations.bottleneck} align="right" position="top" />
-            </div>
-            <p className="text-xs font-medium text-zinc-500 leading-relaxed">
-              {isGameActive
-                ? (state?.gpu_tip || state?.nvidia_tip || `AI managing Boost Mode optimizations. System set to Best Performance plan.`)
-                : "AWAITING DATA: Start the AI pipeline or launch a supported game to begin real-time hardware analysis."}
-            </p>
-            <div className="p-4 bg-white/[0.03] border border-white/5 rounded-2xl text-center relative">
-              <div className="flex items-center justify-center gap-1.5 mb-1">
-                <p className="text-[9px] font-bold text-zinc-500 uppercase">Performance Score</p>
-                <InfoTooltip explanation={metricExplanations.perfScore} align="center" position="top" />
-              </div>
-              <p className={`text-xs font-black uppercase ${(state?.perf_score ?? 100) >= 80 ? "text-neon-yellow" :
-                (state?.perf_score ?? 100) >= 50 ? "text-yellow-400" : "text-rose-400"
-                }`}>
-                {isGameActive ? `${state?.perf_score ?? 100}/100` : "Standby"}
+              <p className="text-xs font-medium text-zinc-400 leading-relaxed">
+                {(() => {
+                  if (isGameActive) {
+                    return state?.gpu_tip || state?.nvidia_tip || `AI managing Boost Mode optimizations. System set to Best Performance plan.`;
+                  }
+                  if (!hasTelemetry) {
+                    return "Connecting to system telemetry...";
+                  }
+                  const memPct = Math.round(state?.mem_pct ?? 0);
+                  if (memPct >= 88) {
+                    return `Memory pressure high (${memPct}% RAM used). Close background apps before launching a game.`;
+                  }
+                  if (cpuPctVal >= 80) {
+                    return `CPU load elevated (${cpuPctVal}%). Background tasks may limit minimum FPS.`;
+                  }
+                  if (currentTemp !== null && currentTemp >= 82) {
+                    return `Thermal headroom tightening (${currentTemp}°C). Consider raising fan curve in your OEM app.`;
+                  }
+                  return `Balanced headroom — CPU ${cpuPctVal}% · RAM ${memPct}% · GPU ready (${gpuHeadroom}% free).`;
+                })()}
               </p>
+              {hasTelemetry && (
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  {([
+                    { label: "CPU", val: `${cpuPctVal}%`, hot: cpuPctVal >= 80 },
+                    { label: "RAM", val: `${Math.round(state?.mem_pct ?? 0)}%`, hot: Math.round(state?.mem_pct ?? 0) >= 88 },
+                    { label: "TEMP", val: currentTemp !== null ? `${currentTemp}°C` : "—", hot: currentTemp !== null && currentTemp >= 82 },
+                  ]).map((item) => (
+                    <div
+                      key={item.label}
+                      className={`px-2.5 py-2 rounded-xl border text-center ${
+                        item.hot
+                          ? "bg-amber-500/10 border-amber-500/25"
+                          : "bg-black/25 border-white/5"
+                      }`}
+                    >
+                      <span className="text-[8px] font-black uppercase tracking-widest text-zinc-500 block">
+                        {item.label}
+                      </span>
+                      <span className={`text-xs font-mono font-black tabular-nums ${item.hot ? "text-amber-400" : "text-zinc-200"}`}>
+                        {item.val}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
+            {(() => {
+              const liveScore = isGameActive
+                ? (state?.perf_score ?? Math.round(avgStability))
+                : Math.round(avgStability);
+              const scoreTextColor = !hasTelemetry
+                ? "text-zinc-500"
+                : liveScore >= 80
+                ? "text-neon-yellow"
+                : liveScore >= 50
+                ? "text-amber-400"
+                : "text-rose-400";
+              const scoreBarColor = !hasTelemetry
+                ? "bg-white/10"
+                : liveScore >= 80
+                ? "bg-neon-yellow"
+                : liveScore >= 50
+                ? "bg-amber-400"
+                : "bg-rose-400";
+              return (
+                <div className="p-4 bg-black/30 border border-white/8 rounded-2xl space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-[9px] font-black text-zinc-400 uppercase tracking-widest">
+                        {isGameActive ? "Performance Score" : "Live System Score"}
+                      </p>
+                      <InfoTooltip explanation={metricExplanations.perfScore} align="center" position="top" />
+                    </div>
+                    <span className={`text-xl font-black font-mono tabular-nums leading-none ${scoreTextColor}`}>
+                      {hasTelemetry ? `${liveScore}` : "—"}
+                      {hasTelemetry && <span className="text-[11px] font-bold text-zinc-500">/100</span>}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
+                    <motion.div
+                      animate={{ width: hasTelemetry ? `${Math.min(100, Math.max(0, liveScore))}%` : "0%" }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      className={`h-full rounded-full ${scoreBarColor}`}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Stability Monitor */}
-          <div className="bg-white/[0.06] border border-white/15 rounded-3xl p-5 sm:p-7 space-y-4 shadow-[0_0_15px_rgba(118, 185, 0,0.03)]">
-            <div className="flex items-center justify-between">
+          <div className="bg-white/[0.06] border border-white/15 rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[0_0_15px_rgba(118, 185, 0,0.03)]">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-zinc-500 shrink-0" />
+                <ShieldAlert className="w-4 h-4 text-zinc-400 shrink-0" />
                 <h4 className="text-sm font-black text-white uppercase tracking-tight">Stability Monitor</h4>
                 <InfoTooltip explanation={metricExplanations.stability} align="left" position="top" />
               </div>
-              <span className="text-[10px] font-black text-neon-yellow px-2 py-0.5 bg-neon-yellow/10 rounded border border-neon-yellow/20 shrink-0">
-                {isGameActive ? `${stabilityPercent}%` : "0.0%"}
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-zinc-500">
+                  {!hasTelemetry ? "Standby" : avgStability >= 80 ? "Optimal" : avgStability >= 55 ? "Moderate" : "Strained"}
+                </span>
+                <span className="text-[10px] font-mono font-black text-neon-yellow px-2 py-0.5 bg-neon-yellow/10 rounded-md border border-neon-yellow/25 tabular-nums">
+                  {`${stabilityPercent}%`}
+                </span>
+              </div>
             </div>
-            <div className="h-14 flex items-end gap-1 px-1">
-              {stabilityHistory.map((val, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ height: 6 }}
-                  animate={{ height: isGameActive ? Math.max(6, (val / 100) * 44) : 6 }}
-                  className={`flex-1 rounded-t-sm transition-all duration-300 ${isGameActive
-                    ? "bg-neon-green shadow-[0_0_8px_rgba(6,180,212,0.4)]"
-                    : "bg-white/5"
-                    }`}
-                  transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-                />
-              ))}
+            <div className="h-14 flex items-end gap-1.5 px-2 py-1.5 rounded-xl bg-black/25 border border-white/5">
+              {stabilityHistory.map((val, i) => {
+                const ageOpacity = 0.4 + ((i + 1) / stabilityHistory.length) * 0.6;
+                return (
+                  <motion.div
+                    key={i}
+                    initial={{ height: 6 }}
+                    animate={{ height: hasTelemetry ? Math.max(6, (val / 100) * 40) : 6 }}
+                    style={{ opacity: hasTelemetry && val > 0 ? ageOpacity : 0.25 }}
+                    className={`flex-1 rounded-md transition-all duration-300 ${hasTelemetry && val > 0
+                      ? val >= 80
+                        ? "bg-neon-green"
+                        : val >= 55
+                        ? "bg-amber-400"
+                        : "bg-rose-400"
+                      : "bg-white/20"
+                      }`}
+                    transition={{ type: "spring", bounce: 0, duration: 0.45 }}
+                  />
+                );
+              })}
             </div>
-            <div className="w-full h-0.5 bg-white/5 rounded-full overflow-hidden">
+            <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
               <motion.div
-                animate={{ width: isGameActive ? "100%" : "0%" }}
-                className="h-full bg-neon-green"
+                animate={{ width: hasTelemetry ? `${Math.min(100, Math.max(0, avgStability))}%` : "0%" }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                className="h-full rounded-full bg-neon-green"
               />
             </div>
           </div>
@@ -731,18 +818,47 @@ const LabPage: React.FC<{
                 <span className="text-zinc-500">Fan Speed Control</span>
                 <InfoTooltip explanation={metricExplanations.fanSpeed} align="left" position="top" />
               </div>
-              <span className={`shrink-0 ${fanSpeed > 0 ? "text-neon-yellow" : "text-zinc-400"
-                }`}>
-                {`${fanSpeed}% RPM`}
-              </span>
+              {fanSpeed !== null ? (
+                <span className="shrink-0 text-neon-yellow">{fanSpeed}%</span>
+              ) : (
+                <span className="shrink-0 text-zinc-400">OEM Managed</span>
+              )}
             </div>
-            <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-              <motion.div
-                animate={{ width: `${fanSpeed}%` }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="h-full bg-neon-yellow"
-              />
-            </div>
+            {fanSpeed !== null ? (
+              <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <motion.div
+                  animate={{ width: `${fanSpeed}%` }}
+                  transition={{ duration: 0.6, ease: "easeOut" }}
+                  className="h-full bg-neon-yellow"
+                />
+              </div>
+            ) : (() => {
+              const primaryOem = (state?.system_specs as any)?.mux_switch?.primary_oem;
+              return primaryOem ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendCommand("open_oem_software", {
+                      protocol: primaryOem.protocol,
+                      suite_id: primaryOem.id,
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-neon-yellow/[0.06] hover:bg-neon-yellow/[0.12] border border-neon-yellow/20 hover:border-neon-yellow/40 text-[10.5px] font-bold text-zinc-100 hover:text-neon-yellow flex items-center justify-between gap-2 transition-all cursor-pointer group"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Wind className="w-3.5 h-3.5 text-neon-yellow shrink-0" />
+                    <span className="truncate">{primaryOem.name}</span>
+                  </span>
+                  <span className="text-[8.5px] font-mono font-black uppercase tracking-wider text-neon-yellow/80 group-hover:text-neon-yellow shrink-0">
+                    Fan Curves ↗
+                  </span>
+                </button>
+              ) : (
+                <p className="text-[9.5px] text-zinc-500">
+                  Chassis fan speeds are locked to your laptop firmware / OEM app.
+                </p>
+              );
+            })()}
           </div>
 
           {/* Power Target */}
@@ -774,18 +890,27 @@ const LabPage: React.FC<{
                 </span>
                 <InfoTooltip explanation={metricExplanations.cooling} align="left" position="top" />
               </div>
-              <span className={`text-[10px] font-black uppercase ${currentTemp >= 85 ? "text-rose-400" :
+              <span className={`text-[10px] font-black uppercase ${currentTemp === null ? "text-zinc-500" : currentTemp >= 85 ? "text-rose-400" :
                 currentTemp >= 70 ? "text-orange-400" : "text-neon-green"
                 }`}>
-                {currentTemp}°C
+                {currentTemp !== null ? `${currentTemp}°C` : "—"}
               </span>
             </div>
-            <div className="h-20 sm:h-24 bg-white/1 border-b border-white/5 relative overflow-hidden rounded-lg">
+            <div className="h-24 bg-black/30 border border-white/8 relative overflow-hidden rounded-xl">
+              <div className="absolute inset-0 flex flex-col justify-between py-3 px-0 pointer-events-none">
+                <div className="border-t border-dashed border-white/[0.06]" />
+                <div className="border-t border-dashed border-white/[0.06]" />
+                <div className="border-t border-dashed border-white/[0.06]" />
+              </div>
               <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 40">
-                <path d={pathD} fill="none" stroke={tempColor} strokeWidth="1.2"
-                  className="transition-all duration-500 ease-linear" />
-                <path d={areaD} fill="url(#coolingGrad)" opacity="0.12"
-                  className="transition-all duration-500 ease-linear" />
+                {pathD && (
+                  <>
+                    <path d={pathD} fill="none" stroke={tempColor} strokeWidth="1.4" strokeLinecap="round"
+                      className="transition-all duration-500 ease-linear" />
+                    <path d={areaD} fill="url(#coolingGrad)" opacity="0.14"
+                      className="transition-all duration-500 ease-linear" />
+                  </>
+                )}
                 <defs>
                   <linearGradient id="coolingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor={tempColor} />
@@ -793,6 +918,12 @@ const LabPage: React.FC<{
                   </linearGradient>
                 </defs>
               </svg>
+            </div>
+            <div className="flex items-center justify-between text-[9px] font-mono text-zinc-500 px-0.5">
+              <span>
+                {tempMin !== null ? `Min ${tempMin}° · Avg ${tempAvg}° · Max ${tempMax}°` : "Waiting for sensor..."}
+              </span>
+              <span>{tempHistory.length}s / 30s</span>
             </div>
           </div>
 
@@ -811,7 +942,13 @@ const LabPage: React.FC<{
           </AnimatePresence>
 
           {/* Cooling Mode Buttons */}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-2 pt-1">
+            {fanSpeed === null && (
+              <p className="text-[9px] font-mono text-zinc-500 text-center whitespace-nowrap truncate">
+                Windows Power Plan · Chassis fans via OEM app
+              </p>
+            )}
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/30 border border-white/8">
             <button aria-label="button" type="button"
               onClick={() => handleCoolingMode("silent")}
               className={`py-2.5 rounded-xl border text-[9px] font-black uppercase tracking-widest transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${coolingMode === "silent"
@@ -842,6 +979,7 @@ const LabPage: React.FC<{
               <Flame className="w-3.5 h-3.5" />
               Max
             </button>
+            </div>
           </div>
         </div>
 
@@ -857,57 +995,83 @@ const LabPage: React.FC<{
 
           <div className="space-y-3">
             {/* VRAM */}
-            <div className="p-4 rounded-2xl bg-neon-green/5 border border-neon-green/20 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <h5 className="text-[10px] font-black text-neon-green uppercase tracking-widest">VRAM Manager</h5>
-                <span className="text-[10px] font-bold text-neon-green shrink-0">
-                  {vramLoad}%
-                </span>
+            <div className="p-4 rounded-2xl bg-neon-green/5 border border-neon-green/20 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-neon-green/12 border border-neon-green/25 text-neon-green flex items-center justify-center shrink-0 mt-0.5">
+                <Gauge className="w-4 h-4" />
               </div>
-              <p className="text-[10px] font-medium text-zinc-400 leading-relaxed">
-                {vramLoad > 85
-                  ? "VRAM pressure high. Initiating aggressive standby cache flush and resource unmapping."
-                  : "Memory optimal. Actively monitoring memory fragmentation and caching."}
-              </p>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="text-[10px] font-black text-neon-green uppercase tracking-widest">VRAM Manager</h5>
+                  <span className="text-[10px] font-mono font-bold text-neon-green shrink-0">
+                    {vramLoad}%
+                  </span>
+                </div>
+                <p className="text-[10px] font-medium text-zinc-400 leading-relaxed">
+                  {vramLoad > 85
+                    ? "VRAM pressure high. Initiating aggressive standby cache flush and resource unmapping."
+                    : "Memory optimal. Actively monitoring memory fragmentation and caching."}
+                </p>
+              </div>
             </div>
 
             {/* CPU */}
-            <div className="p-4 rounded-2xl bg-neon-yellow/5 border border-neon-yellow/20 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <h5 className="text-[10px] font-black text-neon-yellow uppercase tracking-widest">System Optimization</h5>
-                <span className="text-[10px] font-bold text-neon-yellow shrink-0">
-                  {cpuPctVal}% CPU
-                </span>
+            <div className="p-4 rounded-2xl bg-neon-yellow/5 border border-neon-yellow/20 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-neon-yellow/12 border border-neon-yellow/25 text-neon-yellow flex items-center justify-center shrink-0 mt-0.5">
+                <Cpu className="w-4 h-4" />
               </div>
-              <p className="text-[10px] font-medium text-zinc-400 leading-relaxed">
-                {cpuPctVal > 85
-                  ? `High CPU utilization. Elevated '${state?.current_game || "system"}' thread priority.`
-                  : `System resources stable. Maintained '${state?.current_game || "system"}' priority.`}
-              </p>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="text-[10px] font-black text-neon-yellow uppercase tracking-widest">System Optimization</h5>
+                  <span className="text-[10px] font-mono font-bold text-neon-yellow shrink-0">
+                    {cpuPctVal}% CPU
+                  </span>
+                </div>
+                <p className="text-[10px] font-medium text-zinc-400 leading-relaxed">
+                  {cpuPctVal > 85
+                    ? `High CPU utilization. Elevated '${state?.current_game || "system"}' thread priority.`
+                    : `System resources stable. Maintained '${state?.current_game || "system"}' priority.`}
+                </p>
+              </div>
             </div>
 
             {/* Active Cooling Profile */}
-            <div className={`p-4 rounded-2xl gap-y-1.5 transition-all ${coolingMode === "silent"
+            <div className={`p-4 rounded-2xl flex items-start gap-3 transition-all ${coolingMode === "silent"
               ? "bg-blue-500/5 border border-blue-500/20"
               : coolingMode === "max"
                 ? "bg-orange-500/5 border border-orange-500/20"
-                : "bg-white/[0.03] border border-white/5"
+                : "bg-white/[0.03] border border-white/10"
               }`}>
-              <div className="flex items-center justify-between gap-2">
-                <h5 className={`text-[10px] font-black uppercase tracking-widest ${coolingMode === "silent" ? "text-blue-400" :
-                  coolingMode === "max" ? "text-orange-400" : "text-zinc-400"
-                  }`}>Cooling Profile</h5>
-                <span className={`text-[10px] font-bold uppercase shrink-0 ${coolingMode === "silent" ? "text-blue-400" :
-                  coolingMode === "max" ? "text-orange-400" : "text-zinc-400"
-                  }`}>{coolingMode}</span>
+              <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${coolingMode === "silent"
+                ? "bg-blue-500/12 border-blue-500/25 text-blue-400"
+                : coolingMode === "max"
+                  ? "bg-orange-500/12 border-orange-500/25 text-orange-400"
+                  : "bg-white/[0.06] border-white/15 text-zinc-300"
+                }`}>
+                {coolingMode === "silent" ? (
+                  <Wind className="w-4 h-4" />
+                ) : coolingMode === "max" ? (
+                  <Flame className="w-4 h-4" />
+                ) : (
+                  <Zap className="w-4 h-4" />
+                )}
               </div>
-              <p className="text-[10px] font-medium text-zinc-500 leading-relaxed">
-                {coolingMode === "silent"
-                  ? "Low-power profile active. Fan speed reduced for quiet operation."
-                  : coolingMode === "max"
-                    ? "Maximum cooling engaged. Full power target unlocked for peak performance."
-                    : "Balanced profile active. Power and cooling automatically managed."}
-              </p>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className={`text-[10px] font-black uppercase tracking-widest ${coolingMode === "silent" ? "text-blue-400" :
+                    coolingMode === "max" ? "text-orange-400" : "text-zinc-300"
+                    }`}>Cooling Profile</h5>
+                  <span className={`text-[10px] font-mono font-bold uppercase shrink-0 ${coolingMode === "silent" ? "text-blue-400" :
+                    coolingMode === "max" ? "text-orange-400" : "text-zinc-300"
+                    }`}>{coolingMode}</span>
+                </div>
+                <p className="text-[10px] font-medium text-zinc-500 leading-relaxed">
+                  {coolingMode === "silent"
+                    ? "Low-power profile active. Fan speed reduced for quiet operation."
+                    : coolingMode === "max"
+                      ? "Maximum cooling engaged. Full power target unlocked for peak performance."
+                      : "Balanced profile active. Power and cooling automatically managed."}
+                </p>
+              </div>
             </div>
           </div>
         </div>

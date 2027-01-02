@@ -39,7 +39,7 @@ export const GlobalScanningOverlay: React.FC<GlobalScanningOverlayProps> = ({
 
             {/* Central glowing icon */}
             <div className="relative w-24 h-24 rounded-full bg-neon-green/10 border border-neon-green/30 flex items-center justify-center shadow-[0_0_30px_rgba(118,185,0,0.2)] overflow-hidden p-2">
-              <img src="/logo.png" className="w-12 h-12 object-contain animate-pulse" alt="Mission Control Logo" />
+              <img src="./logo.png" className="w-12 h-12 object-contain animate-pulse" alt="Mission Control Logo" />
             </div>
           </div>
 

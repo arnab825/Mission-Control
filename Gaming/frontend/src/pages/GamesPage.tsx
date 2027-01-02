@@ -759,7 +759,7 @@ const CacheLoadingScreen: React.FC = () => (
       <div className="relative w-20 h-20 flex items-center justify-center mb-6">
         <div className="absolute inset-0 rounded-full border-t border-neon-green animate-spin [animation-duration:1.5s]" />
         <div className="absolute inset-2 rounded-full border-b border-indigo-500 animate-spin [animation-duration:2s]" />
-        <img src="/logo.png" className="w-10 h-10 object-contain animate-pulse" alt="Mission Control Logo" />
+        <img src="./logo.png" className="w-10 h-10 object-contain animate-pulse" alt="Mission Control Logo" />
       </div>
       <h3 className="text-sm font-black tracking-[0.3em] text-white uppercase text-center mb-2">
         Retrieving Neural Archive

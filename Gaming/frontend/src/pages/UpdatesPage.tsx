@@ -9,7 +9,12 @@ import {
   Cpu,
   ChevronDown,
   ChevronRight,
-  Send
+  Send,
+  Tag,
+  PackageCheck,
+  PlusCircle,
+  Wrench,
+  Trash2,
 } from 'lucide-react';
 import type { TelemetryState } from '../types/telemetry';
 import { ReportGlitchModal } from '../components/ReportGlitchModal';
@@ -324,13 +329,13 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
       <div className="absolute -bottom-40 -right-40 w-80 h-80 bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
 
       {/* Page Header */}
-      <div className="relative z-10 flex items-center justify-between px-8 py-6 border-b border-white/5 bg-zinc-950/60 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-neon-green/10 border border-neon-green/25 flex items-center justify-center glow-green">
-            <Cpu className="w-4 h-4 text-neon-green" />
+      <div className="relative z-10 flex items-center justify-between px-6 sm:px-8 py-5 border-b border-white/5 bg-zinc-950/60 shrink-0">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-2xl bg-neon-green/10 border border-neon-green/25 text-neon-green flex items-center justify-center shrink-0">
+            <RefreshCw className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-black tracking-widest uppercase text-white">System Relauncher</h3>
+            <h3 className="text-sm font-black tracking-widest uppercase text-white">Updates &amp; Patch Notes</h3>
             <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Mission Control Engine</p>
           </div>
         </div>
@@ -783,18 +788,23 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
                       )}
                     </div>
                   ) : (
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between p-6 bg-zinc-900/40 border border-white/5 rounded-2xl gap-4">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-white/5 text-zinc-400 text-[8px] font-black tracking-widest uppercase border border-white/5">PLATFORM CORE</span>
-                          <h4 className="text-xs font-black uppercase tracking-widest text-white">Mission Control is up to date</h4>
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between p-5 sm:p-6 bg-zinc-900/40 border border-white/8 rounded-2xl gap-4">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-11 h-11 rounded-2xl bg-neon-green/12 border border-neon-green/25 text-neon-green flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-5 h-5" />
                         </div>
-                        <p className="text-[10px] text-zinc-500 font-bold uppercase leading-relaxed">
-                          You're running the latest version (<span className="text-zinc-400 font-mono">v{currentVersion}</span>).
-                        </p>
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-neon-green/10 text-neon-green text-[8px] font-black tracking-widest uppercase border border-neon-green/20">Platform Core</span>
+                            <h4 className="text-xs font-black uppercase tracking-widest text-white">Mission Control is up to date</h4>
+                          </div>
+                          <p className="text-[10px] text-zinc-400 font-bold uppercase leading-relaxed">
+                            You're running the latest version (<span className="text-zinc-200 font-mono">v{currentVersion}</span>).
+                          </p>
+                        </div>
                       </div>
 
-                      <button aria-label="button" type="button"
+                      <button aria-label="Check again for updates" type="button"
                         disabled={isManualChecking}
                         onClick={() => {
                           manualCheckStatusRef.current = 'checking';
@@ -802,9 +812,9 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
                           sendCommand('check_updates');
                           window.electronAPI?.checkElectronUpdates?.();
                         }}
-                        className="flex items-center gap-1.5 px-6 py-3 bg-white/5 hover:bg-white/10 text-white text-[9px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer shrink-0 disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-[9.5px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer shrink-0 disabled:opacity-50"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 text-zinc-400 ${isManualChecking ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 text-zinc-300 ${isManualChecking ? 'animate-spin' : ''}`} />
                         {isManualChecking ? 'Checking...' : 'Check Again'}
                       </button>
                     </div>
@@ -812,15 +822,30 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
 
                   {/* Version Comparison Section */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-5 bg-zinc-900/20 border border-white/5 rounded-2xl flex flex-col justify-between space-y-2">
-                      <span className="text-[9px] font-black text-zinc-500 uppercase tracking-wider">Current Version</span>
-                      <span className="text-xl font-mono font-black text-white">v{currentVersion}</span>
+                    <div className="p-5 bg-zinc-900/25 border border-white/8 rounded-2xl flex items-center gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-300 flex items-center justify-center shrink-0">
+                        <Tag className="w-4.5 h-4.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[9px] font-black text-zinc-500 uppercase tracking-wider block">Current Version</span>
+                        <span className="text-xl font-mono font-black text-white leading-tight">v{currentVersion}</span>
+                      </div>
                     </div>
-                    <div className="p-5 bg-zinc-900/20 border border-white/5 rounded-2xl flex flex-col justify-between space-y-2">
-                      <span className="text-[9px] font-black text-zinc-500 uppercase tracking-wider">Latest Version</span>
-                      <span className="text-xl font-mono font-black text-neon-green">
-                        v{targetVersion}
-                      </span>
+                    <div className="p-5 bg-zinc-900/25 border border-neon-green/20 rounded-2xl flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-neon-green/10 border border-neon-green/25 text-neon-green flex items-center justify-center shrink-0">
+                          <PackageCheck className="w-4.5 h-4.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[9px] font-black text-zinc-500 uppercase tracking-wider block">Latest Version</span>
+                          <span className="text-xl font-mono font-black text-neon-green leading-tight">v{targetVersion}</span>
+                        </div>
+                      </div>
+                      {currentVersion === targetVersion && (
+                        <span className="px-2 py-0.5 rounded-full bg-neon-green/12 border border-neon-green/30 text-neon-green text-[8.5px] font-mono font-black uppercase shrink-0">
+                          Synced
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -828,22 +853,42 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
                   {(() => {
                     const targetVer = targetVersion;
                     const highlightsData = getReleaseHighlightsForVersion(targetVer);
+                    const classify = (text: string) => {
+                      const lower = text.trim().toLowerCase();
+                      if (lower.startsWith('added') || lower.startsWith('installed') || lower.startsWith('introduced')) {
+                        return { label: 'Added', icon: PlusCircle, cls: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' };
+                      }
+                      if (lower.startsWith('fixed') || lower.startsWith('resolved') || lower.startsWith('patched')) {
+                        return { label: 'Fixed', icon: Wrench, cls: 'bg-amber-500/10 border-amber-500/25 text-amber-400' };
+                      }
+                      if (lower.startsWith('removed') || lower.startsWith('cleaned') || lower.startsWith('deleted')) {
+                        return { label: 'Removed', icon: Trash2, cls: 'bg-rose-500/10 border-rose-500/25 text-rose-400' };
+                      }
+                      return { label: 'Update', icon: Sparkles, cls: 'bg-sky-500/10 border-sky-500/25 text-sky-400' };
+                    };
                     return (
-                      <div className="space-y-4">
+                      <div className="space-y-3">
                         <h5 className="text-[10px] font-black text-neon-green uppercase tracking-widest flex items-center gap-1.5">
-                          <Sparkles className="w-3 h-3 text-neon-green" />
+                          <Sparkles className="w-3.5 h-3.5 text-neon-green" />
                           Release Highlights (v{targetVer})
                         </h5>
 
-                        <div className="bg-zinc-950 border border-white/5 rounded-2xl p-6 space-y-4">
+                        <div className="bg-zinc-950/90 border border-white/8 rounded-2xl p-4 sm:p-5 space-y-2.5">
                           {highlightsData && highlightsData.highlights?.length > 0 ? (
-                            <ul className="space-y-3 max-h-60 overflow-y-auto custom-scrollbar pr-2">
-                              {highlightsData.highlights.map((change: string, idx: number) => (
-                                <li key={idx} className="flex gap-2.5 items-start text-[10px] text-zinc-400 font-medium leading-relaxed">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-neon-green/60 mt-1.5 shrink-0" />
-                                  <span className="break-words break-all min-w-0 flex-1 [word-break:break-word]">{change}</span>
-                                </li>
-                              ))}
+                            <ul className="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-1.5">
+                              {highlightsData.highlights.map((change: string, idx: number) => {
+                                const meta = classify(change);
+                                const Icon = meta.icon;
+                                return (
+                                  <li key={idx} className="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-white/[0.02] border border-white/5 text-[10.5px] text-zinc-300 font-medium leading-relaxed">
+                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[8px] font-mono font-black uppercase shrink-0 mt-0.5 ${meta.cls}`}>
+                                      <Icon className="w-2.5 h-2.5" />
+                                      {meta.label}
+                                    </span>
+                                    <span className="break-words min-w-0 flex-1">{change}</span>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           ) : (
                             <p className="text-[10px] text-zinc-500 uppercase font-bold">No release documentation found for this version.</p>
@@ -1284,7 +1329,7 @@ export const UpdatesPage: React.FC<UpdatesPageProps> = ({
         <div className="relative z-10 px-8 py-5 border-t border-white/5 bg-zinc-950/60 flex items-center justify-between text-[9px] font-black text-zinc-500 uppercase tracking-widest shrink-0">
           <span className="flex items-center gap-1.5">
             <span className="w-1 h-1 rounded-full bg-neon-green shadow-[0_0_5px_#76b900] animate-pulse" />
-            Active Node Node ID: {currentVersion}
+            Active Version: v{currentVersion}
           </span>
           <span className="text-[8px] font-bold text-zinc-600">Mission Control PLATFORM CORE</span>
         </div>
