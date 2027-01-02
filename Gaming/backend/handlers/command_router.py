@@ -294,6 +294,8 @@ def dispatch_bridge_command(
         chat_handler.handle_suggest_session_title(payload, pipeline, bridge, config)
     elif cmd_type == "retry_message":
         chat_handler.handle_retry_message(payload, pipeline, bridge, config)
+    elif cmd_type == "stop_generation":
+        chat_handler.handle_stop_generation(payload, pipeline, bridge, config)
     elif cmd_type == "submit_feedback":
         chat_handler.handle_submit_feedback(payload, pipeline, bridge, config)
 

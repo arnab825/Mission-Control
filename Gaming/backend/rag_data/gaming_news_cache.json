@@ -1,26 +1,6 @@
 {
-  "timestamp": 1798895257.9466324,
+  "timestamp": 1798896704.9215982,
   "items": [
-    {
-      "id": "https://www.polygon.com/spider-man-beyond-the-spider-verse-most-anticipated-2027/",
-      "title": "Hailee Steinfeld's Most Anticipated Superhero Project of 2027 Isn't Live-Action \u2014 and It's Way Bigger Than You Think",
-      "link": "https://www.polygon.com/spider-man-beyond-the-spider-verse-most-anticipated-2027/",
-      "description": "It is going to be a big year for superheroes in 2027 and Hailee Steinfeld has one of the most anticipated movies of the year.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 13:00:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/23073043/moira_poster.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/jean-claude-van-damme-no-retreat-no-surrender-free-streaming-tubi/",
-      "title": "40 Years Later, the Most Ridiculous \u2018Karate Kid\u2019 Ripoff Is Free to Stream",
-      "link": "https://www.polygon.com/jean-claude-van-damme-no-retreat-no-surrender-free-streaming-tubi/",
-      "description": "Now streaming free on Tubi, No Retreat, No Surrender is a hilariously absurd Karate Kid knockoff with a spectacular Jean-Claude Van Damme fight scene.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 13:00:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/no-retreat-no-surrender.jpg"
-    },
     {
       "id": "https://www.tomshardware.com/tech-industry/cyber-security/source-code-for-first-malware-that-broke-the-internet-finally-uncovered-1988-morris-bug-archive-reveals-six-versions-a-23-minute-self-destruct-bug-and-no-internet-mapping-code",
       "title": "Source code for first malware that broke the internet finally uncovered \u20141988 Morris bug archive reveals six versions, a 23-minute self-destruct bug, and no internet-mapping code",
@@ -82,16 +62,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/56E9UfCimKDwNc2BjqCSyT-1920-80.jpg"
     },
     {
-      "id": "https://www.polygon.com/video/monoco-expedition-33-rich-keeble-favorite-lines/",
-      "title": "These are Rich Keeble's favorite Monoco voice lines",
-      "link": "https://www.polygon.com/video/monoco-expedition-33-rich-keeble-favorite-lines/",
-      "description": "Okay, bye.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 11:57:21 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/monoco-va-s-top-voice-lines-25492b2ef9a259f0f3f0bd96991bcfea.png"
-    },
-    {
       "id": "https://www.tomshardware.com/tech-industry/artificial-intelligence/pewdiepie-releases-uncensored-ai-model-he-trained-at-home-free-to-run-on-your-own-pc-youtuber-says-openai-banned-him-at-least-a-dozen-more-times",
       "title": "PewDiePie releases \u2018uncensored\u2019 AI model he trained at home, free to run on your own PC \u2014 YouTuber says OpenAI banned him at least a dozen more times",
       "link": "https://www.tomshardware.com/tech-industry/artificial-intelligence/pewdiepie-releases-uncensored-ai-model-he-trained-at-home-free-to-run-on-your-own-pc-youtuber-says-openai-banned-him-at-least-a-dozen-more-times",
@@ -100,16 +70,6 @@
       "category": "Hardware",
       "pubDate": "Sat, 02 Jan 2027 11:30:00 +0000",
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/YNhTgEAw2goVDjJyKTy62f-1920-80.png"
-    },
-    {
-      "id": "https://www.polygon.com/mortal-kombat-2-streaming-hbo-max-prime-video/",
-      "title": "Karl Urban\u2019s R-Rated 116-Minute Action Fantasy Officially Lands on Prime Video",
-      "link": "https://www.polygon.com/mortal-kombat-2-streaming-hbo-max-prime-video/",
-      "description": "Mortal Kombat II stars Karl Urban as Johnny Cage, recapturing the campy fun of \u201990s video game adaptations. It's now streaming on Prime Video.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 11:00:20 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mcdmoko_wb046-eebebe032f2801ce7def304c11ce5a8a.jpg"
     },
     {
       "id": "https://www.tomshardware.com/software/linux/linux-kernel-dev-revives-his-47-year-old-sun-3-workstation-by-cleaning-up-bit-rot-in-motorola-68000-cpu-code-claude-helps-fix-linux-code-for-sun-3-macintosh-and-palm-pilot-with-smp-support",
@@ -122,16 +82,6 @@
       "imageUrl": "https://cdn.mos.cms.futurecdn.net/6MNjHwTSFKgPu8ioWyGF2Y-1920-80.jpg"
     },
     {
-      "id": "https://www.polygon.com/gothic-horror-movies-binge-winter/",
-      "title": "5 Best Gothic Horror Movies To Binge This Winter",
-      "link": "https://www.polygon.com/gothic-horror-movies-binge-winter/",
-      "description": "Stories about grief, obsession, madness, and devotion.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 10:52:20 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/04/vampire-hunter-d-mier-link.jpg"
-    },
-    {
       "id": "https://www.eurogamer.net/developers-tell-us-their-favourite-games-2026",
       "title": "\"Smashing the forces of AI slop\" - developers tell us their favourite video games of 2026",
       "link": "https://www.eurogamer.net/developers-tell-us-their-favourite-games-2026",
@@ -142,16 +92,6 @@
       "imageUrl": "https://assetsio.gnwcdn.com/best-of-2026-header-dev-picks.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
     },
     {
-      "id": "https://www.polygon.com/peanuts-comics-lucy-new-years/",
-      "title": "68 Years Ago, 'Peanuts' Delivered Its Most Ruthless Take on New Year\u2019s Resolutions",
-      "link": "https://www.polygon.com/peanuts-comics-lucy-new-years/",
-      "description": "From Dec. 29, 1958 until Jan. 3, 1959, Charles Schulz\u2019s PEanuts comic featured a hilarious series starring Lucy handing each of her friends a list of",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 09:00:20 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/lucy-van-pelt-peanuts.jpg"
-    },
-    {
       "id": "https://www.rockpapershotgun.com/what-are-we-all-playing-this-weekend-415",
       "title": "What are we all playing this weekend?",
       "link": "https://www.rockpapershotgun.com/what-are-we-all-playing-this-weekend-415",
@@ -160,46 +100,6 @@
       "category": "PC Gaming",
       "pubDate": "Sat, 02 Jan 2027 08:00:00 +0000",
       "imageUrl": "https://assetsio.gnwcdn.com/weekend-new-year.jpg?width=690&amp;quality=85&amp;format=jpg&amp;auto=webp"
-    },
-    {
-      "id": "https://www.polygon.com/aliens-james-cameron-peacock-streaming/",
-      "title": "James Cameron\u2019s R-Rated 137-Minute Sci-Fi Action Masterpiece Officially Lands on Peacock",
-      "link": "https://www.polygon.com/aliens-james-cameron-peacock-streaming/",
-      "description": "James Cameron\u2019s 1986 film Aliens is now on Peacock. Watch it and relive the epic final battle with the alien queen.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 04:47:56 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/bishop-the-android-from-aliens.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/blade-runner-2049-streaming-netflix-january-2027/",
-      "title": "Ryan Gosling\u2019s R-Rated 164-Minute Sci-Fi Flop Officially Lands on Netflix",
-      "link": "https://www.polygon.com/blade-runner-2049-streaming-netflix-january-2027/",
-      "description": "Ryan Gosling and Harrison Ford\u2019s Blade Runner 2049 struggled in theaters but found a second life on streaming. Now, Denis Villeneuve\u2019s sci-fi epic is",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 04:28:31 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/blade-runner-2049-ryan-gosling.png"
-    },
-    {
-      "id": "https://www.polygon.com/classic-nintendo-games-no-remakes/",
-      "title": "5 Classic Nintendo Games That Are So Good They Never Need a Remake",
-      "link": "https://www.polygon.com/classic-nintendo-games-no-remakes/",
-      "description": "Remakes and remasters are all the rage, but five classics from Nintendo are good enough that no one ever needs to bother trying to improve them.",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 04:07:17 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/zelda-ocarina-4.jpg"
-    },
-    {
-      "id": "https://www.polygon.com/star-trek-beyond-streaming-tubi-january-2027/",
-      "title": "10 Years Later, J.J. Abrams' Near-Perfect Space Sci-Fi is Officially Free to Stream",
-      "link": "https://www.polygon.com/star-trek-beyond-streaming-tubi-january-2027/",
-      "description": "There are plenty of 'Star Trek' films to watch. But there is one that stands apart as one of the best and it is now streaming on Tubi!",
-      "source": "Polygon",
-      "category": "Gaming",
-      "pubDate": "Sat, 02 Jan 2027 04:03:35 GMT",
-      "imageUrl": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/star-trek-beyond-1.jpg"
     },
     {
       "id": "https://www.tomshardware.com/monitors/gaming-monitors/samsungs-massive-49-inch-odyssey-oled-g9-drops-to-an-all-time-low-of-usd745-at-amazon-save-usd554-on-this-qd-oled-ultrawide",
@@ -702,5 +602,5 @@
       "imageUrl": "https://www.gamespot.com/wp-content/uploads/2026/09/Epic-Games.jpg?w=300"
     }
   ],
-  "count": 70
+  "count": 60
 }

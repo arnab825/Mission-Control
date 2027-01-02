@@ -12,7 +12,7 @@ PROVIDERS = {
         "client_type": "openai",
         "base_url": "https://integrate.api.nvidia.com/v1",
         "env_key": "NVIDIA_API_KEY",
-        "default_model": "meta/llama-3.1-8b-instruct"
+        "default_model": "nvidia/nemotron-3.5-lightning-30b-a3b"
     },
     "gemini": {
         "label": "Google Gemini",

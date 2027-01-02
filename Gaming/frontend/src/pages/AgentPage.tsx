@@ -34,7 +34,8 @@ import {
   ExternalLink,
   Download,
   ScrollText,
-  Play
+  Play,
+  Square
 } from 'lucide-react';
 import type { TelemetryState } from '../types/telemetry';
 import NeuralHistory, { getRelativeTimeString } from '../components/NeuralHistory';
@@ -539,7 +540,7 @@ const ChatBubble: React.FC<{
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     setIsEditing(false);
-                    if (onRetry && id && editText.trim() !== text) onRetry(id, editText);
+                    if (onRetry && id && editText.trim()) onRetry(id, editText.trim());
                   }
                   if (e.key === 'Escape') {
                     setIsEditing(false);
@@ -559,7 +560,7 @@ const ChatBubble: React.FC<{
                   type="button"
                   onClick={() => {
                     setIsEditing(false);
-                    if (onRetry && id && editText.trim() !== text) onRetry(id, editText);
+                    if (onRetry && id && editText.trim()) onRetry(id, editText.trim());
                   }}
                   className="px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase bg-neon-green text-black hover:bg-neon-green transition-colors flex items-center gap-1.5"
                 >
@@ -1670,6 +1671,27 @@ const AgentPage: React.FC<{
       }
     }, [isTTSEnabled, conversations, activeSessionId, onCommand]);
 
+    const handleStopGeneration = useCallback(() => {
+      if (!activeSessionId) return;
+      setIsThinking(false);
+      onCommand('stop_generation', { sessionId: activeSessionId });
+      setConversations(prev => {
+        const currentChat = prev[activeSessionId] || [];
+        const lastIdx = currentChat.length - 1;
+        if (lastIdx >= 0 && currentChat[lastIdx].role === 'agent' && currentChat[lastIdx].isThinking) {
+          const updated = [...currentChat];
+          updated[lastIdx] = {
+            ...updated[lastIdx],
+            text: 'Generation stopped.',
+            isThinking: false,
+            isTyping: false,
+          };
+          return { ...prev, [activeSessionId]: updated };
+        }
+        return prev;
+      });
+    }, [activeSessionId, onCommand]);
+
     const handleRetry = useCallback((msgId: string, newText: string) => {
       if (!activeSessionId || !newText.trim()) return;
 
@@ -2593,13 +2615,24 @@ const AgentPage: React.FC<{
                     </button>
                   </div>
 
-                  <button aria-label="button"
-                    type="submit"
-                    disabled={isThinking}
-                    className={`${isCompact ? 'w-6 h-6' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-neon-green hover:bg-neon-green text-black rounded-lg sm:rounded-xl flex items-center justify-center transition-all ${isThinking ? 'opacity-40 cursor-not-allowed bg-zinc-700 hover:bg-zinc-700 text-zinc-500' : ''}`}
-                  >
-                    <Send className={`${isCompact ? 'w-3 h-3' : 'w-3 h-3 sm:w-4 sm:h-4'}`} />
-                  </button>
+                  {isThinking ? (
+                    <button
+                      aria-label="Stop generating"
+                      title="Stop generating"
+                      type="button"
+                      onClick={handleStopGeneration}
+                      className={`${isCompact ? 'w-6 h-6' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 rounded-lg sm:rounded-xl flex items-center justify-center transition-all cursor-pointer`}
+                    >
+                      <Square className={`${isCompact ? 'w-2.5 h-2.5' : 'w-3 h-3 sm:w-3.5 sm:h-3.5'} fill-current`} />
+                    </button>
+                  ) : (
+                    <button aria-label="button"
+                      type="submit"
+                      className={`${isCompact ? 'w-6 h-6' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-neon-green hover:bg-neon-green text-black rounded-lg sm:rounded-xl flex items-center justify-center transition-all`}
+                    >
+                      <Send className={`${isCompact ? 'w-3 h-3' : 'w-3 h-3 sm:w-4 sm:h-4'}`} />
+                    </button>
+                  )}
                 </div>
               </div>
             </form>

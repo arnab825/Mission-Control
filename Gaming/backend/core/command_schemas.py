@@ -319,6 +319,7 @@ COMMAND_SCHEMA_MAP = {
     "set_personality": SetPersonalityPayload,
     "toggle_voice": ToggleVoicePayload,
     "stop_voice": EmptyPayload,
+    "stop_generation": BaseCommandPayload,
     "retry_message": RetryMessagePayload,
 }
 

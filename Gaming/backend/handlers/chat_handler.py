@@ -29,6 +29,8 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
         if not hasattr(pipeline, "_welcome_cancelled_sessions"):
             pipeline._welcome_cancelled_sessions = set()
         pipeline._welcome_cancelled_sessions.add(session_id)
+        if hasattr(pipeline, "_cancelled_chat_sessions"):
+            pipeline._cancelled_chat_sessions.discard(session_id)
 
     if not directive:
         return
@@ -79,6 +81,9 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
             last_flush = _time.monotonic()
 
             for chunk in generator:
+                if pipeline and session_id in getattr(pipeline, "_cancelled_chat_sessions", ()):
+                    logger.info("Chat generation cancelled for session '%s'", session_id)
+                    return
                 if first_token_ts is None and chunk:
                     first_token_ts = _time.monotonic()
                 full_response += chunk
@@ -124,7 +129,11 @@ def handle_execute(payload: dict, pipeline, bridge, config) -> None:
         except Exception as ex_proc:
             logger.error("Failed to process agent commands in chat execute: %s", ex_proc)
 
-        # Final flush — ensure the complete response is always sent
+        # Final flush — ensure a non-empty response is always sent so frontend exits thinking state
+        if pipeline and session_id in getattr(pipeline, "_cancelled_chat_sessions", ()):
+            return
+        if not full_response or not full_response.strip():
+            full_response = "Neural link did not receive a response from the model. Please try again or check your model in Settings."
         bridge.update_state({"agent_response": full_response})
             
         if pipeline and pipeline.memory:
@@ -426,6 +435,15 @@ def handle_suggest_session_title(payload: dict, pipeline, bridge, config) -> Non
     threading.Thread(target=_do_suggest_title, name="AISuggestTitle", daemon=True).start()
 
 
+def handle_stop_generation(payload: dict, pipeline, bridge, config) -> None:
+    session_id = (payload or {}).get("sessionId") or "default"
+    if pipeline:
+        if not hasattr(pipeline, "_cancelled_chat_sessions"):
+            pipeline._cancelled_chat_sessions = set()
+        pipeline._cancelled_chat_sessions.add(session_id)
+    logger.info("Stop generation requested for session '%s'", session_id)
+
+
 def handle_retry_message(payload: dict, pipeline, bridge, config) -> None:
     text = payload.get("text", "")
     old_text = payload.get("oldText", "")
@@ -434,6 +452,8 @@ def handle_retry_message(payload: dict, pipeline, bridge, config) -> None:
     message_id = payload.get("messageId")
 
     if pipeline:
+        if hasattr(pipeline, "_cancelled_chat_sessions"):
+            pipeline._cancelled_chat_sessions.discard(session_id)
         pipeline.active_chat_session_id = session_id
         bridge.update_state({"active_chat_session_id": session_id})
     if not text:
@@ -470,6 +490,8 @@ def handle_retry_message(payload: dict, pipeline, bridge, config) -> None:
     def _do_execute_retry():
         try:
             response = pipeline.handle_directive(text, user_id=user_id)
+            if not response or not str(response).strip():
+                response = "Neural link did not receive a response from the model. Please try again or check your model in Settings."
             if pipeline and pipeline.memory:
                 pipeline.memory.add_chat_message(session_id, "agent", response, user_id=user_id)
 

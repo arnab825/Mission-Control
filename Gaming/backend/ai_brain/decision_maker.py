@@ -184,7 +184,7 @@ class GameBrain:
 
         # Task-specific Nemotron model assignments
         self.task_models = TaskModelsContainer(self)
-        self.task_models["strategic"] = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        self.task_models["strategic"] = "nvidia/nemotron-3.5-lightning-30b-a3b"
         self.task_models["tactical"] = "nvidia/nemotron-3.5-lightning-30b-a3b"
         self.task_models["vision"] = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
@@ -485,14 +485,17 @@ class GameBrain:
 
     def _create_chat_completion(self, client, model_id, messages, temperature=0.7, max_tokens=4096, stream=False, timeout=60.0, is_vision=False):
         """Unified wrapper for OpenAI-compatible completion creation."""
-        return client.chat.completions.create(
+        kwargs = dict(
             model=model_id,
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
             stream=stream,
-            timeout=timeout
+            timeout=timeout,
         )
+        if "nemotron" in (model_id or "").lower():
+            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
+        return client.chat.completions.create(**kwargs)
 
 
     def analyze_state(self, game_state):
@@ -2215,6 +2218,11 @@ class GameBrain:
         for chunk in generator:
             full_text += chunk
             yield chunk
+
+        if not full_text.strip():
+            fallback = "Neural link did not receive a response from the model. Please try again or check your model in Settings."
+            yield fallback
+            return
             
         # Post-process for side-effects (modifying settings, launching games) without altering the already yielded stream
         self._process_system_command(full_text, agentic_mode_active=agentic_mode_active)
