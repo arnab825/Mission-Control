@@ -57,9 +57,21 @@ def _check_bettercam_available():
     return _BETTERCAM_AVAILABLE
 
 try:
+    import cv2
+except ImportError:
+    cv2 = None
+
+try:
     import mss  # Fallback capture library
 except ImportError:
     mss = None
+
+
+def _bgra_to_bgr(frame: np.ndarray) -> np.ndarray:
+    """Convert a 4-channel BGRA frame to 3-channel BGR."""
+    if cv2 is not None:
+        return cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
+    return np.ascontiguousarray(frame[:, :, :3])
 
 
 class ScreenCapture:
@@ -375,7 +387,7 @@ class _WindowCaptureBackend:
 
             img = np.frombuffer(bmp_bits, dtype=np.uint8)
             img.shape = (bmp_info["bmHeight"], bmp_info["bmWidth"], 4)  # BGRA
-            img = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+            img = _bgra_to_bgr(img)
             return img
 
         except Exception as e:
@@ -573,7 +585,7 @@ class _MSSBackend:
         try:
             screenshot = self.sct.grab(self.region)
             frame = np.array(screenshot)
-            frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
+            frame = _bgra_to_bgr(frame)
             return frame
         except Exception as e:
             now = time.time()

@@ -1,3 +1,4 @@
+
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.28.0.schema.json
 
 PackageIdentifier: arnab825.MissionControl
